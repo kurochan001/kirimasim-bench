@@ -7,9 +7,10 @@ schema = 1
 [tools.kirimasim]
 kind = "kirimasim"
 repository = "https://github.com/kurochan001/kirimasim.git"
-tag = "v0.1.0"
-commit = "cfa2ccd75989c1ebb9ed63303271183377364cf0"
-version_pattern = 'kirimasim 0\.1\.0'
+tag = "v0.6.1"
+tag_object = "b47889eed4a7a8785feb147c13cf14cdf592e640"
+commit = "fe2d808db8f6f63cefe6d3110cae3403909ddc7f"
+version_pattern = 'kirimasim 0\.6\.1'
 
 [tools.icarus]
 kind = "icarus"
