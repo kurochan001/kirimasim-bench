@@ -20,6 +20,7 @@ kirimasim-bench は、オープンソースの SystemVerilog シミュレータ�
 ## 文書
 
 - [計画](docs/PLAN.ja.md)：目的、原則、シミュレータ、ワークロード、マイルストーン、検討事項。
+- [ユーザーマニュアル](docs/USER_MANUAL.ja.md)：計測を行い、その結果をコミットする手順。
 - [M0 の提案](docs/notes/m0-proposal.ja.md)：形式、実行ツール、ワークロード、CI の選択肢。2026-12-07 に承認。
 - [opencode へのハンドオフ](docs/notes/opencode-handoff-2026-12-07.ja.md)：次にすること。経緯は[最初のハンドオフ](docs/notes/claude-code-handoff-2026-12-07.ja.md)にあります。
 - [参加の規則](CONTRIBUTING.ja.md)、[行動規範](CODE_OF_CONDUCT.ja.md)、[セキュリティポリシー](SECURITY.ja.md)。

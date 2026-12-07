@@ -20,6 +20,7 @@ Planning, as of 2026-12-07. M1 is under way: the checks, the pinned list of simu
 ## Documents
 
 - [Plan](docs/PLAN.md): purpose, principles, simulators, workloads, milestones and open points.
+- [User manual](docs/USER_MANUAL.md): how to run a session and commit its results.
 - [M0 proposal](docs/notes/m0-proposal.md): the choices for the formats, the runner, the workloads and CI, approved on 2026-12-07.
 - [Handoff to opencode](docs/notes/opencode-handoff-2026-12-07.md): what to do next; the [first handoff](docs/notes/claude-code-handoff-2026-12-07.md) gives the background.
 - [Contributing](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md).

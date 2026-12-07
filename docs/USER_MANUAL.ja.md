@@ -1,0 +1,61 @@
+# ユーザーマニュアル
+
+[English](USER_MANUAL.md) · 英語版が正本で、これはその日本語版です。食い違ったときは英語版に従います。
+
+kirimasim-bench の計測を行い、その結果をコミットする手順です。目的、原則、方法は[計画](PLAN.ja.md)に、リポジトリの規則は[CONTRIBUTING](../CONTRIBUTING.ja.md)にあります。
+
+## 必要なもの
+
+- Python 3.11 以降と git。
+- `simulators/lock.toml` のコミットでビルドした kirimasim、Icarus Verilog、Verilator。実行ツールがビルドするのは各設計であり、シミュレータそのものではありません。
+- Icarus Verilog では、`iverilog` と同じディレクトリに `vvp`。
+- ほかには何も要りません。実行ツールとその検査は標準ライブラリだけを使います。
+
+## 計測の前に
+
+1. `python3 tools/check_lists.py` は 28 の設計を `.cache/workloads` へ取得し、SHA-256 を `workloads/w1.toml` と突き合わせて、ツールとケースの数を出力します。違うファイルがあれば、そこで止まります。
+2. `python3 tools/local_ci.py` は、著作権とライセンスの行、`requirements-dev.txt` で固定した版の ruff、テスト、ロックファイルとワークロードの一覧の項目、文書を確かめます。
+
+## 計測を行う
+
+1. 計測のフォルダを決めます。`results/<YYYY-MM-DD>-<os>-<arch>` で、たとえば `results/2026-12-08-linux-x86_64` です。
+2. 各シミュレータの実行ファイルを与えます。
+
+```sh
+python3 tools/run_session.py \
+  --exe kirimasim=/path/to/kirimasim \
+  --exe icarus=/path/to/bin/iverilog \
+  --exe verilator=/path/to/bin/verilator \
+  --out results/2026-12-08-linux-x86_64
+```
+
+3. 実行ツールは各設計を一度 `.cache/workloads` へ取得し、シミュレータごとにビルドし、各仕事の量で `--runs` 回ずつ実行して、フォルダに `results.json` と `summary.md` を書きます。両方をコミットします。
+
+`--exe` を与えないシミュレータは実行せず、要約には実行したシミュレータだけが出ます。GitHub のランナーで取った時間は結果にしません。数字は保守者の機械で取ります。
+
+## 実行ツールが記録するもの
+
+- ツールの版、使った `simulators/lock.toml` の SHA-256、CPU の型、コア数、メモリ、OS、負荷平均。ホスト名、ユーザー名、ホームのディレクトリは記録せず、診断の出力ではその代わりに `${WORK}`、`${PROJECT_ROOT}`、`${HOME}` が入ります。
+- 各実行の秒数、最大 RSS、終了コード、時間の上限に達したか、結果の行。
+- `status` は `ok` です。誤りとわかった計測は書き換えずに印を付けます。`withdrawn` に変え、`reason` を足します。
+
+## 時間を取らずに確かめる
+
+```sh
+python3 tools/run_session.py --exe kirimasim=/path/to/kirimasim \
+  --exe icarus=/path/to/bin/iverilog --exe verilator=/path/to/bin/verilator --check
+```
+
+各ケースを `+n=1` で一度ずつ実行し、`expected_small` の行を出すことを確かめます。時間は残しません。CI はこれを Ubuntu 24.04 と macOS 26 で実行します。
+
+## オプション
+
+- `--only NAME ...`：その名前のケースだけを実行します。
+- `--runs N`：各仕事の量での実行回数（既定は 5）。
+- `--timeout S`：1 回の実行の秒数の上限（既定は 600）。
+- `--cache DIR`：設計を取得する場所（既定は `.cache/workloads`）。
+
+## 未確認
+
+- GitHub のランナーでシミュレータのビルドにどれだけかかるか。`.github/workflows/simulators.yml` の最初の実行でわかります。
+- 固定した版で各ケースがすべて通るか。最初の CI の実行と最初の計測でわかります。

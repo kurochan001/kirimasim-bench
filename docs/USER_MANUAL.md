@@ -1,0 +1,61 @@
+# User manual
+
+[日本語](USER_MANUAL.ja.md) · This English text is the main version; the Japanese version follows it, and where they differ, this text holds.
+
+How to run a session of kirimasim-bench and commit its results. The [plan](PLAN.md) gives the purpose, the principles and the method, and [CONTRIBUTING](../CONTRIBUTING.md) the rules of the repository.
+
+## What you need
+
+- Python 3.11 or later, and git.
+- kirimasim, Icarus Verilog and Verilator, built at the commits of `simulators/lock.toml`. The runner builds each design for a simulator; it does not build the simulator itself.
+- For Icarus Verilog, `vvp` in the same directory as `iverilog`.
+- Nothing else: the runner and its checks use only the standard library.
+
+## Before a session
+
+1. `python3 tools/check_lists.py` fetches the 28 designs into `.cache/workloads`, checks every SHA-256 against `workloads/w1.toml`, and prints the numbers of tools and cases. A file that differs stops it.
+2. `python3 tools/local_ci.py` checks the copyright and licence lines, ruff at the version that `requirements-dev.txt` pins, the tests, the fields of the lock file and the workload list, and the documents.
+
+## Run a session
+
+1. Choose the folder of the session: `results/<YYYY-MM-DD>-<os>-<arch>`, for example `results/2026-12-08-linux-x86_64`.
+2. Give the executable of each simulator:
+
+```sh
+python3 tools/run_session.py \
+  --exe kirimasim=/path/to/kirimasim \
+  --exe icarus=/path/to/bin/iverilog \
+  --exe verilator=/path/to/bin/verilator \
+  --out results/2026-12-08-linux-x86_64
+```
+
+3. The runner fetches each design once into `.cache/workloads`, builds it for each simulator, runs each count `--runs` times, and writes `results.json` and `summary.md` into the folder. Commit both files.
+
+A simulator with no `--exe` is not run, and the summary names only the simulators that were. No timing from GitHub's runners is a result; the numbers come from the maintainer's machines.
+
+## What the runner records
+
+- The versions of the tools, the SHA-256 of `simulators/lock.toml` used, the CPU model, cores, memory, OS and load average. No host name, user name or home directory: diagnostics hold `${WORK}`, `${PROJECT_ROOT}` and `${HOME}` in their place.
+- Every run: its seconds, maximum RSS, exit code, whether it reached the time limit, and its result line.
+- `status` is `ok`. A session found wrong is marked, not rewritten: change it to `withdrawn` and add `reason`.
+
+## Check without timing
+
+```sh
+python3 tools/run_session.py --exe kirimasim=/path/to/kirimasim \
+  --exe icarus=/path/to/bin/iverilog --exe verilator=/path/to/bin/verilator --check
+```
+
+Every case runs once with `+n=1` and must print its `expected_small` line. No timing is kept. CI runs this on Ubuntu 24.04 and macOS 26.
+
+## Options
+
+- `--only NAME ...`: only the cases named.
+- `--runs N`: runs with each count (default 5).
+- `--timeout S`: seconds for a single run (default 600).
+- `--cache DIR`: where the designs are fetched (default `.cache/workloads`).
+
+## Not confirmed
+
+- How long the simulators take to build on GitHub's runners; the first runs of `.github/workflows/simulators.yml` will show it.
+- Whether every case passes on the pinned versions; the first CI run and the first session will tell.
