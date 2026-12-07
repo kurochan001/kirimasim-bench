@@ -67,6 +67,24 @@ Recommended: B for published results, as it needs no reading of the agreement; A
 
 M1 needs only Python 3.11 or later and its standard library, like `tools/bench.py`, plus the simulators of the lock file and their build tools. The tools for development (ruff, as in kirimasim-regress) are listed in `requirements-dev.txt`. Each one is approved by the maintainer.
 
+## Decisions of 2026-12-07
+
+The maintainer approved every recommendation on 2026-12-07. These are the decisions:
+
+| Point | Decision |
+| --- | --- |
+| P1 | The layout of the plan, with `docs/METHOD.md` beside it. |
+| P2 | TOML written by hand for `simulators/lock.toml` and `workloads/w1.toml`; JSON for what tools write; CI checks the TOML. |
+| P3 | `results/<YYYY-MM-DD>-<os>-<arch>/` with `results.json` and `summary.md`, and the three fields added; a withdrawn session stays. |
+| P4 | Copy `tools/bench.py` and split it into a runner and one adapter per simulator, keeping kirimasim's copyright line and the origin. |
+| P5 | Fetch the designs of W1 at pinned commits of kirimasim and kirimasim-tests, checked by SHA-256. |
+| P6 | CI on Ubuntu 24.04 and macOS 26 as described, with no timing kept. |
+| P7 | Adapt kirimasim-regress's `tools/check_docs.py`. |
+| P8 | Published results use a program of our own on Ibex; kirimasim's figure with CoreMark may stay in kirimasim until M4. |
+| P9 | Python 3.11 or later and its standard library, and ruff in `requirements-dev.txt`; each is approved. |
+
+P5 and P8 answer two open points of the [plan](../PLAN.md), which changes in the same commit. Nothing else in the plan needed a change.
+
 ## What M1 does after approval
 
 1. `tools/check_docs.py` and `tools/local_ci.py`, and CI that runs them.

@@ -6,7 +6,7 @@ kirimasim-bench compares the speed and memory use of open-source SystemVerilog s
 
 ## Status
 
-Planning, as of 2026-12-07. The [plan](docs/PLAN.md) and the [M0 proposal](docs/notes/m0-proposal.md) wait for the maintainer, and there is no code, workload or result yet. Until the first results, the comparisons are in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md).
+Planning, as of 2026-12-07. The maintainer approved the decisions of the [M0 proposal](docs/notes/m0-proposal.md), and M1 is next. There is no code, workload or result yet. Until the first results, the comparisons are in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md).
 
 ## Principles in short
 
@@ -20,7 +20,7 @@ Planning, as of 2026-12-07. The [plan](docs/PLAN.md) and the [M0 proposal](docs/
 ## Documents
 
 - [Plan](docs/PLAN.md): purpose, principles, simulators, workloads, milestones and open points.
-- [M0 proposal](docs/notes/m0-proposal.md): the choices for the formats, the runner, the workloads and CI, waiting for the maintainer.
+- [M0 proposal](docs/notes/m0-proposal.md): the choices for the formats, the runner, the workloads and CI, approved on 2026-12-07.
 - [Handoff to opencode](docs/notes/opencode-handoff-2026-12-07.md): what to do next; the [first handoff](docs/notes/claude-code-handoff-2026-12-07.md) gives the background.
 - [Contributing](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md).
 

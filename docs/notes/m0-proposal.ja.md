@@ -67,6 +67,24 @@ Ibex のライセンスと CoreMark の利用規約は、W2 を始める前に�
 
 M1 に要るのは、`tools/bench.py` と同じく Python 3.11 以降とその標準ライブラリ、それにロックファイルのシミュレータとそのビルドの道具だけです。開発の道具（kirimasim-regress と同じ ruff）は `requirements-dev.txt` に並べます。どれも保守者が承認します。
 
+## 2026-12-07 の決定
+
+保守者は 2026-12-07 に、おすすめの案をすべて承認しました。決定は次のとおりです。
+
+| 点 | 決定 |
+| --- | --- |
+| P1 | 計画の構成を保ち、`docs/METHOD.md` を並べる。 |
+| P2 | 人が書く `simulators/lock.toml` と `workloads/w1.toml` は TOML、ツールが書くものは JSON。TOML は CI で確かめる。 |
+| P3 | `results/<YYYY-MM-DD>-<os>-<arch>/` に `results.json` と `summary.md` を置き、3 つの項目を足す。取り下げた計測も残す。 |
+| P4 | `tools/bench.py` を写し、実行ツールとシミュレータごとのアダプタに分ける。kirimasim の著作権の行と出どころを残す。 |
+| P5 | W1 の設計は、kirimasim と kirimasim-tests の固定したコミットから取得し、SHA-256 で確かめる。 |
+| P6 | 書いたとおりに Ubuntu 24.04 と macOS 26 の CI で確かめ、時間は残さない。 |
+| P7 | kirimasim-regress の `tools/check_docs.py` を合わせて使う。 |
+| P8 | 公開する結果は Ibex 向けの自前のプログラムで取る。kirimasim の CoreMark の数字は M4 まで kirimasim に残してかまわない。 |
+| P9 | Python 3.11 以降とその標準ライブラリ、`requirements-dev.txt` の ruff を承認する。 |
+
+P5 と P8 は[計画](../PLAN.ja.md)の検討事項 2 つに答え、計画は同じコミットで変えます。ほかの決定で計画の記述は変わりません。
+
 ## 承認の後に M1 がすること
 
 1. `tools/check_docs.py` と `tools/local_ci.py`、それらを動かす CI。

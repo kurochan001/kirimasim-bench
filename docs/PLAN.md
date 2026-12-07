@@ -2,7 +2,7 @@
 
 [日本語](PLAN.ja.md) · This English text is the main version; the Japanese version follows it, and where they differ, this text holds.
 
-Written on 2026-12-07 at the maintainer's request. It is a proposal: the maintainer approved making the repository and its direction, and approves the details listed in "Approvals this plan needs" one by one. Nothing here has been built or run yet.
+Written on 2026-12-07 at the maintainer's request. The maintainer approved making the repository and its direction, and approved the decisions of the [M0 proposal](notes/m0-proposal.md) on 2026-12-07. Nothing here has been built or run yet.
 
 ## Purpose
 
@@ -37,8 +37,8 @@ Other open-source simulators may be added by a proposal; which others run enough
 
 ## Workloads
 
-- W1, small designs: each exercises one mechanism (non-blocking assignment, wide arithmetic, dynamic queues, strings and so on). They start from the designs under kirimasim's `bench/` and the 28 cases listed in kirimasim-tests' `bench/daily.json` (12 of them are kirimasim's).
-- W2, a processor: Ibex running a CoreMark program, as kirimasim's BENCHMARKS.md already does. Ibex is fetched at a pinned commit; its licence is to be read before use (not confirmed here). CoreMark's `LICENSE.md` adds an acceptable use agreement for the COREMARK trademark, which among other things does not allow the trademark to be used with a modified copy of the software. So the results report the simulator's wall time, never a CoreMark score, and how the workload may be named is an open point to settle before any result is published.
+- W1, small designs: each exercises one mechanism (non-blocking assignment, wide arithmetic, dynamic queues, strings and so on). They start from the designs under kirimasim's `bench/` and the 28 cases listed in kirimasim-tests' `bench/daily.json` (12 of them are kirimasim's). The designs are fetched at pinned commits of those two repositories and checked by SHA-256, so that each has one copy (M0, P5).
+- W2, a processor: Ibex running a program. Published results use a program of our own, for example sorting and CRC, so that no trademark is involved (M0, P8). kirimasim's BENCHMARKS.md keeps its figure with CoreMark as kirimasim's own until M4; that figure reports the simulator's wall time, never a CoreMark score, because CoreMark's `LICENSE.md` adds an acceptable use agreement for the COREMARK trademark that among other things does not allow the trademark to be used with a modified copy of the software. Ibex is fetched at a pinned commit; its licence is to be read before use (not confirmed here).
 - W3, later: UVM testbenches, from kirimasim-uvm-tests or lsi-verification-handbook, once enough of the simulators run UVM.
 
 ## Layout
@@ -53,9 +53,9 @@ Other open-source simulators may be added by a proposal; which others run enough
 
 ## Milestones
 
-- M0, the proposal: the layout, the formats of the lock file and of the results, the interface of an adapter, the rules (CONTRIBUTING, AGENTS), a check of the documents, and what moves from kirimasim and how. Written as `docs/notes/m0-proposal.md` with its Japanese version; implementation waits for approval.
+- M0, the proposal: the layout, the formats of the lock file and of the results, the interface of an adapter, the rules (CONTRIBUTING, AGENTS), a check of the documents, and what moves from kirimasim and how. Written as `docs/notes/m0-proposal.md` with its Japanese version, and approved on 2026-12-07.
 - M1, the first harness: kirimasim, Icarus Verilog and Verilator on W1. CI on Ubuntu and macOS runs every workload once on every simulator and checks that they agree. The first sessions are measured on macOS arm64 and on x86-64 Linux.
-- M2, the processor: W2 once its open point is settled, and Lyra on Linux.
+- M2, the processor: W2 once Ibex's licence is read, and Lyra on Linux.
 - M3, the reports: figures in English and Japanese, and the trend over kirimasim's releases.
 - M4, the move: kirimasim's README and BENCHMARKS.md link here for comparisons with other simulators, and kirimasim's table of revisions run together gets the row of this repository.
 
@@ -65,7 +65,5 @@ The maintainer decides: this plan; the licence (Apache-2.0 WITH LLVM-exception i
 
 ## Open points
 
-- Whether the designs of W1 are copied here or fetched from kirimasim at a pinned commit.
-- How W2 may be named, under CoreMark's acceptable use agreement.
 - Whether the reports are also published on GitHub Pages.
 - Which machines make the reference sessions, described by CPU model and OS only.
