@@ -17,6 +17,15 @@ Planning, as of 2026-12-07. M1 is under way: the checks, the pinned list of simu
 - Each result records the versions, the options and the machine's CPU, memory and OS, and nothing that names the machine.
 - The numbers come from the maintainer's machines; CI only checks that every simulator runs every workload and agrees.
 
+![A session and CI. The lock file and the workload list feed the runner. A session on the maintainer's machine builds each design for every simulator, runs it with the count and with 1, and writes results.json and summary.md into a dated folder. CI runs each case once with +n=1, checks that every simulator printed the expected line, and keeps no timing.](docs/diagrams/bench-flow.svg)
+
+CI and a session do different work:
+
+| Where | What it does | Keeps timing |
+| --- | --- | --- |
+| CI, GitHub's runners | Builds the pinned simulators, runs each case once with `+n=1`, and checks the `expected_small` line | No |
+| A session, the maintainer's machine | Runs a warm-up, then the count and 1 several times, and writes `results.json` and `summary.md` | Yes |
+
 ## Documents
 
 - [Plan](docs/PLAN.md): purpose, principles, simulators, workloads, milestones and open points.

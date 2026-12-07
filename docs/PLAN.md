@@ -24,6 +24,8 @@ kirimasim keeps the measurements that judge its own work: the counts of PerfCoun
 8. Results are kept as they were measured. Each session is a dated folder with every run in a JSON file and a summary; figures are generated from it and never drawn by hand. A session that turns out to be wrong is marked, not rewritten.
 9. Every document is written in English, with a Japanese version beside it.
 
+![The method. A warm-up run with +n=1 starts the program. Then --runs times, a run with +n=1 and a run with +n=N. The medians of each are taken, and the simulation time is the difference. The order of the tools rotates from one design to the next.](diagrams/method.svg)
+
 ## Simulators to start with
 
 | Simulator | Modes | Notes |
@@ -36,6 +38,12 @@ kirimasim keeps the measurements that judge its own work: the counts of PerfCoun
 Other open-source simulators may be added by a proposal; which others run enough SystemVerilog for these workloads is not confirmed.
 
 ## Workloads
+
+| Workload | Designs | Cases | State |
+| --- | --- | --- | --- |
+| W1 | Small designs, one mechanism each | 28: 25 common and 3 four-state, 12 from kirimasim and 16 from kirimasim-tests | In place |
+| W2 | Ibex with a program of our own | 1 | Waits for Ibex's licence |
+| W3 | UVM testbenches | Not counted | Later |
 
 - W1, small designs: each exercises one mechanism (non-blocking assignment, wide arithmetic, dynamic queues, strings and so on). They start from the designs under kirimasim's `bench/` and the 28 cases listed in kirimasim-tests' `bench/daily.json` (12 of them are kirimasim's). The designs are fetched at pinned commits of those two repositories and checked by SHA-256, so that each has one copy (M0, P5).
 - W2, a processor: Ibex running a program. Published results use a program of our own, for example sorting and CRC, so that no trademark is involved (M0, P8). kirimasim's BENCHMARKS.md keeps its figure with CoreMark as kirimasim's own until M4; that figure reports the simulator's wall time, never a CoreMark score, because CoreMark's `LICENSE.md` adds an acceptable use agreement for the COREMARK trademark that among other things does not allow the trademark to be used with a modified copy of the software. Ibex is fetched at a pinned commit; its licence is to be read before use (not confirmed here).
@@ -58,6 +66,8 @@ Other open-source simulators may be added by a proposal; which others run enough
 - M2, the processor: W2 once Ibex's licence is read, and Lyra on Linux.
 - M3, the reports: figures in English and Japanese, and the trend over kirimasim's releases.
 - M4, the move: kirimasim's README and BENCHMARKS.md link here for comparisons with other simulators, and kirimasim's table of revisions run together gets the row of this repository.
+
+![Milestones. M0 is approved. M1 is in progress: the implementation is in place, and the first CI run and the first session are next. M2 is the processor, which waits for Ibex's licence and runs Lyra on Linux. M3 is the reports, and M4 is the move of the comparisons from kirimasim.](diagrams/milestones.svg)
 
 ## Approvals this plan needs
 

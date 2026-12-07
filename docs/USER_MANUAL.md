@@ -33,11 +33,17 @@ python3 tools/run_session.py \
 
 A simulator with no `--exe` is not run, and the summary names only the simulators that were. No timing from GitHub's runners is a result; the numbers come from the maintainer's machines.
 
+![The method. A warm-up run with +n=1 starts the program. Then --runs times, a run with +n=1 and a run with +n=N. The medians of each are taken, and the simulation time is the difference. The order of the tools rotates from one design to the next.](diagrams/method.svg)
+
 ## What the runner records
 
-- The versions of the tools, the SHA-256 of `simulators/lock.toml` used, the CPU model, cores, memory, OS and load average. No host name, user name or home directory: diagnostics hold `${WORK}`, `${PROJECT_ROOT}` and `${HOME}` in their place.
-- Every run: its seconds, maximum RSS, exit code, whether it reached the time limit, and its result line.
-- `status` is `ok`. A session found wrong is marked, not rewritten: change it to `withdrawn` and add `reason`.
+| Part | What it holds |
+| --- | --- |
+| `results.json` | The schema, the SHA-256 of the lock file, the status, the machine, the versions and every run |
+| `summary.md` | The tables of the session, made from `results.json` |
+| `info.machine` | The CPU model, cores, memory, OS and load average; no host name or user name |
+
+The diagnostics hold `${WORK}`, `${PROJECT_ROOT}` and `${HOME}` in place of the directories of the machine. `status` is `ok`; a session found wrong is marked, not rewritten: change it to `withdrawn` and add `reason`.
 
 ## Check without timing
 
@@ -50,10 +56,14 @@ Every case runs once with `+n=1` and must print its `expected_small` line. No ti
 
 ## Options
 
-- `--only NAME ...`: only the cases named.
-- `--runs N`: runs with each count (default 5).
-- `--timeout S`: seconds for a single run (default 600).
-- `--cache DIR`: where the designs are fetched (default `.cache/workloads`).
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `--exe NAME=PATH` | A simulator and its executable; repeat it | None |
+| `--runs N` | Runs with each count | 5 |
+| `--check` | One run with `+n=1` per case, without timing | Off |
+| `--only NAME ...` | Only those cases | All |
+| `--timeout S` | Seconds for one run | 600 |
+| `--cache DIR` | Where the designs are fetched | `.cache/workloads` |
 
 ## Not confirmed
 
