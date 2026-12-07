@@ -61,6 +61,10 @@ The adapter records the commit, and `lyra --version` if it has one. The old numb
 
 Each one is approved by the maintainer before it is used.
 
+## Decision of 2026-12-08
+
+The maintainer approved every recommendation on 2026-12-08: M2a before M2b, Lyra pinned at `101094e077f9`, the OpenROAD snapshot for W2, our own program, and the dependencies above. M2a starts now.
+
 ## What M2a does first
 
 1. Read Lyra's `LICENSE` and `--help` at `101094e077f9`, and pin it in `simulators/lock.toml`.
