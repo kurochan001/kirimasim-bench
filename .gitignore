@@ -5,3 +5,4 @@ build/
 dist/
 *.egg-info/
 results/**/scratch/
+.cache/
