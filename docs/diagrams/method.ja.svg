@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="ja" role="img" aria-labelledby="title desc" width="800" height="260" viewBox="0 0 800 260">
+  <title id="title">方法：ウォームアップ、交互の実行、中央値、差</title>
+  <desc id="desc">+n=1 のウォームアップでプログラムを一度動かす。そのあと --runs 回、+n=1 の実行と +n=&lt;count&gt; の実行を交互に行う。それぞれの中央値を取り、その差をシミュレーションの時間とする。ツールの順は設計ごとに入れ替わる。</desc>
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; fill: #203649; }
+      .heading { font-size: 19px; font-weight: 650; }
+      .label { font-size: 15px; }
+      .small { font-size: 14px; }
+      .arrow { fill: none; stroke: #526a79; stroke-width: 1.7; marker-end: url(#head); }
+    </style>
+    <marker id="head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="m1 1 6 3-6 3" fill="none" stroke="#526a79" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="799" height="259" rx="12" fill="#f5f8fa" stroke="#d5e0e6"/>
+  <text x="20" y="36" class="heading">方法</text>
+  <rect x="20" y="85" width="140" height="80" rx="8" fill="#ffffff" stroke="#a4b5c2"/>
+  <text x="36" y="113" class="label">ウォームアップ</text>
+  <text x="36" y="140" class="small">+n=1</text>
+  <path d="M160 125h20" class="arrow"/>
+  <rect x="180" y="55" width="300" height="180" rx="8" fill="none" stroke="#a4b5c2" stroke-dasharray="4 4"/>
+  <text x="196" y="80" class="small">--runs 回、交互に</text>
+  <text x="196" y="104" class="label">+n=1</text>
+  <text x="336" y="104" class="label">+n=&lt;count&gt;</text>
+  <rect x="196" y="112" width="124" height="30" rx="6" fill="#e7f2f8" stroke="#84aabc"/>
+  <text x="208" y="132" class="small">1 回目</text>
+  <rect x="196" y="152" width="124" height="30" rx="6" fill="#e7f2f8" stroke="#84aabc"/>
+  <text x="208" y="172" class="small">2 回目</text>
+  <rect x="196" y="192" width="124" height="30" rx="6" fill="#e7f2f8" stroke="#84aabc"/>
+  <text x="208" y="212" class="small">…</text>
+  <rect x="336" y="112" width="124" height="30" rx="6" fill="#e7f2f8" stroke="#84aabc"/>
+  <text x="348" y="132" class="small">1 回目</text>
+  <rect x="336" y="152" width="124" height="30" rx="6" fill="#e7f2f8" stroke="#84aabc"/>
+  <text x="348" y="172" class="small">2 回目</text>
+  <rect x="336" y="192" width="124" height="30" rx="6" fill="#e7f2f8" stroke="#84aabc"/>
+  <text x="348" y="212" class="small">…</text>
+  <path d="M480 127h20" class="arrow"/>
+  <path d="M480 207h20" class="arrow"/>
+  <rect x="500" y="100" width="120" height="54" rx="8" fill="#e7f2f8" stroke="#84aabc"/>
+  <text x="514" y="124" class="label">中央値</text>
+  <text x="514" y="144" class="small">+n=1</text>
+  <rect x="500" y="180" width="120" height="54" rx="8" fill="#e7f2f8" stroke="#84aabc"/>
+  <text x="514" y="204" class="label">中央値</text>
+  <text x="514" y="224" class="small">+n=&lt;count&gt;</text>
+  <path d="M620 127h15v24h15" class="arrow"/>
+  <path d="M620 207h15v-24h15" class="arrow"/>
+  <rect x="650" y="127" width="130" height="68" rx="8" fill="#edf6f1" stroke="#96bbad"/>
+  <text x="662" y="154" class="heading">差</text>
+  <text x="662" y="176" class="small">実行時間の差</text>
+  <text x="20" y="250" class="small">ツールの順は設計ごとに入れ替わり、中央値の差を取る。</text>
+</svg>

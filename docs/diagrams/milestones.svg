@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" role="img" aria-labelledby="title desc" width="800" height="280" viewBox="0 0 800 280">
+  <title id="title">Milestones, and what each waits for</title>
+  <desc id="desc">M0 is approved. M1 is in progress: the implementation is in place, and the first CI run and the first session are next. M2 is the processor, which waits for Ibex's licence and runs Lyra on Linux. M3 is the reports, and M4 is the move of the comparisons from kirimasim.</desc>
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; fill: #203649; }
+      .heading { font-size: 19px; font-weight: 650; }
+      .label { font-size: 15px; }
+      .small { font-size: 14px; }
+      .arrow { fill: none; stroke: #526a79; stroke-width: 1.7; marker-end: url(#head); }
+    </style>
+    <marker id="head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="m1 1 6 3-6 3" fill="none" stroke="#526a79" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="799" height="279" rx="12" fill="#f5f8fa" stroke="#d5e0e6"/>
+  <text x="20" y="36" class="heading">Milestones</text>
+  <rect x="20" y="70" width="140" height="80" rx="8" fill="#edf6f1" stroke="#96bbad"/>
+  <text x="34" y="98" class="heading">M0</text>
+  <text x="34" y="124" class="small">Approved</text>
+  <rect x="170" y="70" width="140" height="80" rx="8" fill="#edf6f1" stroke="#96bbad"/>
+  <text x="184" y="98" class="heading">M1</text>
+  <text x="184" y="124" class="small">In progress</text>
+  <rect x="320" y="70" width="140" height="80" rx="8" fill="#e7f2f8" stroke="#84aabc"/>
+  <text x="334" y="98" class="heading">M2</text>
+  <text x="334" y="124" class="small">The processor</text>
+  <rect x="470" y="70" width="140" height="80" rx="8" fill="#e7f2f8" stroke="#84aabc"/>
+  <text x="484" y="98" class="heading">M3</text>
+  <text x="484" y="124" class="small">The reports</text>
+  <rect x="620" y="70" width="140" height="80" rx="8" fill="#e7f2f8" stroke="#84aabc"/>
+  <text x="634" y="98" class="heading">M4</text>
+  <text x="634" y="124" class="small">The move</text>
+  <path d="M160 110h10" class="arrow"/>
+  <path d="M310 110h10" class="arrow"/>
+  <path d="M460 110h10" class="arrow"/>
+  <path d="M610 110h10" class="arrow"/>
+  <rect x="170" y="195" width="150" height="55" rx="8" fill="#edf6f1" stroke="#96bbad"/>
+  <text x="184" y="217" class="small">First CI run</text>
+  <text x="184" y="237" class="small">and first session</text>
+  <path d="M245 195v-45" class="arrow"/>
+  <rect x="330" y="195" width="190" height="55" rx="8" fill="#edf6f1" stroke="#96bbad"/>
+  <text x="334" y="217" class="small">Ibex's licence</text>
+  <text x="334" y="237" class="small">Lyra on Linux</text>
+  <path d="M425 195v-45" class="arrow"/>
+  <text x="20" y="270" class="small">M1 is under way; the first session gives the first results.</text>
+</svg>
