@@ -124,3 +124,57 @@ jobs:
             --exe "icarus=$RUNNER_TEMP/tools/iverilog/bin/iverilog" \
             --exe "verilator=$RUNNER_TEMP/tools/verilator/bin/verilator" \
             --check
+
+  # Lyra builds a design into a native program and runs only on x86-64 Linux,
+  # so it has a job of its own (docs/notes/m2-proposal.md, M2a).
+  lyra:
+    name: lyra
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Read the pinned commits
+        id: pins
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import tomllib
+          lock = tomllib.load(open("simulators/lock.toml", "rb"))
+          for name, tool in lock["tools"].items():
+              print(f"{name}_repository={tool['repository']}")
+              print(f"{name}_commit={tool['commit']}")
+          PY
+      - name: Set up Bazel
+        uses: bazel-contrib/setup-bazel@083175551ceeceebc757ebee2127fde78840ca77 # 0.18.0
+        with:
+          bazelisk-cache: true
+          disk-cache: lyra-${{ hashFiles('simulators/lock.toml') }}
+          repository-cache: true
+      - name: Cache Lyra
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/tools
+          key: lyra-v1-${{ runner.os }}-${{ hashFiles('simulators/lock.toml') }}
+      - name: Build Lyra
+        env:
+          REPOSITORY: ${{ steps.pins.outputs.lyra_repository }}
+          COMMIT: ${{ steps.pins.outputs.lyra_commit }}
+        run: |
+          set -euo pipefail
+          binary="$RUNNER_TEMP/tools/bin/lyra"
+          if [ -x "$binary" ]; then exit 0; fi
+          src="$RUNNER_TEMP/src/lyra"
+          rm -rf "$src"
+          git init -q "$src"
+          git -C "$src" remote add origin "$REPOSITORY"
+          git -C "$src" fetch -q --depth 1 origin "$COMMIT"
+          git -C "$src" checkout -q FETCH_HEAD
+          cd "$src"
+          bazel build //:lyra
+          mkdir -p "$(dirname "$binary")"
+          cp bazel-bin/lyra "$binary"
+      - name: Check every case once
+        run: |
+          python tools/run_session.py --exe "lyra=$RUNNER_TEMP/tools/bin/lyra" --check

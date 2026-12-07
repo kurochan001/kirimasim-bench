@@ -264,6 +264,14 @@ def first_line(command: list[str]) -> str:
     return lines[0] if lines else "unknown"
 
 
+def version_of(name: str, exe: str, adapter_module, lock: dict) -> str:
+    """The first line of a tool's version, or its commit when it has no --version."""
+    option = adapter_module.VERSION_OPTION
+    if option is None:
+        return f"commit {lock['tools'][name]['commit']}"
+    return first_line([exe, option])
+
+
 def machine() -> dict:
     info = {"os": platform.platform(), "cores": os.cpu_count(),
             "load_average": [round(x, 2) for x in os.getloadavg()]}
@@ -393,7 +401,7 @@ def main(argv=None) -> int:
         print(f"checked {len(cases)} cases on {len(tools)} simulators in {time.monotonic() - started:.1f} s")
         return 1 if failed else 0
 
-    versions = {name: first_line([exes[name], adapters[name].VERSION_OPTION]) for name in tools}
+    versions = {name: version_of(name, exes[name], adapters[name], lock) for name in tools}
     info = {"machine": machine(), "runs": a.runs, "timeout_seconds": a.timeout, "versions": versions}
     counts, results = {}, {name: {} for name in tools}
     for index, case in enumerate(cases):

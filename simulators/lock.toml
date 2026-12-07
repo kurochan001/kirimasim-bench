@@ -26,3 +26,11 @@ repository = "https://github.com/verilator/verilator.git"
 tag = "v5.054"
 commit = "bbb60a403932a9f695cb6ff001ceb73de6ad9234"
 version_pattern = 'Verilator 5\.054'
+
+[tools.lyra]
+kind = "lyra"
+repository = "https://github.com/hankhsu1996/lyra.git"
+ref = "refs/heads/main"
+commit = "101094e077f965ac867ba15d385b53bd856c50f2"
+# Lyra has no --version; the runner records this commit instead.
+version_pattern = 'commit 101094e077f9'
