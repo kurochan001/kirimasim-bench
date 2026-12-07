@@ -32,3 +32,5 @@ Written on 2026-12-07 by a Claude Opus 5.5 session, at the maintainer's request,
 ## Update, 2026-12-07
 
 After this handoff, the maintainer approved P1 to P9 of the [M0 proposal](m0-proposal.md), and M1 is implemented: the checks, the lock file and the 28 workloads, the runner and the adapters, CI, and the user manual. The repository was made public on 2026-12-07, with private vulnerability reporting on and topics set. The first run of the simulator CI and the first measured session are the next steps.
+
+On the simulator CI, Verilator 5.054 is built with the system flex 2.6.4 of the macOS 26 runner. Homebrew's flex 2.7 and macOS 27's system flex do not link with it.
