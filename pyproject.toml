@@ -1,0 +1,10 @@
+# The settings of the tools of development (requirements-dev.txt).
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+# The rules that find errors, not matters of style. ruff's own default is wider;
+# written out, these do not change with a new version of ruff.
+select = ["E4", "E7", "E9", "F"]

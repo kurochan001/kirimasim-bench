@@ -47,4 +47,4 @@ The maintainer decides what the plan lists in "Approvals this plan needs": the p
 
 ## Before a push
 
-- `main` takes direct pushes. Until M1 adds `tools/local_ci.py`, check by hand that every link between the documents works and that each English and Japanese pair has the same sections.
+- `main` takes direct pushes. Run `python3 tools/local_ci.py` before a push; it checks the licence lines, lint, the tests and the documents, and prints a summary.
