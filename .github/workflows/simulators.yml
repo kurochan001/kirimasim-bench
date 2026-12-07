@@ -1,0 +1,119 @@
+# Copyright (c) 2026 The kirimasim-bench Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# Builds the simulators of simulators/lock.toml on GitHub's runners and runs
+# every case once with +n=1 (tools/run_session.py --check). No timing is kept:
+# the numbers come from the maintainer's machines (docs/PLAN.md, principle 7).
+
+name: Simulators
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Read the pinned commits
+        id: pins
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import tomllib
+          lock = tomllib.load(open("simulators/lock.toml", "rb"))
+          for name, tool in lock["tools"].items():
+              print(f"{name}_repository={tool['repository']}")
+              print(f"{name}_commit={tool['commit']}")
+          PY
+      - name: Install the build tools
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends \
+              build-essential autoconf gperf flex bison help2man ninja-build zlib1g-dev libbz2-dev
+          else
+            brew install autoconf gperf flex bison help2man ninja
+            echo "$(brew --prefix flex)/bin" >> "$GITHUB_PATH"
+            echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
+          fi
+      - name: Cache the built simulators
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/tools
+          key: simulators-${{ matrix.os }}-${{ hashFiles('simulators/lock.toml') }}
+      - name: Build Icarus Verilog
+        env:
+          REPOSITORY: ${{ steps.pins.outputs.icarus_repository }}
+          COMMIT: ${{ steps.pins.outputs.icarus_commit }}
+        run: |
+          set -euo pipefail
+          prefix="$RUNNER_TEMP/tools/iverilog"
+          if [ -x "$prefix/bin/iverilog" ]; then exit 0; fi
+          src="$RUNNER_TEMP/src/iverilog"
+          rm -rf "$src"
+          git init -q "$src"
+          git -C "$src" remote add origin "$REPOSITORY"
+          git -C "$src" fetch -q --depth 1 origin "$COMMIT"
+          git -C "$src" checkout -q FETCH_HEAD
+          cd "$src"
+          sh autoconf.sh
+          ./configure --prefix="$prefix"
+          # v13_0 calls _NSGetExecutablePath without its header; C23 rejects
+          # that, and C17 only warns, which keeps the pinned build working.
+          make -j"$(getconf _NPROCESSORS_ONLN)" CFLAGS="-g -O2 -std=gnu17"
+          make install CFLAGS="-g -O2 -std=gnu17"
+      - name: Build Verilator
+        env:
+          REPOSITORY: ${{ steps.pins.outputs.verilator_repository }}
+          COMMIT: ${{ steps.pins.outputs.verilator_commit }}
+        run: |
+          set -euo pipefail
+          prefix="$RUNNER_TEMP/tools/verilator"
+          if [ -x "$prefix/bin/verilator" ]; then exit 0; fi
+          src="$RUNNER_TEMP/src/verilator"
+          rm -rf "$src"
+          git init -q "$src"
+          git -C "$src" remote add origin "$REPOSITORY"
+          git -C "$src" fetch -q --depth 1 origin "$COMMIT"
+          git -C "$src" checkout -q FETCH_HEAD
+          cd "$src"
+          autoconf
+          ./configure --prefix="$prefix"
+          make -j"$(getconf _NPROCESSORS_ONLN)"
+          make install
+      - name: Build kirimasim
+        env:
+          REPOSITORY: ${{ steps.pins.outputs.kirimasim_repository }}
+          COMMIT: ${{ steps.pins.outputs.kirimasim_commit }}
+        run: |
+          set -euo pipefail
+          binary="$RUNNER_TEMP/tools/bin/kirimasim"
+          if [ -x "$binary" ]; then exit 0; fi
+          src="$RUNNER_TEMP/src/kirimasim"
+          rm -rf "$src"
+          git init -q "$src"
+          git -C "$src" remote add origin "$REPOSITORY"
+          git -C "$src" fetch -q --depth 1 origin "$COMMIT"
+          git -C "$src" checkout -q FETCH_HEAD
+          cd "$src"
+          cmake --preset release
+          cmake --build --preset release
+          mkdir -p "$(dirname "$binary")"
+          cp build/release/src/driver/kirimasim "$binary"
+      - name: Check every case once
+        run: |
+          python tools/run_session.py \
+            --exe "kirimasim=$RUNNER_TEMP/tools/bin/kirimasim" \
+            --exe "icarus=$RUNNER_TEMP/tools/iverilog/bin/iverilog" \
+            --exe "verilator=$RUNNER_TEMP/tools/verilator/bin/verilator" \
+            --check
