@@ -14,10 +14,13 @@ Written on 2026-12-07 at the maintainer's request, by a Claude Opus 5.5 session 
 ## Read before starting
 
 - kirimasim at its newest commit: `docs/BENCHMARKS.md` (the comparisons that will move, and how each session was recorded), `docs/spec/PERFORMANCE.md` section 5 (the method), `tools/bench.py`, `tools/bench_report.py`, the designs under `bench/`, and `docs/COMPATIBILITY.md`. Name the commit you read.
-- kirimasim-tests: `bench/daily.json`, the 25 workloads.
+- kirimasim-tests: `bench/daily.json`, the 28 cases.
 - Do not read the sources of Icarus Verilog, Verilator or any other program under the GPL, the LGPL or the EUPL. Run them, and read their documentation.
 
 ## Task 1: the M0 proposal
+
+Done on 2026-12-07: [m0-proposal.md](m0-proposal.md). The work goes on in [the handoff to opencode](opencode-handoff-2026-12-07.md).
+
 
 Write `docs/notes/m0-proposal.md` and `docs/notes/m0-proposal.ja.md`, then stop and wait for the maintainer. For each point give the choices, a recommended one, and what is not confirmed:
 

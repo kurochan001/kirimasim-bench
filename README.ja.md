@@ -6,7 +6,7 @@ kirimasim-bench は、オープンソースの SystemVerilog シミュレータ�
 
 ## 状態
 
-2026-12-07 の時点で計画の段階です。[計画](docs/PLAN.ja.md)は提案で、コード、ワークロード、結果はまだありません。最初の結果が出るまで、比較は kirimasim の [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md) にあります。
+2026-12-07 の時点で計画の段階です。[計画](docs/PLAN.ja.md)と [M0 の提案](docs/notes/m0-proposal.ja.md)が保守者の判断を待っており、コード、ワークロード、結果はまだありません。最初の結果が出るまで、比較は kirimasim の [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md) にあります。
 
 ## 原則の要点
 
@@ -20,7 +20,8 @@ kirimasim-bench は、オープンソースの SystemVerilog シミュレータ�
 ## 文書
 
 - [計画](docs/PLAN.ja.md)：目的、原則、シミュレータ、ワークロード、マイルストーン、検討事項。
-- [2026-12-07 のハンドオフ](docs/notes/claude-code-handoff-2026-12-07.ja.md)：Claude Code が最初にすること。
+- [M0 の提案](docs/notes/m0-proposal.ja.md)：形式、実行ツール、ワークロード、CI の選択肢。保守者の判断待ち。
+- [opencode へのハンドオフ](docs/notes/opencode-handoff-2026-12-07.ja.md)：次にすること。経緯は[最初のハンドオフ](docs/notes/claude-code-handoff-2026-12-07.ja.md)にあります。
 - [参加の規則](CONTRIBUTING.ja.md)、[行動規範](CODE_OF_CONDUCT.ja.md)、[セキュリティポリシー](SECURITY.ja.md)。
 
 ## kirimasim シリーズ

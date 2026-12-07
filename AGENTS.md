@@ -8,7 +8,7 @@ This file adds to [CONTRIBUTING.md](CONTRIBUTING.md) what an AI assistant does. 
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): the rules.
 - [docs/PLAN.md](docs/PLAN.md): "Principles", "Milestones", "Approvals this plan needs" and "Open points".
-- The newest note in [docs/notes/](docs/notes/claude-code-handoff-2026-12-07.md), and [README.md](README.md) for the present state.
+- The newest handoff, [docs/notes/opencode-handoff-2026-12-07.md](docs/notes/opencode-handoff-2026-12-07.md), the [M0 proposal](docs/notes/m0-proposal.md), and [README.md](README.md) for the present state.
 
 ## The maintainer
 

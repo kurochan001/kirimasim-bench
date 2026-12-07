@@ -8,7 +8,7 @@
 
 - [CONTRIBUTING.md](CONTRIBUTING.ja.md)：規則。
 - [docs/PLAN.md](docs/PLAN.ja.md)：「原則」「マイルストーン」「この計画に必要な承認」「検討事項」。
-- [docs/notes/](docs/notes/claude-code-handoff-2026-12-07.ja.md) の最新のノートと、今の状態を示す [README.md](README.ja.md)。
+- 最新のハンドオフ [docs/notes/opencode-handoff-2026-12-07.md](docs/notes/opencode-handoff-2026-12-07.ja.md)、[M0 の提案](docs/notes/m0-proposal.ja.md)、今の状態を示す [README.md](README.ja.md)。
 
 ## 保守者
 

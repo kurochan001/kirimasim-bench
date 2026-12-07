@@ -14,10 +14,13 @@
 ## 始める前に読むもの
 
 - kirimasim の最新のコミット：`docs/BENCHMARKS.md`（移す比較と、各計測の記録の仕方）、`docs/spec/PERFORMANCE.md` の 5 節（方法）、`tools/bench.py`、`tools/bench_report.py`、`bench/` の設計、`docs/COMPATIBILITY.md`。読んだコミットを書きます。
-- kirimasim-tests：25 のワークロードの `bench/daily.json`。
+- kirimasim-tests：28 のケースの `bench/daily.json`。
 - Icarus Verilog や Verilator など、GPL、LGPL、EUPL のプログラムのソースは読みません。実行し、ドキュメントを読みます。
 
 ## 作業 1：M0 の提案
+
+2026-12-07 に済みました：[m0-proposal.md](m0-proposal.ja.md)。作業は [opencode へのハンドオフ](opencode-handoff-2026-12-07.ja.md)に続きます。
+
 
 `docs/notes/m0-proposal.md` と `docs/notes/m0-proposal.ja.md` を書き、止まって保守者を待ちます。各点について、選択肢、おすすめの案、未確認のことを書きます。
 
