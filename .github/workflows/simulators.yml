@@ -8,6 +8,11 @@
 name: Simulators
 on:
   push:
+    paths:
+      - .github/workflows/simulators.yml
+      - simulators/**
+      - tools/**
+      - workloads/**
   workflow_dispatch:
 permissions:
   contents: read
