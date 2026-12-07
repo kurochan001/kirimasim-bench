@@ -17,7 +17,9 @@ Linux and macOS. It runs, in order:
    unless --skip-lint is given;
 4. python -m unittest discover -s tests; a skipped test fails the result
    unless --allow-skips is given;
-5. tools/check_docs.py.
+5. tools/check_lists.py --no-fetch, the fields of the lock file and of the
+   workload list;
+6. tools/check_docs.py.
 
 It prints the versions it used and one line for each step, and exits with 1
 if a step failed or did not run.
@@ -121,6 +123,13 @@ def step_unittest(root, allow_skips):
     return "pass", detail
 
 
+def step_lists(root):
+    result = run([sys.executable, str(root / "tools/check_lists.py"), "--root", str(root), "--no-fetch"], root)
+    if result.returncode == 0:
+        return "pass", result.stdout.strip()
+    return "fail", (result.stdout + result.stderr).strip()
+
+
 def step_docs(root):
     result = run([sys.executable, str(root / "tools/check_docs.py"), "--root", str(root)], root)
     if result.returncode == 0:
@@ -138,7 +147,7 @@ def main(argv=None):
     print("kirimasim-bench local CI")
     print(f"python {platform.python_version()}, ruff {ruff}, git {git}")
     steps = [lambda: step_git(ROOT), lambda: step_licence(ROOT), lambda: step_lint(ROOT, a.skip_lint),
-             lambda: step_unittest(ROOT, a.allow_skips), lambda: step_docs(ROOT)]
+             lambda: step_unittest(ROOT, a.allow_skips), lambda: step_lists(ROOT), lambda: step_docs(ROOT)]
     failed = False
     for step in steps:
         status, detail = step()

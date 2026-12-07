@@ -1,0 +1,299 @@
+# The workloads of W1 (docs/PLAN.md): the 28 cases of kirimasim-tests'
+# bench/daily.json at ee849e95, 12 from kirimasim and 16 from kirimasim-tests.
+# A case names its source, its SHA-256 and its results. A two-state
+# simulator skips the four-state cases, with the reason.
+# tools/check_lists.py checks the fields and fetches every file at the
+# pinned commit, so that the list fails if a file differs.
+
+schema = 1
+
+[sources.kirimasim]
+repository = "https://github.com/kurochan001/kirimasim.git"
+commit = "cfa2ccd75989c1ebb9ed63303271183377364cf0"
+
+[sources."kirimasim-tests"]
+repository = "https://github.com/kurochan001/kirimasim-tests.git"
+commit = "ee849e95a46b92067f69ceb4cb50ba236d6d44ae"
+
+[[cases]]
+name = "casez_struct"
+source = "kirimasim"
+path = "bench/casez_struct.sv"
+sha256 = "2ebc587a689537d4f25bfe1790197388b41c721595e1e115791efb3abd804d29"
+count = 5000000
+class = "common"
+expected = "casez_struct n=5000000 r0=001937a3 r7=ba163ebf r15=04cd903d"
+expected_small = "casez_struct n=1 r0=00000000 r7=00000077 r15=000000ff"
+
+[[cases]]
+name = "comb_chain"
+source = "kirimasim"
+path = "bench/comb_chain.sv"
+sha256 = "2d652bdbef9f3871a706bfb105fcfa55643dcfb95772bb8783299bf75d194a1d"
+count = 3000000
+class = "common"
+expected = "comb_chain n=3000000 sum=d3369c10"
+expected_small = "comb_chain n=1 sum=0b114273"
+
+[[cases]]
+name = "dyn_queue"
+source = "kirimasim"
+path = "bench/dyn_queue.sv"
+sha256 = "14d0a0999fed5a890e5f090568f2cdebbc818d1819e05b20376dbf7a53fc67b3"
+count = 4000000
+class = "common"
+expected = "dyn_queue n=4000000 sum=3888724928"
+expected_small = "dyn_queue n=1 sum=1"
+
+[[cases]]
+name = "fork_join"
+source = "kirimasim"
+path = "bench/fork_join.sv"
+sha256 = "de86490b32e3a10d2a1d4f1f9e9ac906f8adf2d57e8a708fd74f09fe3fd3c20e"
+count = 4000000
+class = "common"
+expected = "fork_join n=4000000 a=4000000 b=8000002000000 c=84764928 d=13057792"
+expected_small = "fork_join n=1 a=1 b=1 c=1 d=0"
+
+[[cases]]
+name = "func_call"
+source = "kirimasim"
+path = "bench/func_call.sv"
+sha256 = "f7031f608bdb6bab89c04bd2cd30ffa139d8fc5a2a044db14e681e2582aecb0a"
+count = 1500000
+class = "common"
+expected = "func_call n=1500000 s=46234688 sum=-983312896"
+expected_small = "func_call n=1 s=2 sum=1683697"
+
+[[cases]]
+name = "gate_udp"
+source = "kirimasim"
+path = "bench/gate_udp.sv"
+sha256 = "6cda61e63bfa60e158b4f833ee450dc4004e93b3330cad5d8873ff858de1d4db"
+count = 400000
+class = "common"
+expected = "gate_udp n=400000 acc=8bcfd518"
+expected_small = "gate_udp n=1 acc=610673f5"
+
+[[cases]]
+name = "mem_rw"
+source = "kirimasim"
+path = "bench/mem_rw.sv"
+sha256 = "586c4474d7872540e33c82984c9c33580a3dfa9a957a588ae4a1aa36601cf21e"
+count = 4000000
+class = "common"
+expected = "mem_rw n=4000000 acc=b55c516d wdata=4df93a12"
+expected_small = "mem_rw n=1 acc=00000005 wdata=2468acf1"
+
+[[cases]]
+name = "nba_burst"
+source = "kirimasim"
+path = "bench/nba_burst.sv"
+sha256 = "f11b74c35b41e2dd108e286b09538260fb6a457420766d383a3ac7d42b451918"
+count = 500000
+class = "common"
+expected = "nba_burst n=500000 last=499999"
+expected_small = "nba_burst n=1 last=0"
+
+[[cases]]
+name = "nba_shift"
+source = "kirimasim"
+path = "bench/nba_shift.sv"
+sha256 = "5fbf012900e62be74a8382a43103bd8283c652f55a5e640769affae623a4b3c4"
+count = 1000000
+class = "common"
+expected = "nba_shift n=1000000 sum=1b0c71c3"
+expected_small = "nba_shift n=1 sum=00000000"
+
+[[cases]]
+name = "proc_wait"
+source = "kirimasim"
+path = "bench/proc_wait.sv"
+sha256 = "88be699fa02c0485fdb9bd15120b21f2af2c6192816252aea19667144ad9dfed"
+count = 1000000
+class = "common"
+expected = "proc_wait n=1000000 sum=35376317874"
+expected_small = "proc_wait n=1 sum=15255"
+
+[[cases]]
+name = "string_fmt"
+source = "kirimasim"
+path = "bench/string_fmt.sv"
+sha256 = "cf79f868a04bbdbfa10414859e7b5fc10dd79613c8e85b852310efeab623596d"
+count = 500000
+class = "common"
+expected = "string_fmt n=500000 h=127126b0"
+expected_small = "string_fmt n=1 h=dcc025c8"
+
+[[cases]]
+name = "wide_arith"
+source = "kirimasim"
+path = "bench/wide_arith.sv"
+sha256 = "6b3ec7499d88412fd57d45cffd78f199ada3f360f8930ef59332e25ae5432c21"
+count = 1500000
+class = "common"
+expected = "wide_arith n=1500000 c=3c456e9041369e70dd23de7f53da97b515a152693c1092d571a77a8f656bab94"
+expected_small = "wide_arith n=1 c=6f79ffb97771774ef1c3681d4a7f2c201eb5a3b34d7d2b7f707734177073706e"
+
+[[cases]]
+name = "fourstate_mix"
+source = "kirimasim-tests"
+path = "bench/fourstate_mix.sv"
+sha256 = "5bc715de2dd270531b8883bfd7e46ac3edac047b368fb8c76d33c84691208234"
+count = 1000000
+class = "fourstate"
+expected = "fourstate_mix n=1000000 checksum=a0ea5e58 unknowns=250000 x_hits=250000 z_hits=500000"
+expected_small = "fourstate_mix n=1 checksum=00008abc unknowns=0 x_hits=0 z_hits=0"
+skip = [{ simulator = "verilator", reason = "two-state engine" }]
+
+[[cases]]
+name = "fifo_stream"
+source = "kirimasim-tests"
+path = "bench/fifo_stream.sv"
+sha256 = "bba15f9677dbf028533187d1c52f6beec40dffb8da4a71fccfc0002e6ffede40"
+count = 200000
+class = "common"
+expected = "fifo_stream n=200000 checksum=6b5d551f reads=133333 pending=62"
+expected_small = "fifo_stream n=1 checksum=00000000 reads=0 pending=1"
+
+[[cases]]
+name = "uart_loopback"
+source = "kirimasim-tests"
+path = "bench/uart_loopback.sv"
+sha256 = "894280323e5f3a024858185cd8048069748c21d22e85922420c658dc9cc44bf0"
+count = 20000
+class = "common"
+expected = "uart_loopback n=20000 checksum=75f45cf0 frames=20000 errors=0"
+expected_small = "uart_loopback n=1 checksum=0000005c frames=1 errors=0"
+
+[[cases]]
+name = "bus_fabric"
+source = "kirimasim-tests"
+path = "bench/bus_fabric.sv"
+sha256 = "c98f5ddcd943c1a192ba26edf1985edd2e1c91e962da631811a1bbe3ab36a34c"
+count = 150000
+class = "common"
+expected = "bus_fabric n=150000 checksum=46f7a29b"
+expected_small = "bus_fabric n=1 checksum=00000001"
+
+[[cases]]
+name = "hierarchy_fanout"
+source = "kirimasim-tests"
+path = "bench/hierarchy_fanout.sv"
+sha256 = "beca9bd4124a6ac75f73fe283fafb92f5b349c2d473886e74a2b7d2f9cbcef14"
+count = 100000
+class = "common"
+expected = "hierarchy_fanout n=100000 checksum=5e63f760"
+expected_small = "hierarchy_fanout n=1 checksum=dfea0208"
+
+[[cases]]
+name = "event_fanout"
+source = "kirimasim-tests"
+path = "bench/event_fanout.sv"
+sha256 = "6cd53d026f5333b4dc40631a66fcc5ac94baef73ca959d27d99d5073c881af8e"
+count = 50000
+class = "common"
+expected = "event_fanout n=50000 checksum=05c4563b"
+expected_small = "event_fanout n=1 checksum=000007f8"
+
+[[cases]]
+name = "word_boundary"
+source = "kirimasim-tests"
+path = "bench/word_boundary.sv"
+sha256 = "69515a65e773e1b076f9ddcd223a0095578427e9dee580e585ef1922c0d5b82d"
+count = 4000000
+class = "common"
+expected = "word_boundary n=4000000 checksum=0f74bad8"
+expected_small = "word_boundary n=1 checksum=9abcdef0"
+
+[[cases]]
+name = "wide_divide"
+source = "kirimasim-tests"
+path = "bench/wide_divide.sv"
+sha256 = "0ebcabd5e6ff6a4dc38fe2fb1bc0ebf5f1120f1e0b560def6e84c6c690b2d68a"
+count = 80000
+class = "common"
+expected = "wide_divide n=80000 checksum=06154fbc"
+expected_small = "wide_divide n=1 checksum=2e9c71e6"
+
+[[cases]]
+name = "packed_slice"
+source = "kirimasim-tests"
+path = "bench/packed_slice.sv"
+sha256 = "4b68d62a366b33d6fcab6c7c99d145b872c4ebffad1164fe6c86aef2ccf9e95f"
+count = 1500000
+class = "common"
+expected = "packed_slice n=1500000 checksum=88ffc174"
+expected_small = "packed_slice n=1 checksum=3456789a"
+
+[[cases]]
+name = "memory_scatter"
+source = "kirimasim-tests"
+path = "bench/memory_scatter.sv"
+sha256 = "a2ac869b2803a5691b0d80995faf828939d3a7eb0856ea0ba412bd6a5ee6e3e5"
+count = 5000000
+class = "common"
+expected = "memory_scatter n=5000000 checksum=55ef0184"
+expected_small = "memory_scatter n=1 checksum=c4b9aa95"
+
+[[cases]]
+name = "clock_domains"
+source = "kirimasim-tests"
+path = "bench/clock_domains.sv"
+sha256 = "5221487ef67645b333020a3e1a6b1ecf8d75554cb39a10a51bf4f11d6529aded"
+count = 20000
+class = "common"
+expected = "clock_domains n=20000 checksum=00071450"
+expected_small = "clock_domains n=1 checksum=00000014"
+
+[[cases]]
+name = "fourstate_arith"
+source = "kirimasim-tests"
+path = "bench/fourstate_arith.sv"
+sha256 = "660c1547fb6bde1577f8e01c845310f291124b4b70590b4a770ea9ffc218682c"
+count = 100000
+class = "fourstate"
+expected = "fourstate_arith n=100000 checksum=0185a828 unknowns=50000"
+expected_small = "fourstate_arith n=1 checksum=00000000 unknowns=1"
+skip = [{ simulator = "verilator", reason = "two-state engine" }]
+
+[[cases]]
+name = "resolved_bus"
+source = "kirimasim-tests"
+path = "bench/resolved_bus.sv"
+sha256 = "38bdcc87874d0a449605d4f86666daaa23a085b9a75dfea9a7cf3e57fb948c8c"
+count = 50000
+class = "fourstate"
+expected = "resolved_bus n=50000 checksum=28292930 x_bits=90000 z_bits=80000"
+expected_small = "resolved_bus n=1 checksum=00000025 x_bits=0 z_bits=0"
+skip = [{ simulator = "verilator", reason = "two-state engine" }]
+
+[[cases]]
+name = "large_hierarchy"
+source = "kirimasim-tests"
+path = "bench/large_hierarchy.sv"
+sha256 = "66320f49a6828f6b02079ff63c882b512f904518f95487472ec462b86ad6b4fd"
+count = 20000
+class = "common"
+expected = "large_hierarchy n=20000 checksum=83e909b6"
+expected_small = "large_hierarchy n=1 checksum=00e30c67"
+
+[[cases]]
+name = "large_memory"
+source = "kirimasim-tests"
+path = "bench/large_memory.sv"
+sha256 = "10064164d8d848455fef95ccd31aed7f8532ed39efe616597b734a4586f0ae9b"
+count = 500000
+class = "common"
+expected = "large_memory n=500000 checksum=267c2644"
+expected_small = "large_memory n=1 checksum=0000d2a0"
+
+[[cases]]
+name = "stream_pipeline"
+source = "kirimasim-tests"
+path = "bench/stream_pipeline.sv"
+sha256 = "f21fd43d0fe1c1df1294fc2d283004a9971c16791ffd4f3b01631dc154e16324"
+count = 250000
+class = "common"
+expected = "stream_pipeline n=250000 checksum=741abec0 frames=171428"
+expected_small = "stream_pipeline n=1 checksum=c1aa0550 frames=1"

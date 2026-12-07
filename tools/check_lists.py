@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 The kirimasim-bench Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+"""Check the lock file and the workload list, and fetch every design.
+
+simulators/lock.toml pins each simulator at a commit and a tag or ref, with the
+pattern of the version line that its build must print. workloads/w1.toml names
+each case, its source, its SHA-256, the count of work, its class and the result
+lines for that count and for 1.
+
+The check fails if a field is missing or wrong, and, unless --no-fetch is
+given, if a file at its pinned commit has a different SHA-256. A case's skip
+names a simulator of the lock file, and why it is skipped.
+
+    python3 tools/check_lists.py [--root DIRECTORY] [--no-fetch]
+"""
+
+import argparse
+import hashlib
+import re
+import sys
+import tomllib
+import urllib.request
+from pathlib import Path
+
+SCHEMAS = {1}
+CLASSES = {"common", "fourstate"}
+COMMIT = re.compile(r"^[0-9a-f]{40}$")
+SHA256 = re.compile(r"^[0-9a-f]{64}$")
+REPOSITORY = re.compile(r"^https://github\.com/[\w.-]+/[\w.-]+\.git$")
+
+
+def load(path, problems):
+    """The TOML of a file, or None with a problem."""
+    try:
+        return tomllib.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        problems.append((path, "the file does not exist"))
+    except tomllib.TOMLDecodeError as error:
+        problems.append((path, f"the TOML cannot be read: {error}"))
+    return None
+
+
+def text(value):
+    return isinstance(value, str) and bool(value)
+
+
+def check_schema(path, data, problems):
+    if data.get("schema") not in SCHEMAS:
+        problems.append((path, f"schema is {data.get('schema')!r}, and the check knows {sorted(SCHEMAS)}"))
+
+
+def check_commit(path, where, value, problems):
+    if text(value) and not COMMIT.match(value):
+        problems.append((path, f"{where} is not 40 lowercase hex digits: {value}"))
+
+
+def check_repository(path, where, value, problems):
+    if text(value) and not REPOSITORY.match(value):
+        problems.append((path, f"{where} is not a GitHub repository URL: {value}"))
+
+
+def check_lock(path, data, problems):
+    """Check the fields of simulators/lock.toml, and return the names of its tools."""
+    check_schema(path, data, problems)
+    tools = data.get("tools")
+    if not isinstance(tools, dict) or not tools:
+        problems.append((path, "tools is missing or empty"))
+        return set()
+    for name, tool in tools.items():
+        where = f"tools.{name}"
+        if not isinstance(tool, dict):
+            problems.append((path, f"{where} is not a table"))
+            continue
+        for key in ("kind", "repository", "commit", "version_pattern"):
+            if not text(tool.get(key)):
+                problems.append((path, f"{where}.{key} is missing or empty"))
+        check_repository(path, f"{where}.repository", tool.get("repository"), problems)
+        check_commit(path, f"{where}.commit", tool.get("commit"), problems)
+        if not text(tool.get("tag")) and not text(tool.get("ref")):
+            problems.append((path, f"{where} has neither a tag nor a ref"))
+    return set(tools)
+
+
+def check_workloads(path, data, tools, problems):
+    """Check the fields of workloads/w1.toml, and return its cases."""
+    check_schema(path, data, problems)
+    sources = data.get("sources")
+    if not isinstance(sources, dict) or not sources:
+        problems.append((path, "sources is missing or empty"))
+        sources = {}
+    for name, source in sources.items():
+        where = f'sources."{name}"'
+        if not isinstance(source, dict):
+            problems.append((path, f"{where} is not a table"))
+            continue
+        for key in ("repository", "commit"):
+            if not text(source.get(key)):
+                problems.append((path, f"{where}.{key} is missing or empty"))
+        check_repository(path, f"{where}.repository", source.get("repository"), problems)
+        check_commit(path, f"{where}.commit", source.get("commit"), problems)
+    cases = data.get("cases")
+    if not isinstance(cases, list) or not cases:
+        problems.append((path, "cases is missing or empty"))
+        return []
+    names = set()
+    for index, case in enumerate(cases, 1):
+        name = case.get("name") if isinstance(case, dict) else None
+        where = f"cases[{index}]" + (f" ({name})" if text(name) else "")
+        if not isinstance(case, dict):
+            problems.append((path, f"{where} is not a table"))
+            continue
+        for key in ("name", "source", "path", "sha256", "expected", "expected_small", "class"):
+            if not text(case.get(key)):
+                problems.append((path, f"{where}.{key} is missing or empty"))
+        if text(name):
+            if name in names:
+                problems.append((path, f"{where}.name is used twice"))
+            names.add(name)
+        if text(case.get("source")) and case["source"] not in sources:
+            problems.append((path, f'{where}.source "{case["source"]}" is not in sources'))
+        if text(case.get("path")):
+            target = Path(case["path"])
+            if target.is_absolute() or ".." in target.parts:
+                problems.append((path, f"{where}.path is not a path inside the source: {case['path']}"))
+        if text(case.get("sha256")) and not SHA256.match(case["sha256"]):
+            problems.append((path, f"{where}.sha256 is not 64 lowercase hex digits: {case['sha256']}"))
+        count = case.get("count")
+        if not isinstance(count, int) or isinstance(count, bool) or count < 1:
+            problems.append((path, f"{where}.count is not a positive integer: {count!r}"))
+        if text(case.get("class")) and case["class"] not in CLASSES:
+            problems.append((path, f"{where}.class is {case['class']!r}, and the classes are {sorted(CLASSES)}"))
+        for key in ("expected", "expected_small"):
+            line = case.get(key)
+            if text(name) and text(line) and not line.startswith(name + " "):
+                problems.append((path, f'{where}.{key} does not start with "{name} "'))
+        skip = case.get("skip", [])
+        if not isinstance(skip, list):
+            problems.append((path, f"{where}.skip is not an array"))
+            skip = []
+        for position, entry in enumerate(skip, 1):
+            if not isinstance(entry, dict) or not text(entry.get("simulator")) or not text(entry.get("reason")):
+                problems.append((path, f"{where}.skip[{position}] needs a simulator and a reason"))
+            elif entry["simulator"] not in tools:
+                problems.append((path, f"{where}.skip names {entry['simulator']}, which the lock file does not pin"))
+    return cases
+
+
+def raw_url(repository, commit, path):
+    """The URL of a file of a repository at a commit, on GitHub's raw host."""
+    owner_repo = repository.removesuffix(".git").removeprefix("https://github.com/")
+    return f"https://raw.githubusercontent.com/{owner_repo}/{commit}/{path}"
+
+
+def digest_problem(case, content):
+    """A problem if the content does not have the SHA-256 of the case, or None."""
+    actual = hashlib.sha256(content).hexdigest()
+    if actual != case["sha256"]:
+        return (f'{case["name"]}: the file at the pinned commit has SHA-256 {actual}, '
+                f'and the list says {case["sha256"]}')
+    return None
+
+
+def fetch(url, path, problems, timeout=60):
+    """The bytes of a URL, or None with a problem."""
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as response:
+            return response.read()
+    except (OSError, ValueError) as error:
+        problems.append((path, f"cannot fetch {url}: {error}"))
+        return None
+
+
+def check(root, fetch_files=True):
+    """The problems, the numbers of tools and cases, and of files fetched."""
+    root = Path(root).resolve()
+    problems = []
+    lock_path = root / "simulators/lock.toml"
+    list_path = root / "workloads/w1.toml"
+    lock = load(lock_path, problems)
+    tools = check_lock(lock_path, lock, problems) if lock is not None else set()
+    workloads = load(list_path, problems)
+    cases = check_workloads(list_path, workloads, tools, problems) if workloads is not None else []
+    fetched = 0
+    if fetch_files and workloads is not None:
+        sources = workloads.get("sources") if isinstance(workloads.get("sources"), dict) else {}
+        for case in cases:
+            if not isinstance(case, dict) or not all(text(case.get(key)) for key in ("name", "path", "sha256")):
+                continue
+            source = sources.get(case.get("source"))
+            if not isinstance(source, dict) or not text(source.get("repository")) or not text(source.get("commit")):
+                continue
+            url = raw_url(source["repository"], source["commit"], case["path"])
+            content = fetch(url, list_path, problems)
+            if content is None:
+                continue
+            problem = digest_problem(case, content)
+            if problem:
+                problems.append((list_path, problem))
+            else:
+                fetched += 1
+    return problems, len(tools), len(cases), fetched
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1],
+                   help="the root of the repository (default: the parent of tools/)")
+    p.add_argument("--no-fetch", action="store_true", help="check the fields only, without fetching the designs")
+    a = p.parse_args(argv)
+    root = a.root.resolve()
+    problems, tools, cases, fetched = check(root, fetch_files=not a.no_fetch)
+    prefix = str(root) + "/"
+    for path, message in problems:
+        name = str(path)
+        print(f"{name[len(prefix):] if name.startswith(prefix) else name}: {message}")
+    if problems:
+        print(f"{len(problems)} problems in the lock file and the workload list", file=sys.stderr)
+        return 1
+    print(f"pins: {tools} tools; workloads: {cases} cases, {fetched} fetched")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

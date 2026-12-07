@@ -1,0 +1,27 @@
+# The simulators, at exact versions (docs/notes/m0-proposal.md, P2).
+# Every field is checked by tools/check_lists.py. A build fetches the commit,
+# not the tag, so that a moved tag cannot change a session.
+
+schema = 1
+
+[tools.kirimasim]
+kind = "kirimasim"
+repository = "https://github.com/kurochan001/kirimasim.git"
+tag = "v0.1.0"
+commit = "cfa2ccd75989c1ebb9ed63303271183377364cf0"
+version_pattern = 'kirimasim 0\.1\.0'
+
+[tools.icarus]
+kind = "icarus"
+repository = "https://github.com/steveicarus/iverilog.git"
+tag = "v13_0"
+tag_object = "30a7d1a11b7586aa0fc868e509f04f514effc0ad"
+commit = "dfeee909ed9f20b4870dd93423156c0170c0e1ff"
+version_pattern = 'version 13\.0'
+
+[tools.verilator]
+kind = "verilator"
+repository = "https://github.com/verilator/verilator.git"
+tag = "v5.054"
+commit = "bbb60a403932a9f695cb6ff001ceb73de6ad9234"
+version_pattern = 'Verilator 5\.054'
