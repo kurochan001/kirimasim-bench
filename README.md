@@ -6,7 +6,7 @@ kirimasim-bench compares the speed and memory use of open-source SystemVerilog s
 
 ## Status
 
-Planning, as of 2026-12-07. The maintainer approved the decisions of the [M0 proposal](docs/notes/m0-proposal.md), and M1 is next. There is no code, workload or result yet. Until the first results, the comparisons are in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md).
+Planning, as of 2026-12-07. M1 is under way: the checks, the pinned list of simulators and workloads, and the runner with its tests are in place. CI that builds the simulators and the user manual are next, and there is no result yet. Until the first results, the comparisons are in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md).
 
 ## Principles in short
 
