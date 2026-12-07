@@ -87,6 +87,10 @@ Nothing in what the plan says: the figures and tables show what is already writt
 - Whether the figures render as intended in GitHub's Markdown and in a terminal; the files and `tools/check_docs.py` are the check, not a browser here.
 - Whether three figures are enough; M3 may add the figures of the reports.
 
+## Decision of 2026-12-07
+
+The maintainer approved every recommendation on 2026-12-07. The three figures and the four tables were added as proposed, in the places above, with their English and Japanese versions in the same commits.
+
 ## After approval
 
 Two commits, one purpose each: the six SVG files with their places in the documents, then the four tables. The English and Japanese versions of every document change in the same commit.
