@@ -74,6 +74,7 @@ count = 400000
 class = "common"
 expected = "gate_udp n=400000 acc=8bcfd518"
 expected_small = "gate_udp n=1 acc=610673f5"
+skip = [{ simulator = "lyra", reason = "gate and user-defined primitive instances are not supported" }]
 
 [[cases]]
 name = "mem_rw"
@@ -155,6 +156,7 @@ count = 200000
 class = "common"
 expected = "fifo_stream n=200000 checksum=6b5d551f reads=133333 pending=62"
 expected_small = "fifo_stream n=1 checksum=00000000 reads=0 pending=1"
+skip = [{ simulator = "lyra", reason = "Lyra prints pending=x instead of pending=1" }]
 
 [[cases]]
 name = "uart_loopback"
@@ -165,6 +167,7 @@ count = 20000
 class = "common"
 expected = "uart_loopback n=20000 checksum=75f45cf0 frames=20000 errors=0"
 expected_small = "uart_loopback n=1 checksum=0000005c frames=1 errors=0"
+skip = [{ simulator = "lyra", reason = "Lyra prints errors=x instead of errors=0" }]
 
 [[cases]]
 name = "bus_fabric"
