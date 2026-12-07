@@ -37,7 +37,7 @@ Other open-source simulators may be added by a proposal; which others run enough
 
 ## Workloads
 
-- W1, small designs: each exercises one mechanism (non-blocking assignment, wide arithmetic, dynamic queues, strings and so on). They start from the designs under kirimasim's `bench/` and the 25 workloads listed in kirimasim-tests' `bench/daily.json`.
+- W1, small designs: each exercises one mechanism (non-blocking assignment, wide arithmetic, dynamic queues, strings and so on). They start from the designs under kirimasim's `bench/` and the 28 cases listed in kirimasim-tests' `bench/daily.json` (12 of them are kirimasim's).
 - W2, a processor: Ibex running a CoreMark program, as kirimasim's BENCHMARKS.md already does. Ibex is fetched at a pinned commit; its licence is to be read before use (not confirmed here). CoreMark's `LICENSE.md` adds an acceptable use agreement for the COREMARK trademark, which among other things does not allow the trademark to be used with a modified copy of the software. So the results report the simulator's wall time, never a CoreMark score, and how the workload may be named is an open point to settle before any result is published.
 - W3, later: UVM testbenches, from kirimasim-uvm-tests or lsi-verification-handbook, once enough of the simulators run UVM.
 

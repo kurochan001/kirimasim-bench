@@ -37,7 +37,7 @@ kirimasim は、自分の作業を判定する測定を持ち続けます。Perf
 
 ## ワークロード
 
-- W1、小さな設計：それぞれ一つの仕組み（ノンブロッキング代入、幅の広い演算、動的なキュー、文字列など）を使います。kirimasim の `bench/` の設計と、kirimasim-tests の `bench/daily.json` にある 25 のワークロードから始めます。
+- W1、小さな設計：それぞれ一つの仕組み（ノンブロッキング代入、幅の広い演算、動的なキュー、文字列など）を使います。kirimasim の `bench/` の設計と、kirimasim-tests の `bench/daily.json` にある 28 のケース（うち 12 は kirimasim のもの）から始めます。
 - W2、プロセッサ：kirimasim の BENCHMARKS.md ですでに使っている、CoreMark のプログラムを動かす Ibex です。Ibex は固定したコミットで取得します。そのライセンスは使う前に読みます（ここでは未確認）。CoreMark の `LICENSE.md` は COREMARK の商標についての利用規約を加えており、変更したソフトウェアと一緒に商標を使うことを認めていません。そこで結果はシミュレータの実時間だけを示し、CoreMark のスコアは示しません。このワークロードをどう呼んでよいかは、結果を公開する前に決める検討事項です。
 - W3、後で：kirimasim-uvm-tests や lsi-verification-handbook の UVM テストベンチ。十分な数のシミュレータが UVM を動かせるようになってから。
 
