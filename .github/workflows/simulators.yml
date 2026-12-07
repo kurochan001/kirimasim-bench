@@ -40,10 +40,11 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends \
-              build-essential autoconf gperf flex bison help2man ninja-build zlib1g-dev libbz2-dev
+              build-essential autoconf gperf flex libfl-dev bison help2man ninja-build zlib1g-dev libbz2-dev
           else
-            brew install autoconf gperf flex bison help2man ninja
-            echo "$(brew --prefix flex)/bin" >> "$GITHUB_PATH"
+            # Verilator 5.054 does not link with flex 2.7's scanner, so the
+            # system flex 2.6.4 is used instead of Homebrew's.
+            brew install autoconf gperf bison help2man ninja
             echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
           fi
       - name: Cache the built simulators
