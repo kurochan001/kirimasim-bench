@@ -1,0 +1,45 @@
+# kirimasim-bench
+
+[日本語](README.ja.md)
+
+kirimasim-bench compares the speed and memory use of open-source SystemVerilog simulators on the same designs, by one written method, and keeps the dated results. It starts with kirimasim, Icarus Verilog, Verilator and Lyra.
+
+## Status
+
+Planning, as of 2026-12-07. The [plan](docs/PLAN.md) is a proposal, and there is no code, workload or result yet. Until the first results, the comparisons are in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md).
+
+## Principles in short
+
+- Open-source simulators only; no commercial simulator is run, and no output of one is published.
+- Tools under the GPL, the LGPL or the EUPL are built and run, never read or copied.
+- Every simulator does the same work, checks its own result, and must print the same result line.
+- Four-state and two-state engines, build and run time, and one and several threads are reported apart.
+- Each result records the versions, the options and the machine's CPU, memory and OS, and nothing that names the machine.
+- The numbers come from the maintainer's machines; CI only checks that every simulator runs every workload and agrees.
+
+## Documents
+
+- [Plan](docs/PLAN.md): purpose, principles, simulators, workloads, milestones and open points.
+- [Handoff of 2026-12-07](docs/notes/claude-code-handoff-2026-12-07.md): what Claude Code does first.
+- [Contributing](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md).
+
+## The kirimasim series
+
+This repository is part of the kirimasim series. [kirimasim's README](https://github.com/kurochan001/kirimasim#related-repositories) shows how the repositories relate, and [Revisions run together](https://github.com/kurochan001/kirimasim/blob/main/docs/COMPATIBILITY.md) lists the revisions that have been run with each other.
+
+| Repository | What it is |
+| --- | --- |
+| [kirimasim](https://github.com/kurochan001/kirimasim) | The SystemVerilog simulator |
+| [kirimasim-tests](https://github.com/kurochan001/kirimasim-tests) | Conformance tests of IEEE 1800-2023 for simulators |
+| [kirimasim-uvm-tests](https://github.com/kurochan001/kirimasim-uvm-tests) | Conformance tests of IEEE 1800.2-2020 (UVM) for simulators |
+| [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress) | Regression testing from a verification plan, with Excel reports |
+| [kirimasim-bench](https://github.com/kurochan001/kirimasim-bench) | Speed comparisons of SystemVerilog simulators by one written method (this repository) |
+| [kirimaspice](https://github.com/kurochan001/kirimaspice) | The sister project: a SPICE circuit simulator |
+| [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams) | The VPI bridge for mixed-signal simulation with kirimaspice |
+| [kirimasim-fmi](https://github.com/kurochan001/kirimasim-fmi) | An FMI 3 co-simulation master |
+| [lsi-verification-handbook](https://github.com/kurochan001/lsi-verification-handbook) | A handbook of LSI verification whose runnable examples also check kirimasim |
+| [kurochan001/slang](https://github.com/kurochan001/slang) | The fork of slang that kirimasim builds its front end from |
+
+## License
+
+Apache License 2.0 with LLVM Exceptions ([LICENSE](LICENSE)), as in the rest of the kirimasim series.

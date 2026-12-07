@@ -1,0 +1,45 @@
+# kirimasim-bench
+
+[English](README.md)
+
+kirimasim-bench は、オープンソースの SystemVerilog シミュレータの速度とメモリの使用量を、同じ設計で、文書にした一つの方法で比べ、日付ごとの結果を残します。kirimasim、Icarus Verilog、Verilator、Lyra から始めます。
+
+## 状態
+
+2026-12-07 の時点で計画の段階です。[計画](docs/PLAN.ja.md)は提案で、コード、ワークロード、結果はまだありません。最初の結果が出るまで、比較は kirimasim の [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md) にあります。
+
+## 原則の要点
+
+- オープンソースのシミュレータだけを扱います。商用シミュレータは実行せず、その出力も公開しません。
+- GPL、LGPL、EUPL のツールはビルドして実行するだけで、読んだり写したりしません。
+- どのシミュレータにも同じ仕事をさせ、各自が結果を確かめ、同じ結果の行を出すことを求めます。
+- 4 値と 2 値のエンジン、ビルドと実行の時間、1 スレッドと複数スレッドは分けて示します。
+- 各結果には、版、オプション、機械の CPU・メモリ・OS を記録し、機械の名前がわかるものは記録しません。
+- 数字は保守者の機械で取ります。CI は、各シミュレータが各ワークロードを動かし、結果が一致することだけを確かめます。
+
+## 文書
+
+- [計画](docs/PLAN.ja.md)：目的、原則、シミュレータ、ワークロード、マイルストーン、検討事項。
+- [2026-12-07 のハンドオフ](docs/notes/claude-code-handoff-2026-12-07.ja.md)：Claude Code が最初にすること。
+- [参加の規則](CONTRIBUTING.ja.md)、[行動規範](CODE_OF_CONDUCT.ja.md)、[セキュリティポリシー](SECURITY.ja.md)。
+
+## kirimasim シリーズ
+
+このリポジトリは kirimasim シリーズの一つです。リポジトリどうしの関係は [kirimasim の README](https://github.com/kurochan001/kirimasim/blob/main/README.ja.md#関連リポジトリ)に、互いにどの版で動かしたかは[一緒に動かした版](https://github.com/kurochan001/kirimasim/blob/main/docs/COMPATIBILITY.ja.md)にあります。
+
+| リポジトリ | 内容 |
+| --- | --- |
+| [kirimasim](https://github.com/kurochan001/kirimasim) | SystemVerilog シミュレータ本体 |
+| [kirimasim-tests](https://github.com/kurochan001/kirimasim-tests) | シミュレータ向けの IEEE 1800-2023 の適合テスト |
+| [kirimasim-uvm-tests](https://github.com/kurochan001/kirimasim-uvm-tests) | シミュレータ向けの IEEE 1800.2-2020（UVM）の適合テスト |
+| [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress) | 検証計画からの回帰テストと Excel の報告書 |
+| [kirimasim-bench](https://github.com/kurochan001/kirimasim-bench) | 文書にした方法での SystemVerilog シミュレータの速度比較（このリポジトリ） |
+| [kirimaspice](https://github.com/kurochan001/kirimaspice) | 姉妹プロジェクトの SPICE 回路シミュレータ |
+| [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams) | kirimaspice とのミックスドシグナル・シミュレーションの VPI ブリッジ |
+| [kirimasim-fmi](https://github.com/kurochan001/kirimasim-fmi) | FMI 3 の連成シミュレーションのマスター |
+| [lsi-verification-handbook](https://github.com/kurochan001/lsi-verification-handbook) | 実行できる例で kirimasim も確かめる LSI 検証のハンドブック |
+| [kurochan001/slang](https://github.com/kurochan001/slang) | kirimasim がフロントエンドに使う slang のフォーク |
+
+## ライセンス
+
+kirimasim シリーズのほかと同じ、Apache License 2.0 with LLVM Exceptions（[LICENSE](LICENSE)）です。

@@ -1,0 +1,71 @@
+# Plan of kirimasim-bench
+
+[日本語](PLAN.ja.md) · This English text is the main version; the Japanese version follows it, and where they differ, this text holds.
+
+Written on 2026-12-07 at the maintainer's request. It is a proposal: the maintainer approved making the repository and its direction, and approves the details listed in "Approvals this plan needs" one by one. Nothing here has been built or run yet.
+
+## Purpose
+
+kirimasim-bench compares the speed and memory use of SystemVerilog simulators on the same designs, with one written method, so that anyone can repeat a comparison and get the same kind of numbers. kirimasim is one of the simulators it compares. The repository holds the workloads, the scripts that build and run each simulator, the method, and the dated results; it holds no simulator code.
+
+## What stays in kirimasim
+
+kirimasim keeps the measurements that judge its own work: the counts of PerfCount, the measurements that decide whether a phase is complete, and the profiles of its own tiers. The comparisons with other simulators move here once this repository has produced its first results; until then they stay in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md). After the move, kirimasim's README keeps its headline figures and links here, so that each number has one source.
+
+## Principles
+
+1. Open-source simulators only. Commercial simulators are never run, and their output is never published: this is the policy of the whole series, and the licences of commercial simulators often forbid publishing benchmark results.
+2. Clean room. Simulators under the GPL, the LGPL or the EUPL are run as programs and are never read or copied. Their sources are fetched at a pinned commit and built by a script, or a packaged version is used, and the version is recorded either way.
+3. The same work for every simulator. Each design checks its own result and prints one result line; a run counts only if every simulator printed the same line.
+4. Like is compared with like. Four-state and two-state engines go in separate tables. Build time is reported apart from run time, and one thread apart from several.
+5. A written method. Each design takes a work count; the measured time is the difference between a run with the count and a run with a count of 1, so that start-up and reading the design drop out. Each tool runs once before it is timed, then several times, with the order of tools rotated; the medians are reported. This is the method of kirimasim's `tools/bench.py`, which M0 takes over.
+6. The environment is recorded: CPU model, cores, memory, OS, compiler, the version or commit of every tool, and the options used. No host name, user name or private path is recorded.
+7. Numbers come from the maintainer's machines. GitHub's shared runners vary too much in timing, so CI only checks that every workload runs and agrees. Self-hosted runners are not used, because the public log of a job names the machine.
+8. Results are kept as they were measured. Each session is a dated folder with every run in a JSON file and a summary; figures are generated from it and never drawn by hand. A session that turns out to be wrong is marked, not rewritten.
+9. Every document is written in English, with a Japanese version beside it.
+
+## Simulators to start with
+
+| Simulator | Modes | Notes |
+| --- | --- | --- |
+| kirimasim | The four-state VM; native mode in four-state and two-state | Release tags, and `main` when a session says so |
+| Icarus Verilog | Four-state | Built from a pinned commit; run only |
+| Verilator | Two-state, one thread and several threads | Built from a pinned commit; run only |
+| Lyra | As kirimasim's BENCHMARKS.md describes | x86-64 Linux only. Its `LICENSE` says Apache License 2.0 with LLVM Exceptions (read on 2026-12-07) |
+
+Other open-source simulators may be added by a proposal; which others run enough SystemVerilog for these workloads is not confirmed.
+
+## Workloads
+
+- W1, small designs: each exercises one mechanism (non-blocking assignment, wide arithmetic, dynamic queues, strings and so on). They start from the designs under kirimasim's `bench/` and the 25 workloads listed in kirimasim-tests' `bench/daily.json`.
+- W2, a processor: Ibex running a CoreMark program, as kirimasim's BENCHMARKS.md already does. Ibex is fetched at a pinned commit; its licence is to be read before use (not confirmed here). CoreMark's `LICENSE.md` adds an acceptable use agreement for the COREMARK trademark, which among other things does not allow the trademark to be used with a modified copy of the software. So the results report the simulator's wall time, never a CoreMark score, and how the workload may be named is an open point to settle before any result is published.
+- W3, later: UVM testbenches, from kirimasim-uvm-tests or lsi-verification-handbook, once enough of the simulators run UVM.
+
+## Layout
+
+| Path | Content |
+| --- | --- |
+| `workloads/` | The designs of W1, and the recipes that fetch W2 and W3 at pinned commits |
+| `simulators/` | One adapter per simulator, and a lock file of the pinned versions |
+| `tools/` | Running a session, making the reports, and the checks of CI |
+| `results/<date>-<platform>/` | One session: every run, the environment, and the summary |
+| `docs/` | This plan, the method, the user manual, and notes in `docs/notes/` |
+
+## Milestones
+
+- M0, the proposal: the layout, the formats of the lock file and of the results, the interface of an adapter, the rules (CONTRIBUTING, AGENTS), a check of the documents, and what moves from kirimasim and how. Written as `docs/notes/m0-proposal.md` with its Japanese version; implementation waits for approval.
+- M1, the first harness: kirimasim, Icarus Verilog and Verilator on W1. CI on Ubuntu and macOS runs every workload once on every simulator and checks that they agree. The first sessions are measured on macOS arm64 and on x86-64 Linux.
+- M2, the processor: W2 once its open point is settled, and Lyra on Linux.
+- M3, the reports: figures in English and Japanese, and the trend over kirimasim's releases.
+- M4, the move: kirimasim's README and BENCHMARKS.md link here for comparisons with other simulators, and kirimasim's table of revisions run together gets the row of this repository.
+
+## Approvals this plan needs
+
+The maintainer decides: this plan; the licence (Apache-2.0 WITH LLVM-exception is proposed, as in the rest of the series, and is in `LICENSE` now); the rules; each dependency; the formats of files; the list of simulators and of workloads; and what moves from kirimasim.
+
+## Open points
+
+- Whether the designs of W1 are copied here or fetched from kirimasim at a pinned commit.
+- How W2 may be named, under CoreMark's acceptable use agreement.
+- Whether the reports are also published on GitHub Pages.
+- Which machines make the reference sessions, described by CPU model and OS only.
