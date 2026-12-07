@@ -28,3 +28,7 @@ Written on 2026-12-07 by a Claude Opus 5.5 session, at the maintainer's request,
 
 - How long Icarus Verilog, Verilator and kirimasim take to build on GitHub's runners.
 - Whether Ibex's licence and CoreMark's acceptable use agreement allow W2 as kirimasim uses it now (P8).
+
+## Update, 2026-12-07
+
+After this handoff, the maintainer approved P1 to P9 of the [M0 proposal](m0-proposal.md), and M1 is implemented: the checks, the lock file and the 28 workloads, the runner and the adapters, CI, and the user manual. The repository was made public on 2026-12-07, with private vulnerability reporting on and topics set. The first run of the simulator CI and the first measured session are the next steps.
