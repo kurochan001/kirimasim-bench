@@ -6,7 +6,7 @@ kirimasim-bench compares the speed and memory use of open-source SystemVerilog s
 
 ## Status
 
-Planning, as of 2026-12-07. M1 is under way: the checks, the pinned list of simulators and workloads, and the runner with its tests are in place. CI that builds the simulators and the user manual are next, and there is no result yet. Until the first results, the comparisons are in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md).
+Planning, as of 2026-12-08. M1's harness is in place: the checks, the pinned lists, the runner and adapters, the CI that builds the simulators and checks every case on Ubuntu 24.04 and macOS 26, and the user manual. The first measured session on the maintainer's machines is next, and there is no result yet. Until the first results, the comparisons are in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md).
 
 ## Principles in short
 

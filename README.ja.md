@@ -6,7 +6,7 @@ kirimasim-bench は、オープンソースの SystemVerilog シミュレータ�
 
 ## 状態
 
-2026-12-07 の時点で M1 の途中です。検査、固定したシミュレータとワークロードの一覧、テスト付きの実行ツールができました。次はシミュレータをビルドする CI とユーザーマニュアルで、結果はまだありません。最初の結果が出るまで、比較は kirimasim の [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md) にあります。
+2026-12-08 の時点で M1 の仕組みがそろっています。検査、固定した一覧、実行ツールとアダプタ、Ubuntu 24.04 と macOS 26 でシミュレータをビルドして各ケースを確かめる CI、ユーザーマニュアルです。次は保守者の機械での最初の計測で、結果はまだありません。最初の結果が出るまで、比較は kirimasim の [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md) にあります。
 
 ## 原則の要点
 
