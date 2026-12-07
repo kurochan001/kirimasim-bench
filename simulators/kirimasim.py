@@ -1,7 +1,11 @@
+# Copyright (c) 2026 The kirimasim Authors
 # Copyright (c) 2026 The kirimasim-bench Authors
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 """The adapter of kirimasim (docs/notes/m0-proposal.md, P4).
+
+The build and the command follow kirimasim's tools/bench.py, which is under
+the same licence.
 
 kirimasim runs a design itself, so it has no build step, and each run reads
 the design and starts the front end. The runner takes that time out with the

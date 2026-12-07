@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 The kirimasim Authors
 # Copyright (c) 2026 The kirimasim-bench Authors
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 """Run the workloads on the simulators, or check that they agree.
+
+Adapted from kirimasim's tools/bench.py, which is under the same licence.
 
 The runner reads simulators/lock.toml and workloads/w1.toml, fetches each
 design at its pinned commit into .cache/workloads and checks its SHA-256, then

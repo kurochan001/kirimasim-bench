@@ -28,12 +28,15 @@ class LocalCiTests(unittest.TestCase):
             script = root / "script.py"
             script.write_text("#!/usr/bin/env python3\n" + lines, encoding="utf-8")
             adapted = root / "adapted.py"
-            adapted.write_text(local_ci.AUTHORS[1] + "\n" + local_ci.LICENCE + "\n", encoding="utf-8")
+            adapted.write_text(local_ci.AUTHORS[2] + "\n" + local_ci.LICENCE + "\n", encoding="utf-8")
+            both = root / "both.py"
+            both.write_text(local_ci.AUTHORS[0] + "\n" + local_ci.AUTHORS[1] + "\n" + local_ci.LICENCE + "\n",
+                            encoding="utf-8")
             bad = root / "bad.py"
             bad.write_text("# SPDX-License-Identifier: MIT\n", encoding="utf-8")
             empty = root / "empty.py"
             empty.write_text("", encoding="utf-8")
-            problems = local_ci.licence_problems([good, script, adapted, bad, empty])
+            problems = local_ci.licence_problems([good, script, adapted, both, bad, empty])
             self.assertEqual([problem.split(":")[0] for problem in problems], [str(bad), str(empty)])
 
     def test_the_repository_has_the_licence_lines(self):

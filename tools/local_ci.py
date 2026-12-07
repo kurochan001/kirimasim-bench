@@ -10,7 +10,7 @@ that pushes; CI on GitHub runs this same script for each supported Python on
 Linux and macOS. It runs, in order:
 
 1. git diff --check on the whole committed tree and on what is not committed;
-2. the copyright line and the licence line at the top of every tracked
+2. the copyright lines and the licence line at the top of every tracked
    Python file;
 3. ruff check on every tracked Python file, at the version that
    requirements-dev.txt pins; a missing ruff is "not run" and fails the result
@@ -37,7 +37,8 @@ from importlib import metadata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-AUTHORS = ("# Copyright (c) 2026 The kirimasim-bench Authors",
+AUTHORS = ("# Copyright (c) 2026 The kirimasim Authors",
+           "# Copyright (c) 2026 The kirimasim-bench Authors",
            "# Copyright (c) 2026 The kirimasim-regress Authors")
 LICENCE = "# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception"
 
@@ -59,14 +60,18 @@ def tracked_python_files(root=ROOT):
 
 
 def licence_problems(paths):
-    """The files that do not start with a copyright line and the licence line, after a shebang if there is one."""
+    """The files that do not start with copyright lines and the licence line, after a shebang if there is one."""
     problems = []
     for path in paths:
         lines = path.read_text(encoding="utf-8").splitlines()
         if lines and lines[0].startswith("#!"):
             lines = lines[1:]
-        if not lines or lines[0] not in AUTHORS or lines[1:2] != [LICENCE]:
-            problems.append(f"{path}: the first lines are not a copyright line and the licence line")
+        copyrights = 0
+        while lines and lines[0] in AUTHORS:
+            copyrights += 1
+            lines = lines[1:]
+        if copyrights == 0 or not lines or lines[0] != LICENCE:
+            problems.append(f"{path}: the first lines are not one or more copyright lines and the licence line")
     return problems
 
 

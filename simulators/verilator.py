@@ -1,7 +1,11 @@
+# Copyright (c) 2026 The kirimasim Authors
 # Copyright (c) 2026 The kirimasim-bench Authors
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 """The adapter of Verilator (docs/notes/m0-proposal.md, P4).
+
+The build and the command follow kirimasim's tools/bench.py, which is under
+the same licence.
 
 Verilator is verilator --binary --timing with its default C++ options, then
 the built program. It is a two-state engine, so the four-state cases skip it.
