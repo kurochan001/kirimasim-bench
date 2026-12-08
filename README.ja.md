@@ -6,7 +6,7 @@ kirimasim-bench は、オープンソースの SystemVerilog シミュレータ�
 
 ## 状態
 
-2026-12-08 の時点で M1 の仕組みがそろっています。検査、固定した一覧、実行ツールとアダプタ、Ubuntu 24.04 と macOS 26 でシミュレータをビルドして各ケースを確かめる CI、ユーザーマニュアルです。次は保守者の機械での最初の計測で、結果はまだありません。最初の結果が出るまで、比較は kirimasim の [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md) にあります。
+2026-12-08 の時点で M1 の仕組みと M2a の Lyra が入っています。M2b の Ibex は Ubuntu の CI で GCC 13.2.0、Icarus、Verilator、kirimasim の一致確認を通りました。Lyra と最初の計測が残っています。結果はまだありません。最初の結果が出るまで、比較は kirimasim の [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md) にあります。
 
 ## 原則の要点
 
@@ -30,6 +30,8 @@ CI と計測は別の仕事をします。
 
 - [計画](docs/PLAN.ja.md)：目的、原則、シミュレータ、ワークロード、マイルストーン、検討事項。
 - [ユーザーマニュアル](docs/USER_MANUAL.ja.md)：計測を行い、その結果をコミットする手順。
+- [W2 のワークロード](workloads/w2/README.ja.md)：Ibex のファームウェア、テストベンチ、実行ツール。
+- [結果](results/README.ja.md)：計測したセッションの保存と、誤った計測の印の付け方。
 - [M0 の提案](docs/notes/m0-proposal.ja.md)：形式、実行ツール、ワークロード、CI の選択肢。2026-12-07 に承認。
 - [opencode へのハンドオフ](docs/notes/opencode-handoff-2026-12-07.ja.md)：次にすること。経緯は[最初のハンドオフ](docs/notes/claude-code-handoff-2026-12-07.ja.md)にあります。
 - [参加の規則](CONTRIBUTING.ja.md)、[行動規範](CODE_OF_CONDUCT.ja.md)、[セキュリティポリシー](SECURITY.ja.md)。

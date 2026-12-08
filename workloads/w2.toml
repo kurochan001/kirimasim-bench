@@ -1,0 +1,174 @@
+# The first processor workload (docs/notes/m2b-proposal.md).
+# The RTL is the Ibex snapshot in OpenROAD-flow-scripts at the pinned commit.
+# The testbench and firmware are ours; the expected lines are filled after
+# the first --record run on the maintainer's Linux machine.
+
+schema = 1
+name = "ibex_sort"
+kind = "processor"
+top = "top"
+source_repository = "https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts.git"
+source_commit = "404977691e8496126a607dba4398b91b5a770326"
+source_prefix = "flow/designs/src/ibex"
+testbench = "workloads/w2/tb.sv"
+testbench_sha256 = "9a18a518a69355fab9920d6f88beb8e89dbf7a227001682692ee748669ec3eb7"
+count = 1000
+cycles = 100000000
+image_base = 1048576
+image_origin = 1048704
+expected = "ibex_sort n=1000 crc=23b144e7 sum=ec2f8c18"
+expected_small = "ibex_sort n=1 crc=23b144e7 sum=bbe259ff"
+
+[firmware]
+source = "workloads/w2/firmware"
+start_sha256 = "f04b8ff88802468e2fcf8901b7a1ed9a8fa89833c48a6dbf328bd4bcc83c8c1f"
+main_sha256 = "4f5b1755d8089c2aa7240b29afc84da45586f53edadb56f4958a7d9d14da2de2"
+linker_sha256 = "29934819ed6f57f130f827efe0c44f3b6038afa64b97cb40f245616d7297d768"
+
+[[rtl]]
+path = "ibex_alu.v"
+sha256 = "6223fe29bb1e95efd9d013e4c48a369fa413b3999776a7cf96c96eb726800d1c"
+
+[[rtl]]
+path = "ibex_branch_predict.v"
+sha256 = "8971586a0e4a35aa54ac0aafd1fb89dda073f2d41fe870cb7dfacf5e0c7f0a04"
+
+[[rtl]]
+path = "ibex_compressed_decoder.v"
+sha256 = "c1e331826d4743f5690424f735003fbd08753bb0a49844cc82c550ae91ebd1f1"
+
+[[rtl]]
+path = "ibex_controller.v"
+sha256 = "b1cea2445962c356002786c18ccffa6aa1f78c28c3d7e5b8a2541e8e901c1b7e"
+
+[[rtl]]
+path = "ibex_core.v"
+sha256 = "c560f1b8183beaab4dff90c3ecb51b8100687aeed4c4f216c71d023d84dd3587"
+
+[[rtl]]
+path = "ibex_counter.v"
+sha256 = "d6fdc8b86e3cbbf301d9101e165fc8d82ead3d4334849e2daa39a62ec69e46d9"
+
+[[rtl]]
+path = "ibex_cs_registers.v"
+sha256 = "6442878294d4b6334f2aff22dfeefb63e145b8c6de53aa329c02c990cddf7be4"
+
+[[rtl]]
+path = "ibex_csr.v"
+sha256 = "46615e34ae2e96f42e51c88eeecb09549fcc6bdccd77dd00a87a5eca0332faa2"
+
+[[rtl]]
+path = "ibex_decoder.v"
+sha256 = "28818ac350f60df087a33cac78c98e62021926a0d4071aa72da4250501ed42e0"
+
+[[rtl]]
+path = "ibex_dummy_instr.v"
+sha256 = "f487343251423231295cb8f43894d1fbd0016c0075af9ed519481d9f2f27c188"
+
+[[rtl]]
+path = "ibex_ex_block.v"
+sha256 = "1d6a2e7710445e28de1ab067706949768a0caa5b9e0e39c2ce0ec22a85df3e09"
+
+[[rtl]]
+path = "ibex_fetch_fifo.v"
+sha256 = "e38eda93e4a2b5d9171960ccab80670ca3aaad46b3e6df120d910bae1af3bdd2"
+
+[[rtl]]
+path = "ibex_icache.v"
+sha256 = "e72dc211489c13764f82c42b3b40b8a06838f10b6e498aa76774ef668c64ae9b"
+
+[[rtl]]
+path = "ibex_id_stage.v"
+sha256 = "1e726b55448e79060628067122f02643231dc9d4799fc7c581cd5be76350572c"
+
+[[rtl]]
+path = "ibex_if_stage.v"
+sha256 = "f872c17f504edaf2e816abeceabdca235792ee9e9b7313600d40bd0ac68444f3"
+
+[[rtl]]
+path = "ibex_load_store_unit.v"
+sha256 = "3f3803419b3ca8c53066d039d76c451d4d65f79f73fe7d194348b360cfaa0dc0"
+
+[[rtl]]
+path = "ibex_multdiv_fast.v"
+sha256 = "ef3b764588e4a58a3aa5000695ce046894ff6c0e35ffdcab4cfce0248a079254"
+
+[[rtl]]
+path = "ibex_multdiv_slow.v"
+sha256 = "ac54de62ce65910e06be6f77a4596d27c830eeddf6ca07769716c6710eb27866"
+
+[[rtl]]
+path = "ibex_pmp.v"
+sha256 = "6c80b4d22c819b3a2672a828940932055dab35ab47470f14c91baf2f44d840f8"
+
+[[rtl]]
+path = "ibex_prefetch_buffer.v"
+sha256 = "902bf8fcb83b27022eecec75779c1247245845f18f0c72bd87906f5c75f41ed9"
+
+[[rtl]]
+path = "ibex_register_file_ff.v"
+sha256 = "b004404053032f6764259a21ee7dd11b374339ec46d0955e0d06112d00024e6a"
+
+[[rtl]]
+path = "ibex_register_file_fpga.v"
+sha256 = "e262416b6e83708c0f3a2806c0e196c6f83894f78fb8d3b6ecbba2b98c59c0d6"
+
+[[rtl]]
+path = "ibex_register_file_latch.v"
+sha256 = "16c0553f5ef406caf9ef1f7bb9e0b035b6d9ae028eb075af3e1d0ff2f342f8c5"
+
+[[rtl]]
+path = "ibex_wb_stage.v"
+sha256 = "13c5ffd02bc2e1275bab566d8f363e3ea958f89cacd99d2f180edeedaeb19d74"
+
+[[rtl]]
+path = "prim_badbit_ram_1p.v"
+sha256 = "81672ef0eb7e9ef9cbed7f2bf174d473fa740a1006f75e55d0b420cc770ddfd3"
+
+[[rtl]]
+path = "prim_clock_gating.v"
+sha256 = "2b03684abf70d0a4b92a5f3026ff8a306db5e367cd038957c0bc96ec5cbbefc2"
+
+[[rtl]]
+path = "prim_generic_clock_gating.v"
+sha256 = "eed64e0c8bcd1d84993ae24e3679305a41e0b6979ea32f86084b7752b139afd1"
+
+[[rtl]]
+path = "prim_generic_ram_1p.v"
+sha256 = "53c76911ab532a6f688b3cdf0f84a519731e27783b29bf52f1ef2ca8aa4d2453"
+
+[[rtl]]
+path = "prim_lfsr.v"
+sha256 = "51542404f5f079b331d114b2fe9695addd8c9d6b9c1e4c99639e886bc298685d"
+
+[[rtl]]
+path = "prim_ram_1p.v"
+sha256 = "829649a3b908d30baa2c8f095775bb6d65e5fddaacca37fb63eea6e013a483db"
+
+[[rtl]]
+path = "prim_secded_28_22_dec.v"
+sha256 = "8e001c6d99a8eb3ad2314a75402f9368b243227a06d8fe60fb2fab868fd66de8"
+
+[[rtl]]
+path = "prim_secded_28_22_enc.v"
+sha256 = "232b1b7258cd5e26aa9ae7d71d059cd6ef8bcde14dab4ad96f3bba1fa593fba3"
+
+[[rtl]]
+path = "prim_secded_39_32_dec.v"
+sha256 = "72f113b744b3027e0ae733eb36c9da025d7c1dedffb3945db67e776c0df0b7a4"
+
+[[rtl]]
+path = "prim_secded_39_32_enc.v"
+sha256 = "69ad9e034bd209a4c59cc0f1781d9811bc6d3ed66c4f7b8b1b8bee6f5b97b5f4"
+
+[[rtl]]
+path = "prim_secded_72_64_dec.v"
+sha256 = "0725beaed91b1422799ac80691c507b5d263394812cea74e90b18a1ace9ee778"
+
+[[rtl]]
+path = "prim_secded_72_64_enc.v"
+sha256 = "e84e46d25d268791453a7e7845fbe5eee7c72fd2fa240ebf41ddab515a117a6b"
+
+[[rtl]]
+path = "prim_xilinx_clock_gating.v"
+sha256 = "0d913d3ef6e98f4ffa66f7e86165b4c94d0d90c5cb8fcd21ec8f4b1056373232"

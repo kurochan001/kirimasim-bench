@@ -6,7 +6,7 @@ kirimasim-bench compares the speed and memory use of open-source SystemVerilog s
 
 ## Status
 
-Planning, as of 2026-12-08. M1's harness is in place: the checks, the pinned lists, the runner and adapters, the CI that builds the simulators and checks every case on Ubuntu 24.04 and macOS 26, and the user manual. The first measured session on the maintainer's machines is next, and there is no result yet. Until the first results, the comparisons are in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md).
+Planning, as of 2026-12-08. M1's harness and M2a's Lyra are in place. M2b's Ibex workload now passes its Ubuntu CI check with GCC 13.2.0, Icarus, Verilator and kirimasim; Lyra and the first measured session remain. There is no result yet. Until the first results, the comparisons are in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md).
 
 ## Principles in short
 
@@ -30,6 +30,8 @@ CI and a session do different work:
 
 - [Plan](docs/PLAN.md): purpose, principles, simulators, workloads, milestones and open points.
 - [User manual](docs/USER_MANUAL.md): how to run a session and commit its results.
+- [W2 workload](workloads/w2/README.md): the Ibex firmware, testbench and runner.
+- [Results](results/README.md): how measured sessions are stored and marked.
 - [M0 proposal](docs/notes/m0-proposal.md): the choices for the formats, the runner, the workloads and CI, approved on 2026-12-07.
 - [Handoff to opencode](docs/notes/opencode-handoff-2026-12-07.md): what to do next; the [first handoff](docs/notes/claude-code-handoff-2026-12-07.md) gives the background.
 - [Contributing](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md).

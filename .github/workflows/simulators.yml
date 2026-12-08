@@ -11,8 +11,15 @@ on:
     paths:
       - .github/workflows/simulators.yml
       - simulators/**
-      - tools/**
-      - workloads/**
+      - tools/run_session.py
+      - tools/check_lists.py
+      - tools/check_docs.py
+      - tools/local_ci.py
+      - tools/build_w2.py
+      - tools/run_w2.py
+      - workloads/w1.toml
+      - workloads/w2.toml
+      - workloads/w2/**
   workflow_dispatch:
 permissions:
   contents: read
@@ -124,6 +131,15 @@ jobs:
             --exe "icarus=$RUNNER_TEMP/tools/iverilog/bin/iverilog" \
             --exe "verilator=$RUNNER_TEMP/tools/verilator/bin/verilator" \
             --check
+      - name: Check W2 once
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y --no-install-recommends gcc-riscv64-unknown-elf
+          python tools/run_w2.py \
+            --exe "kirimasim=$RUNNER_TEMP/tools/bin/kirimasim" \
+            --exe "icarus=$RUNNER_TEMP/tools/iverilog/bin/iverilog" \
+            --exe "verilator=$RUNNER_TEMP/tools/verilator/bin/verilator" \
+            --check
 
   # Lyra builds a design into a native program and runs only on x86-64 Linux,
   # so it has a job of its own (docs/notes/m2-proposal.md, M2a).
@@ -152,19 +168,12 @@ jobs:
           bazelisk-cache: true
           disk-cache: lyra-${{ hashFiles('simulators/lock.toml') }}
           repository-cache: true
-      - name: Cache Lyra
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/tools
-          key: lyra-v1-${{ runner.os }}-${{ hashFiles('simulators/lock.toml') }}
       - name: Build Lyra
         env:
           REPOSITORY: ${{ steps.pins.outputs.lyra_repository }}
           COMMIT: ${{ steps.pins.outputs.lyra_commit }}
         run: |
           set -euo pipefail
-          binary="$RUNNER_TEMP/tools/bin/lyra"
-          if [ -x "$binary" ]; then exit 0; fi
           src="$RUNNER_TEMP/src/lyra"
           rm -rf "$src"
           git init -q "$src"
@@ -173,8 +182,6 @@ jobs:
           git -C "$src" checkout -q FETCH_HEAD
           cd "$src"
           bazel build //:lyra
-          mkdir -p "$(dirname "$binary")"
-          cp bazel-bin/lyra "$binary"
       - name: Check every case once
         run: |
-          python tools/run_session.py --exe "lyra=$RUNNER_TEMP/tools/bin/lyra" --check
+          python tools/run_session.py --exe "lyra=$RUNNER_TEMP/src/lyra/bazel-bin/lyra" --check

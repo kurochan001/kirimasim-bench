@@ -35,6 +35,22 @@ python3 tools/run_session.py \
 
 ![方法。+n=1 のウォームアップでプログラムを一度動かす。そのあと --runs 回、+n=1 の実行と +n=N の実行を交互に行う。それぞれの中央値を取り、その差をシミュレーションの時間とする。ツールの順は設計ごとに入れ替わる。](diagrams/method.ja.svg)
 
+## プロセッサのワークロード（W2）
+
+W2 は Ibex のプロセッサのワークロードです。ファームウェア、テストベンチ、実行ツールは `workloads/w2/` にあり、メモリマップとビルドの詳細は [W2 の README](../workloads/w2/README.ja.md) にあります。
+
+```sh
+python3 tools/run_w2.py --gcc riscv64-unknown-elf-gcc \
+  --exe icarus=/path/to/iverilog --exe verilator=/path/to/verilator \
+  --measure --count 1000 --cycles 100000000 --runs 5 --timeout 7200 \
+  --out results/<date>-linux-x86_64
+```
+
+- `--record` は結果の行を、比較せずに出力します。
+- `--check` は `+n=1` で一度実行し、`expected_small` と比べます。CI はこれを使います。
+- `--measure` はウォームアップと計測の組を実行し、`results.json` と `summary.md` を書きます。
+- Lyra は x86-64 Linux だけで動きます。WSL2 のハンドオフブランチが、その確認と最初の計測を運びます。
+
 ## 実行ツールが記録するもの
 
 | 部分 | 内容 |

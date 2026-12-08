@@ -23,6 +23,10 @@ spec.loader.exec_module(run_session)
 
 SCRIPT = "import sys\nn = int(sys.argv[1])\nprint(f'a n={n} r={n * 2}')\n"
 
+# build_steps names a failed step by its program's file name, which on some
+# machines is not "python", so the tests take the name from the interpreter.
+PYTHON = Path(sys.executable).name
+
 
 def result_line(stdout, name):
     return next((line for line in stdout.splitlines() if line.startswith(name + " ")), None)
@@ -69,7 +73,16 @@ class RunSessionTests(unittest.TestCase):
                                      "build": lambda exe, design, work: [[sys.executable, "-c",
                                                                           "import sys; sys.exit(4)"]]})
         record = run_session.measure(builder, "fake", case(), Path("a.sv"), 1, 10)
-        self.assertEqual((record["stage"], record["error"]), ("build", "python exit code 4"))
+        self.assertEqual((record["stage"], record["error"]), ("build", f"{PYTHON} exit code 4"))
+
+    def test_check_case_keeps_the_build_diagnostics(self):
+        builder = SimpleNamespace(**{**FAKE.__dict__,
+                                     "build": lambda exe, design, work: [[sys.executable, "-c",
+                                                                          "import sys; print('boom', file=sys.stderr); "
+                                                                          "sys.exit(4)"]]})
+        problem = run_session.check_case(builder, "fake", case(), Path("a.sv"), 10)
+        self.assertIn(f"build: {PYTHON} exit code 4", problem)
+        self.assertIn("boom", problem)
 
     def test_a_run_that_reaches_the_time_limit_fails(self):
         slow = SimpleNamespace(**{**FAKE.__dict__,

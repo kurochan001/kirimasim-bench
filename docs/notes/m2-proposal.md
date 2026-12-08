@@ -65,6 +65,8 @@ Each one is approved by the maintainer before it is used.
 
 The maintainer approved every recommendation on 2026-12-08: M2a before M2b, Lyra pinned at `101094e077f9`, the OpenROAD snapshot for W2, our own program, and the dependencies above. M2a starts now.
 
+M2a is implemented and its CI is green: 25 W1 cases pass and the three recorded limitations are skipped. The first measured session remains.
+
 ## What M2a does first
 
 1. Read Lyra's `LICENSE` and `--help` at `101094e077f9`, and pin it in `simulators/lock.toml`.
@@ -73,7 +75,6 @@ The maintainer approved every recommendation on 2026-12-08: M2a before M2b, Lyra
 
 ## Not confirmed
 
-- Whether Lyra at `101094e077f9` builds and runs the 28 designs of W1.
 - The old Lyra commit is gone, so kirimasim's Lyra numbers cannot be reproduced on the same build.
-- Which RISC-V toolchain the maintainer's Linux machine has, and whether the testbench can pass `+n` to the firmware.
-- How long Lyra and the Ibex model take to build on GitHub's runners.
+- Lyra has not run W2; Icarus, Verilator and kirimasim pass the `+n=1` check.
+- The first measured W2 session has not run.

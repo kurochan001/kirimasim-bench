@@ -6,3 +6,4 @@ dist/
 *.egg-info/
 results/**/scratch/
 .cache/
+workloads/w2/build/

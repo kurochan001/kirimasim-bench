@@ -1,0 +1,24 @@
+# Results
+
+[日本語](README.ja.md) · This English text is the main version; the Japanese version follows it, and where they differ, this text holds.
+
+Each folder named `<date>-<platform>` is one measured session. The date is the day of the run, and the platform is the operating system and architecture, for example `2026-12-08-linux-x86_64`.
+
+## Files
+
+- `results.json` holds the schema, the SHA-256 of the lock file, the status, the machine, the tool versions and every run. W2 also records the workload configuration, testbench and firmware image hashes.
+- `summary.md` holds the tables of the session. It is made from `results.json`, never drawn by hand.
+
+## Status
+
+`status` is `ok` for a session that ran as recorded. A session found wrong is marked, not rewritten: change it to `withdrawn` and add `reason`. Keep the original runs so that the mistake can be understood later. The W2 runner refuses to overwrite an existing `results.json` or `summary.md`; choose a new session folder.
+
+## What a result must not contain
+
+- No host name, user name or private path. The runners put `${WORK}`, `${PROJECT_ROOT}` and `${HOME}` in diagnostics instead.
+- No timing from GitHub's shared runners. Those runs check agreement only; the numbers come from the maintainer's machines.
+- No output of a commercial simulator.
+
+## First sessions
+
+The first W2 session is requested on the WSL2 branch of the handoff. It is committed there first, reviewed, and only then moved to `main`.
