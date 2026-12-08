@@ -33,7 +33,7 @@ Written on 2026-12-08 after the WSL2 machine reported the firmware interface. It
 ### P4: the workload format and the runner
 
 - A: extend the W1 runner and adapters to accept several design files, a top and run-time plusargs. It is one code path, but it changes working W1 code.
-- B: a separate `tools/run_w2.py` that reuses the timing, machine record and report functions, with a processor-specific build. This is the implementation now in place for `--record` and `--check`; normal measurement follows.
+- B: a separate `tools/run_w2.py` that reuses the timing, machine record and report functions, with a processor-specific build. This is the implementation now in place for `--record`, `--check` and `--measure`; W1 stays unchanged.
 
 ### P5: CI
 
@@ -53,4 +53,4 @@ Written on 2026-12-08 after the WSL2 machine reported the firmware interface. It
 
 ## Decision of 2026-12-08
 
-The standing approval in `docs/notes/autonomy-2026-12-08.md` applies. The implementation uses P1 B, a new small testbench with the same memory map and `+n`, and the separate runner. Icarus, Verilator and kirimasim pass the `+n=1` check; GCC 13.2.0 is confirmed on WSL2, the Ubuntu CI passes with Icarus, Verilator and kirimasim, and Lyra remains.
+The standing approval in `docs/notes/autonomy-2026-12-08.md` applies. The implementation uses P1 B, a new small testbench with the same memory map and `+n`, and the separate runner. Icarus, Verilator and kirimasim pass the `+n=1` check; GCC 13.2.0 is confirmed on WSL2, the Ubuntu CI passes with Icarus, Verilator and kirimasim, and Lyra remains. The measure mode is in place and tested with a fake simulator; the first real session remains.

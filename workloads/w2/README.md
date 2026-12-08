@@ -35,9 +35,12 @@ The script writes `build/ram.hex` as 32-bit little-endian words for `$readmemh`,
 ```sh
 python3 tools/run_w2.py --exe icarus=/path/to/iverilog --record
 python3 tools/run_w2.py --exe icarus=/path/to/iverilog --check
+python3 tools/run_w2.py --exe icarus=/path/to/iverilog \
+  --exe verilator=/path/to/verilator --measure --runs 5 \
+  --out results/<date>-linux-x86_64
 ```
 
-`--record` prints the firmware's result line without comparing it. `--check` runs with `+n=1` and compares the line with `expected_small`. The Ubuntu CI passes this check with GCC 13.2.0, Icarus, Verilator and kirimasim.
+`--record` prints the firmware's result line without comparing it. `--check` runs with `+n=1` and compares the line with `expected_small`. The Ubuntu CI passes this check with GCC 13.2.0, Icarus, Verilator and kirimasim. `--measure` runs a warm-up and `--runs` pairs with the count and 1, and writes `results.json` and `summary.md`; it uses the W1 measurement method, and no CI timing is kept.
 
 ## Not confirmed
 

@@ -2,25 +2,29 @@
 # Copyright (c) 2026 The kirimasim-bench Authors
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-"""Run the M2b processor workload once, to record or check its result line.
+"""Run the M2b processor workload: record, check, or measure.
 
 The runner reads workloads/w2.toml, fetches the pinned Ibex RTL, builds the
-firmware image, builds the design for each selected simulator, and runs it
-once. --record prints the result line without comparing it; --check compares
-the line for +n=1 with expected_small. No timing is written.
+firmware image, and builds the design for each selected simulator. --record
+prints the result line without comparing it; --check compares the line for
++n=1 with expected_small; --measure runs a warm-up and --runs pairs, and
+writes results.json and summary.md. CI uses --check and keeps no timing.
 
     python3 tools/run_w2.py --exe icarus=/path/to/iverilog --record
     python3 tools/run_w2.py --exe icarus=/path/to/iverilog --check
+    python3 tools/run_w2.py --exe icarus=/path/to/iverilog --measure --out results/<date>-linux-x86_64
 """
 
 import argparse
 import hashlib
 import importlib.util
+import json
 import sys
 import tempfile
 import tomllib
 import urllib.request
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -99,6 +103,52 @@ def result_line(stdout: str, name: str) -> str | None:
     return next((line for line in stdout.splitlines() if line.startswith(name + " ")), None)
 
 
+def w2_adapter(tool: str, base, config: dict, testbench: Path, rtl: list[Path], image: Path, cycles: int):
+    """The W1 measurement interface, backed by the processor model of W2."""
+    def build(exe, design, work):
+        return model(tool, exe, config, design, rtl, work, image, 1, cycles)[0]
+
+    def command(exe, design, work, n):
+        return model(tool, exe, config, design, rtl, work, image, n, cycles)[1]
+
+    return SimpleNamespace(build=build, command=command, result_line=result_line,
+                           DISPLAY=base.DISPLAY, VERSION_OPTION=base.VERSION_OPTION)
+
+
+def measure_session(config: dict, config_path: Path, testbench: Path, rtl: list[Path], image: Path,
+                    count: int, cycles: int, executables: dict, runs: int, timeout: int, out: Path) -> int:
+    """A timed W2 session, written in the same shape as a W1 session."""
+    lock_path = ROOT / "simulators/lock.toml"
+    lock = tomllib.loads(lock_path.read_text(encoding="utf-8"))
+    tools = list(executables)
+    bases = {tool: RUN_SESSION.adapter(tool) for tool in tools}
+    case = {"name": config["name"], "count": count, "class": "processor",
+            "expected": config["expected"], "expected_small": config["expected_small"]}
+    results, versions, failed = {tool: {} for tool in tools}, {}, False
+    for tool in tools:
+        exe = executables[tool]
+        adapter = w2_adapter(tool, bases[tool], config, testbench, rtl, image, cycles)
+        record = RUN_SESSION.measure(adapter, exe, case, testbench, runs, timeout)
+        results[tool][case["name"]] = record
+        versions[tool] = RUN_SESSION.version_of(tool, exe, bases[tool], lock)
+        if "error" in record:
+            failed = True
+            print(f"{case['name']}: {bases[tool].DISPLAY}: {record['error']}", file=sys.stderr)
+    info = {"machine": RUN_SESSION.machine(), "runs": runs, "timeout_seconds": timeout, "versions": versions}
+    document = {"schema": 1, "lock": hashlib.sha256(lock_path.read_bytes()).hexdigest(), "status": "ok",
+                "workload": {"name": config["name"], "config_sha256": hashlib.sha256(config_path.read_bytes()).hexdigest(),
+                             "testbench_sha256": config["testbench_sha256"],
+                             "image_sha256": hashlib.sha256(image.read_bytes()).hexdigest(),
+                             "source_commit": config["source_commit"]},
+                "info": info, "counts": {case["name"]: count}, "results": results}
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "results.json").write_text(json.dumps(document, indent=1) + "\n")
+    text = RUN_SESSION.summary([case], tools, bases, results, info)
+    (out / "summary.md").write_text(text)
+    print(text, end="")
+    return 1 if failed else 0
+
+
 def run_once(tool: str, exe: str, config: dict, testbench: Path, rtl: list[Path], image: Path,
              count: int, cycles: int, timeout: int):
     """The result line of one run, or None and a problem."""
@@ -137,7 +187,10 @@ def main(argv=None) -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--record", action="store_true", help="print the result line without comparing it")
     mode.add_argument("--check", action="store_true", help="compare the +n=1 line with expected_small")
-    parser.add_argument("--timeout", type=int, default=600)
+    mode.add_argument("--measure", action="store_true", help="run a timed session and write results")
+    parser.add_argument("--out", type=Path, help="directory for results.json and summary.md")
+    parser.add_argument("--runs", type=int, default=5, help="runs with each count (default 5)")
+    parser.add_argument("--timeout", type=int, default=3600)
     args = parser.parse_args(argv)
 
     config = tomllib.loads(args.config.read_text(encoding="utf-8"))
@@ -163,6 +216,13 @@ def main(argv=None) -> int:
     cycles = args.cycles if args.cycles is not None else config["cycles"]
     if args.check and not config["expected_small"]:
         raise SystemExit("expected_small is empty; run --record first")
+    if args.measure:
+        if args.out is None:
+            parser.error("--out is needed with --measure")
+        if not config["expected"] or not config["expected_small"]:
+            raise SystemExit("expected and expected_small are needed with --measure")
+        return measure_session(config, args.config, testbench, rtl, image, count, cycles, dict(args.exe),
+                               args.runs, args.timeout, args.out.resolve())
 
     failed = False
     for tool, exe in args.exe:

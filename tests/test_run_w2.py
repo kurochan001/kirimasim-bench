@@ -8,9 +8,12 @@
 
 import hashlib
 import importlib.util
+import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("run_w2", ROOT / "tools/run_w2.py")
@@ -72,6 +75,44 @@ class RunW2Tests(unittest.TestCase):
     def test_the_result_line_is_the_firmware_line(self):
         self.assertEqual(run_w2.result_line("note\nibex_sort n=1 crc=1 sum=2\nfirmware exit 0 cycles 9\n",
                                             "ibex_sort"), "ibex_sort n=1 crc=1 sum=2")
+
+    def test_the_w2_adapter_uses_the_processor_model(self):
+        base = SimpleNamespace(DISPLAY="Icarus Verilog", VERSION_OPTION="-V")
+        adapter = run_w2.w2_adapter("icarus", base, {"top": "top"}, Path("/x/tb.sv"), [Path("/x/core.v")],
+                                    Path("/x/ram.hex"), 100)
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            self.assertIn("-g2012", adapter.build("/x/iverilog", Path("/x/tb.sv"), work)[0])
+            self.assertEqual(adapter.command("/x/iverilog", Path("/x/tb.sv"), work, 7)[-2:],
+                             ["+n=7", "+cycles=100"])
+
+    def test_measure_session_writes_results_with_a_fake_simulator(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fake = root / "fake-kirimasim"
+            fake.write_text(f"#!{sys.executable}\n"
+                            "import sys\n"
+                            "if '--version' in sys.argv:\n"
+                            "    print('Fake 1')\n"
+                            "else:\n"
+                            "    n = next(int(a[3:]) for a in sys.argv if a.startswith('+n='))\n"
+                            "    print('ibex_sort n=' + str(n) + ' crc=23b144e7 sum=bbe259ff')\n", encoding="utf-8")
+            fake.chmod(0o755)
+            image = root / "ram.hex"
+            image.write_bytes(b"x")
+            config_path = root / "w2.toml"
+            config_path.write_text("schema = 1\n", encoding="utf-8")
+            config = {"name": "ibex_sort", "top": "top", "source_commit": "c", "testbench_sha256": "t",
+                      "expected": "ibex_sort n=1 crc=23b144e7 sum=bbe259ff",
+                      "expected_small": "ibex_sort n=1 crc=23b144e7 sum=bbe259ff"}
+            out = root / "out"
+            status = run_w2.measure_session(config, config_path, root / "tb.sv", [root / "core.v"], image,
+                                            1, 100, {"kirimasim": str(fake)}, 1, 10, out)
+            self.assertEqual(status, 0)
+            document = json.loads((out / "results.json").read_text(encoding="utf-8"))
+            self.assertEqual(document["info"]["versions"]["kirimasim"], "Fake 1")
+            self.assertNotIn("error", document["results"]["kirimasim"]["ibex_sort"])
+            self.assertIn("simulation_seconds", document["results"]["kirimasim"]["ibex_sort"])
 
 
 if __name__ == "__main__":

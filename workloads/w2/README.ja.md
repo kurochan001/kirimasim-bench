@@ -35,9 +35,12 @@ python3 tools/build_w2.py --gcc riscv64-unknown-elf-gcc
 ```sh
 python3 tools/run_w2.py --exe icarus=/path/to/iverilog --record
 python3 tools/run_w2.py --exe icarus=/path/to/iverilog --check
+python3 tools/run_w2.py --exe icarus=/path/to/iverilog \
+  --exe verilator=/path/to/verilator --measure --runs 5 \
+  --out results/<date>-linux-x86_64
 ```
 
-`--record` はファームウェアの結果の行を、比較せずに出力します。`--check` は `+n=1` で実行し、`expected_small` の行と比べます。Ubuntu の CI は GCC 13.2.0、Icarus、Verilator、kirimasim でこの確認を通っています。
+`--record` はファームウェアの結果の行を、比較せずに出力します。`--check` は `+n=1` で実行し、`expected_small` の行と比べます。Ubuntu の CI は GCC 13.2.0、Icarus、Verilator、kirimasim でこの確認を通っています。`--measure` はウォームアップと、その量と 1 の `--runs` 組を実行し、`results.json` と `summary.md` を書きます。W1 と同じ計測方法を使い、CI の時間は残しません。
 
 ## 未確認
 
