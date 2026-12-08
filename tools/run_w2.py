@@ -123,7 +123,8 @@ def measure_session(config: dict, config_path: Path, testbench: Path, rtl: list[
     tools = list(executables)
     bases = {tool: RUN_SESSION.adapter(tool) for tool in tools}
     case = {"name": config["name"], "count": count, "class": "processor",
-            "expected": config["expected"], "expected_small": config["expected_small"]}
+            "expected": config["expected_small"] if count == 1 else config["expected"],
+            "expected_small": config["expected_small"]}
     results, versions, failed = {tool: {} for tool in tools}, {}, False
     for tool in tools:
         exe = executables[tool]
@@ -219,8 +220,9 @@ def main(argv=None) -> int:
     if args.measure:
         if args.out is None:
             parser.error("--out is needed with --measure")
-        if not config["expected"] or not config["expected_small"]:
-            raise SystemExit("expected and expected_small are needed with --measure")
+        expected = config["expected_small"] if count == 1 else config["expected"]
+        if not expected:
+            raise SystemExit("the expected line for this count is empty; run --record first")
         return measure_session(config, args.config, testbench, rtl, image, count, cycles, dict(args.exe),
                                args.runs, args.timeout, args.out.resolve())
 
