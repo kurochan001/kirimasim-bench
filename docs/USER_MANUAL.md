@@ -35,6 +35,22 @@ A simulator with no `--exe` is not run, and the summary names only the simulator
 
 ![The method. A warm-up run with +n=1 starts the program. Then --runs times, a run with +n=1 and a run with +n=N. The medians of each are taken, and the simulation time is the difference. The order of the tools rotates from one design to the next.](diagrams/method.svg)
 
+## Processor workload (W2)
+
+W2 is the Ibex processor workload. Its firmware, testbench and runner are under `workloads/w2/`; the [W2 README](../workloads/w2/README.md) has the memory map and the build details.
+
+```sh
+python3 tools/run_w2.py --gcc riscv64-unknown-elf-gcc \
+  --exe icarus=/path/to/iverilog --exe verilator=/path/to/verilator \
+  --measure --count 1000 --cycles 100000000 --runs 5 --timeout 7200 \
+  --out results/<date>-linux-x86_64
+```
+
+- `--record` prints the result line without comparing it.
+- `--check` runs once with `+n=1` and compares `expected_small`; CI uses this.
+- `--measure` runs the warm-up and the timed pairs, and writes `results.json` and `summary.md`.
+- Lyra runs only on x86-64 Linux; the WSL2 handoff branch carries its check and the first measured session.
+
 ## What the runner records
 
 | Part | What it holds |
