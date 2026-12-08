@@ -118,6 +118,11 @@ def w2_adapter(tool: str, base, config: dict, testbench: Path, rtl: list[Path], 
 def measure_session(config: dict, config_path: Path, testbench: Path, rtl: list[Path], image: Path,
                     count: int, cycles: int, executables: dict, runs: int, timeout: int, out: Path) -> int:
     """A timed W2 session, written in the same shape as a W1 session."""
+    for name in ("results.json", "summary.md"):
+        if (out / name).exists():
+            raise SystemExit(f"{out / name} already exists; keep the recorded session and choose a new --out")
+    if out.exists() and not out.is_dir():
+        raise SystemExit(f"{out} is not a directory")
     lock_path = ROOT / "simulators/lock.toml"
     lock = tomllib.loads(lock_path.read_text(encoding="utf-8"))
     tools = list(executables)
@@ -129,6 +134,7 @@ def measure_session(config: dict, config_path: Path, testbench: Path, rtl: list[
             "expected": config["expected_small"] if count == 1 else config["expected"],
             "expected_small": config["expected_small"]}
     results, versions, failed = {tool: {} for tool in tools}, {}, False
+    machine = RUN_SESSION.machine()
     for tool in tools:
         exe = executables[tool]
         adapter = w2_adapter(tool, bases[tool], config, testbench, rtl, image, cycles)
@@ -138,7 +144,7 @@ def measure_session(config: dict, config_path: Path, testbench: Path, rtl: list[
         if "error" in record:
             failed = True
             print(f"{case['name']}: {bases[tool].DISPLAY}: {record['error']}", file=sys.stderr)
-    info = {"machine": RUN_SESSION.machine(), "runs": runs, "timeout_seconds": timeout, "versions": versions}
+    info = {"machine": machine, "runs": runs, "timeout_seconds": timeout, "versions": versions}
     document = {"schema": 1, "lock": hashlib.sha256(lock_path.read_bytes()).hexdigest(), "status": "ok",
                 "workload": {"name": config["name"], "config_sha256": hashlib.sha256(config_path.read_bytes()).hexdigest(),
                              "testbench_sha256": config["testbench_sha256"],

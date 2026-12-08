@@ -14,6 +14,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("run_w2", ROOT / "tools/run_w2.py")
@@ -113,6 +114,42 @@ class RunW2Tests(unittest.TestCase):
             self.assertEqual(document["info"]["versions"]["kirimasim"], "Fake 1")
             self.assertNotIn("error", document["results"]["kirimasim"]["ibex_sort"])
             self.assertIn("simulation_seconds", document["results"]["kirimasim"]["ibex_sort"])
+
+    def test_measure_session_keeps_an_existing_result(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            out = root / "out"
+            out.mkdir()
+            result = out / "results.json"
+            result.write_text("original\n", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                run_w2.measure_session({}, root / "w2.toml", root / "tb.sv", [], root / "ram.hex",
+                                       1, 100, {}, 1, 10, out)
+            self.assertEqual(result.read_text(encoding="utf-8"), "original\n")
+
+    def test_machine_info_is_sampled_before_the_runs(self):
+        events = []
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            image = root / "ram.hex"
+            image.write_bytes(b"x")
+            config_path = root / "w2.toml"
+            config_path.write_text("schema = 1\n", encoding="utf-8")
+            config = {"name": "ibex_sort", "source_commit": "c", "testbench_sha256": "t",
+                      "expected": "ibex_sort n=1 crc=23b144e7 sum=bbe259ff",
+                      "expected_small": "ibex_sort n=1 crc=23b144e7 sum=bbe259ff"}
+            base = SimpleNamespace(DISPLAY="Fake", VERSION_OPTION=None)
+            with mock.patch.object(run_w2.RUN_SESSION, "adapter", return_value=base), \
+                    mock.patch.object(run_w2.RUN_SESSION, "machine",
+                                      side_effect=lambda: events.append("machine") or {}), \
+                    mock.patch.object(run_w2.RUN_SESSION, "measure",
+                                      side_effect=lambda *args: events.append("measure") or {}), \
+                    mock.patch.object(run_w2.RUN_SESSION, "version_of", return_value="Fake 1"), \
+                    mock.patch.object(run_w2.RUN_SESSION, "summary", return_value=""):
+                status = run_w2.measure_session(config, config_path, root / "tb.sv", [], image,
+                                                1, 100, {"kirimasim": "fake"}, 1, 10, root / "out")
+            self.assertEqual(status, 0)
+        self.assertEqual(events, ["machine", "measure"])
 
     def test_measure_session_rejects_a_tool_outside_the_lock(self):
         with tempfile.TemporaryDirectory() as directory:
