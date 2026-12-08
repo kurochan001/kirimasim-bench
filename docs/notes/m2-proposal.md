@@ -76,5 +76,5 @@ M2a is implemented and its CI is green: 25 W1 cases pass and the three recorded 
 ## Not confirmed
 
 - The old Lyra commit is gone, so kirimasim's Lyra numbers cannot be reproduced on the same build.
-- The pinned GCC 13.2.0 has not built the image; the local checks used GCC 16.2.0. The testbench passes `+n`, and the expected lines are filled.
+- Lyra has not run W2; Icarus, Verilator and kirimasim pass the `+n=1` check.
 - How long the Ibex model takes to build on GitHub's runners.

@@ -28,7 +28,7 @@
 python3 tools/build_w2.py --gcc riscv64-unknown-elf-gcc
 ```
 
-スクリプトは `build/ram.hex` を `$readmemh` 用の 32 ビットのリトルエンディアン語で書き、コアの最初の命令取得が `0x00100080` なので、コードの前に 0x80 バイトのゼロを入れます。コマンドと SHA-256 を `manifest.json` に残します。時間は記録しません。
+スクリプトは `build/ram.hex` を `$readmemh` 用の 32 ビットのリトルエンディアン語で書き、コアの最初の命令取得が `0x00100080` なので、コードの前に 0x80 バイトのゼロを入れます。コマンドと SHA-256 を `manifest.json` に残します。時間は記録しません。コマンドは WSL2 の RISC-V GCC 13.2.0 と、手元の GCC 16.2.0 で確認しました。
 
 ## 実行
 
@@ -41,6 +41,5 @@ python3 tools/run_w2.py --exe icarus=/path/to/iverilog --check
 
 ## 未確認
 
-- 固定した GCC 13.2.0 ではイメージをビルドしていません。手元の確認では Homebrew の GCC 16.2.0 を使いました。
 - Lyra はまだ実行していません。Icarus、Verilator、kirimasim は `+n=1` の確認を通っています。
 - count=1000 の Icarus 実行は 600 秒の上限を超えました。期待する行は、確認できた count=1 と count=10 の実行と線形な合計から求めています。長い実行で確認する必要があります。

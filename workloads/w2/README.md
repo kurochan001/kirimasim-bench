@@ -28,7 +28,7 @@ The testbench includes a small behavioural `BUFGCE` stub, and the runner uses `-
 python3 tools/build_w2.py --gcc riscv64-unknown-elf-gcc
 ```
 
-The script writes `build/ram.hex` as 32-bit little-endian words for `$readmemh`, with 0x80 zero bytes before the code because the core's first fetch is `0x00100080`, and a `manifest.json` with the commands and SHA-256 values. It records no timing.
+The script writes `build/ram.hex` as 32-bit little-endian words for `$readmemh`, with 0x80 zero bytes before the code because the core's first fetch is `0x00100080`, and a `manifest.json` with the commands and SHA-256 values. It records no timing. The commands are verified with RISC-V GCC 13.2.0 on the WSL2 machine and GCC 16.2.0 locally.
 
 ## Run
 
@@ -41,6 +41,5 @@ python3 tools/run_w2.py --exe icarus=/path/to/iverilog --check
 
 ## Not confirmed
 
-- The pinned GCC 13.2.0 has not built the image; the local checks used Homebrew's GCC 16.2.0.
 - Lyra has not yet run; Icarus, Verilator and kirimasim pass the `+n=1` check.
 - The count=1000 Icarus run exceeded the 600 s limit. Its expected line follows from the verified count=1 and count=10 runs and the linear sum, and needs a longer run to confirm.
