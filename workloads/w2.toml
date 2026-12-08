@@ -11,17 +11,19 @@ source_repository = "https://github.com/The-OpenROAD-Project/OpenROAD-flow-scrip
 source_commit = "404977691e8496126a607dba4398b91b5a770326"
 source_prefix = "flow/designs/src/ibex"
 testbench = "workloads/w2/tb.sv"
-testbench_sha256 = "8736a629ee9a201f35533c7623da711e469ea6a78d6ab66751a3ca2d1a8e932d"
+testbench_sha256 = "42bfaa8d037f9818c6c9210108a4b26ac35a08b060410d242546278dac1fa8ca"
 count = 1000
-cycles = 1000000
-expected = ""
-expected_small = ""
+cycles = 100000000
+image_base = 1048576
+image_origin = 1048704
+expected = "ibex_sort n=1000 crc=23b144e7 sum=ec2f8c18"
+expected_small = "ibex_sort n=1 crc=23b144e7 sum=bbe259ff"
 
 [firmware]
 source = "workloads/w2/firmware"
 start_sha256 = "f04b8ff88802468e2fcf8901b7a1ed9a8fa89833c48a6dbf328bd4bcc83c8c1f"
 main_sha256 = "4f5b1755d8089c2aa7240b29afc84da45586f53edadb56f4958a7d9d14da2de2"
-linker_sha256 = "7f9baefbc989d18c571050590ea7aa66a76302e3332958e44ba9458b365e685e"
+linker_sha256 = "29934819ed6f57f130f827efe0c44f3b6038afa64b97cb40f245616d7297d768"
 
 [[rtl]]
 path = "ibex_alu.v"

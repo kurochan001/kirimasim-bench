@@ -31,9 +31,14 @@ class BuildW2Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_w2.objcopy_of("clang")
 
+    def test_the_image_is_padded_to_the_core_origin(self):
+        self.assertEqual(build_w2.pad_image(b"\x01\x02\x03\x04"), b"\0" * 0x80 + b"\x01\x02\x03\x04")
+        with self.assertRaises(ValueError):
+            build_w2.pad_image(b"x", base=0x100080, origin=0x100000)
+
     def test_the_image_must_fit_the_ram(self):
-        self.assertIsNone(build_w2.image_size_problem(b"\0" * build_w2.RAM_BYTES))
-        self.assertIn("RAM", build_w2.image_size_problem(b"\0" * (build_w2.RAM_BYTES + 1)))
+        self.assertIsNone(build_w2.image_size_problem(b"\0" * (build_w2.RAM_BYTES - 0x80)))
+        self.assertIn("RAM", build_w2.image_size_problem(b"\0" * (build_w2.RAM_BYTES - 0x80 + 1)))
 
 
 if __name__ == "__main__":

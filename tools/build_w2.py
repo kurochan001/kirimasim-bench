@@ -21,6 +21,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RAM_BYTES = 256 * 1024
+BASE = 0x00100000
+ORIGIN = 0x00100080
 
 
 def binary_to_hex(data: bytes) -> str:
@@ -37,9 +39,17 @@ def objcopy_of(gcc: str) -> str:
     return gcc[:-3] + "objcopy"
 
 
-def image_size_problem(data: bytes) -> str | None:
-    if len(data) > RAM_BYTES:
-        return f"the image is {len(data)} bytes, and the RAM is {RAM_BYTES} bytes"
+def pad_image(data: bytes, base: int = BASE, origin: int = ORIGIN) -> bytes:
+    """The image as it is read at base, with zeroes before the linked origin."""
+    padding = origin - base
+    if padding < 0:
+        raise ValueError(f"origin {origin:#x} is below base {base:#x}")
+    return b"\0" * padding + data
+
+
+def image_size_problem(data: bytes, base: int = BASE, origin: int = ORIGIN) -> str | None:
+    if len(pad_image(data, base, origin)) > RAM_BYTES:
+        return f"the image is {len(pad_image(data, base, origin))} bytes, and the RAM is {RAM_BYTES} bytes"
     return None
 
 
@@ -47,7 +57,7 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build(gcc: str, objcopy: str, source: Path, out: Path) -> dict:
+def build(gcc: str, objcopy: str, source: Path, out: Path, base: int = BASE, origin: int = ORIGIN) -> dict:
     source, out = source.resolve(), out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     elf, binary, image = out / "firmware.elf", out / "firmware.bin", out / "ram.hex"
@@ -59,12 +69,14 @@ def build(gcc: str, objcopy: str, source: Path, out: Path) -> dict:
     objcopy_command = [objcopy, "-O", "binary", str(elf), str(binary)]
     subprocess.run(compile_command, check=True)
     subprocess.run(objcopy_command, check=True)
-    data = binary.read_bytes()
-    problem = image_size_problem(data)
+    raw = binary.read_bytes()
+    problem = image_size_problem(raw, base, origin)
     if problem is not None:
         raise SystemExit(problem)
+    data = pad_image(raw, base, origin)
     image.write_text(binary_to_hex(data), encoding="ascii")
     manifest = {"schema": 1, "image": image.name, "image_sha256": sha256(image),
+                "base": base, "origin": origin,
                 "sources": {name: sha256(source / name) for name in ("start.S", "main.c", "linker.ld")},
                 "commands": [compile_command, objcopy_command]}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")

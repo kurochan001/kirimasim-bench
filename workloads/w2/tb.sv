@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // A small Ibex testbench for the M2b workload (docs/notes/m2b-proposal.md).
-// It loads a 32-bit-word $readmemh image at 0x00100000, passes +n to the
-// firmware at 0x0002000c, prints the firmware's bytes from 0x00020000, and
-// ends on the exit write to 0x00020004.
+// It loads a 32-bit-word $readmemh image at 0x00100000; the core's first
+// fetch is 0x00100080. It passes +n to the firmware at 0x0002000c, prints
+// the firmware's bytes from 0x00020000, and ends on the exit write to
+// 0x00020004.
 
 `timescale 1ns/1ps
 
@@ -124,7 +125,7 @@ module top;
       data_rvalid_i <= 1'b1;
       if (data_we_o) begin
         if (data_addr_o == 32'h00020000) begin
-          $display("%c", data_wdata_o[7:0]);
+          $write("%c", data_wdata_o[7:0]);
         end else if (data_addr_o == 32'h00020004) begin
           $display("firmware exit %0d cycles %0d", data_wdata_o, cycle);
           $finish;

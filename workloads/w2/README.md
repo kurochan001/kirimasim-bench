@@ -2,19 +2,19 @@
 
 [日本語](README.ja.md) · This English text is the main version; the Japanese version follows it, and where they differ, this text holds.
 
-This directory holds the firmware, our testbench and the first W2 runner. The runner can record or check the result line; the expected lines are filled after the first `--record` run on the maintainer's Linux machine.
+This directory holds the firmware, our testbench and the first W2 runner. The runner can record or check the result line; the expected lines are now filled from the `--record` runs.
 
 ## Firmware
 
 - `firmware/main.c` sorts a fixed 32-word array and computes a CRC, once per work count, then prints one result line.
 - `firmware/start.S` sets the stack pointer and calls `main`.
-- `firmware/linker.ld` puts the program at `0x00100000` in the 256 KiB RAM.
+- `firmware/linker.ld` puts the program at `0x00100080` in the 256 KiB RAM; the first 0x80 bytes are unused.
 
 ## Memory map
 
 | Address | Use |
 | --- | --- |
-| `0x00100000` to `0x0013ffff` | RAM; the core starts at `0x00100000` |
+| `0x00100000` to `0x0013ffff` | RAM; the core's first fetch is `0x00100080` |
 | `0x00020000` | One output byte |
 | `0x00020004` | Firmware exit |
 | `0x00020008` | Cycle count |
@@ -26,7 +26,7 @@ This directory holds the firmware, our testbench and the first W2 runner. The ru
 python3 tools/build_w2.py --gcc riscv64-unknown-elf-gcc
 ```
 
-The script writes `build/ram.hex` as 32-bit little-endian words for `$readmemh`, and a `manifest.json` with the commands and SHA-256 values. It records no timing.
+The script writes `build/ram.hex` as 32-bit little-endian words for `$readmemh`, with 0x80 zero bytes before the code because the core's first fetch is `0x00100080`, and a `manifest.json` with the commands and SHA-256 values. It records no timing.
 
 ## Run
 
@@ -35,10 +35,10 @@ python3 tools/run_w2.py --exe icarus=/path/to/iverilog --record
 python3 tools/run_w2.py --exe icarus=/path/to/iverilog --check
 ```
 
-`--record` prints the firmware's result line without comparing it. `--check` runs with `+n=1` and compares the line with `expected_small`; it fails until that line is filled.
+`--record` prints the firmware's result line without comparing it. `--check` runs with `+n=1` and compares the line with `expected_small`.
 
 ## Not confirmed
 
-- The RV32I image commands are implemented but have not yet run on the maintainer's GCC.
-- The `expected_small` and `expected` lines, which need the first simulator run.
-- Whether the testbench builds on Icarus, Verilator, kirimasim and Lyra without other changes.
+- The pinned GCC 13.2.0 has not built the image; the local check used Homebrew's GCC 16.2.0.
+- The testbench has not yet run on kirimasim or Lyra.
+- The count=1000 Icarus run exceeded the 600 s limit. Its expected line follows from the verified count=1 and count=10 runs and the linear sum, and needs a longer run to confirm.

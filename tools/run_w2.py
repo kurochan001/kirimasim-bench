@@ -155,7 +155,8 @@ def main(argv=None) -> int:
     image = args.firmware_out.resolve() / "ram.hex"
     if not args.no_build:
         BUILD_W2.build(args.gcc, args.objcopy or BUILD_W2.objcopy_of(args.gcc), firmware_source,
-                       args.firmware_out.resolve())
+                       args.firmware_out.resolve(), base=config.get("image_base", BUILD_W2.BASE),
+                       origin=config.get("image_origin", BUILD_W2.ORIGIN))
     if not image.exists():
         raise SystemExit(f"{image} does not exist; build it first or omit --no-build")
     count = args.count if args.count is not None else (1 if args.check else config["count"])
