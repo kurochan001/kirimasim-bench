@@ -37,7 +37,7 @@ python3 tools/run_w2.py --exe icarus=/path/to/iverilog --record
 python3 tools/run_w2.py --exe icarus=/path/to/iverilog --check
 ```
 
-`--record` はファームウェアの結果の行を、比較せずに出力します。`--check` は `+n=1` で実行し、`expected_small` の行と比べます。
+`--record` はファームウェアの結果の行を、比較せずに出力します。`--check` は `+n=1` で実行し、`expected_small` の行と比べます。Ubuntu の CI は GCC 13.2.0、Icarus、Verilator、kirimasim でこの確認を通っています。
 
 ## 未確認
 

@@ -33,6 +33,6 @@ Written on 2026-12-07 by a Claude Opus 5.5 session, at the maintainer's request,
 
 After this handoff, the maintainer approved P1 to P9 of the [M0 proposal](m0-proposal.md), and M1 is implemented: the checks, the lock file and the 28 workloads, the runner and the adapters, CI, and the user manual. The repository was made public on 2026-12-07, with private vulnerability reporting on and topics set. The simulator CI passes on Ubuntu 24.04 and macOS 26; the first measured session is the next step.
 
-M2a is also in place: Lyra is pinned at `101094e077f9`, and its CI passes 25 W1 cases with three recorded skips. M2b, the Ibex workload, is next.
+M2a is also in place: Lyra is pinned at `101094e077f9`, and its CI passes 25 W1 cases with three recorded skips. M2b's Ibex workload passes its Ubuntu CI check with GCC 13.2.0, Icarus, Verilator and kirimasim. Lyra and the first measured session remain.
 
 On the simulator CI, Verilator 5.054 is built with the system flex 2.6.4 of the macOS 26 runner. Homebrew's flex 2.7 and macOS 27's system flex do not link with it.

@@ -37,7 +37,7 @@ python3 tools/run_w2.py --exe icarus=/path/to/iverilog --record
 python3 tools/run_w2.py --exe icarus=/path/to/iverilog --check
 ```
 
-`--record` prints the firmware's result line without comparing it. `--check` runs with `+n=1` and compares the line with `expected_small`.
+`--record` prints the firmware's result line without comparing it. `--check` runs with `+n=1` and compares the line with `expected_small`. The Ubuntu CI passes this check with GCC 13.2.0, Icarus, Verilator and kirimasim.
 
 ## Not confirmed
 

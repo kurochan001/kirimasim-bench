@@ -49,8 +49,8 @@ Written on 2026-12-08 after the WSL2 machine reported the firmware interface. It
 ## Not confirmed
 
 - Lyra has not run the workload; Icarus, Verilator and kirimasim pass the `+n=1` check.
-- How long the firmware and the Ibex model take to build on GitHub's runners.
+- The first measured session has not run; the count=1000 Icarus record exceeded 600 s.
 
 ## Decision of 2026-12-08
 
-The standing approval in `docs/notes/autonomy-2026-12-08.md` applies. The implementation uses P1 B, a new small testbench with the same memory map and `+n`, and the separate runner. Icarus, Verilator and kirimasim pass the `+n=1` check; GCC 13.2.0 is confirmed on WSL2, and Lyra remains.
+The standing approval in `docs/notes/autonomy-2026-12-08.md` applies. The implementation uses P1 B, a new small testbench with the same memory map and `+n`, and the separate runner. Icarus, Verilator and kirimasim pass the `+n=1` check; GCC 13.2.0 is confirmed on WSL2, the Ubuntu CI passes with Icarus, Verilator and kirimasim, and Lyra remains.

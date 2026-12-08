@@ -77,4 +77,4 @@ M2a は実装済みで CI は green です。W1 の 25 ケースを通過、記�
 
 - 古い Lyra のコミットが消えているため、kirimasim の Lyra の数字を同じビルドで再現できないこと。
 - Lyra は W2 を実行していません。Icarus、Verilator、kirimasim は `+n=1` の確認を通っています。
-- GitHub のランナーで Ibex のモデルのビルドにどれだけかかるか。
+- 最初の W2 の計測はまだ実行していません。

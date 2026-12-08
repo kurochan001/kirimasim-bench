@@ -49,8 +49,8 @@
 ## 未確認
 
 - Lyra はこのワークロードを実行していません。Icarus、Verilator、kirimasim は `+n=1` の確認を通っています。
-- GitHub のランナーでファームウェアと Ibex のモデルのビルドにどれだけかかるか。
+- 最初の計測はまだ実行していません。count=1000 の Icarus の record は 600 秒を超えました。
 
 ## 2026-12-08 の決定
 
-`docs/notes/autonomy-2026-12-08.ja.md` の事前承認を適用します。実装は P1 の B（同じメモリマップと `+n` を持つ新しい小さなテストベンチ）と、別の実行ツールを使います。Icarus、Verilator、kirimasim は `+n=1` の確認を通っています。GCC 13.2.0 は WSL2 で確認済みで、Lyra が残っています。
+`docs/notes/autonomy-2026-12-08.ja.md` の事前承認を適用します。実装は P1 の B（同じメモリマップと `+n` を持つ新しい小さなテストベンチ）と、別の実行ツールを使います。Icarus、Verilator、kirimasim は `+n=1` の確認を通っています。GCC 13.2.0 は WSL2 で確認済みで、Ubuntu の CI も Icarus、Verilator、kirimasim で通過しました。Lyra が残っています。

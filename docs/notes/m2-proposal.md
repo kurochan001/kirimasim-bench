@@ -77,4 +77,4 @@ M2a is implemented and its CI is green: 25 W1 cases pass and the three recorded 
 
 - The old Lyra commit is gone, so kirimasim's Lyra numbers cannot be reproduced on the same build.
 - Lyra has not run W2; Icarus, Verilator and kirimasim pass the `+n=1` check.
-- How long the Ibex model takes to build on GitHub's runners.
+- The first measured W2 session has not run.
