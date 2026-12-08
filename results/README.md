@@ -21,4 +21,4 @@ Each folder named `<date>-<platform>` is one measured session. The date is the d
 
 ## First sessions
 
-The first W2 session is requested on the WSL2 branch of the handoff. It is committed there first, reviewed, and only then moved to `main`.
+The first W2 session runs on the `handoff/m2a-wsl2` branch as of 2026-12-08. It is committed there first, reviewed, and only then moved to `main`.

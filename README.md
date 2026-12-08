@@ -6,7 +6,7 @@ kirimasim-bench compares the speed and memory use of open-source SystemVerilog s
 
 ## Status
 
-Planning, as of 2026-12-08. M1's harness and M2a's Lyra are in place. M2b's Ibex workload now passes its Ubuntu CI check with GCC 13.2.0, Icarus, Verilator and kirimasim; Lyra and the first measured session remain. There is no result yet. Until the first results, the comparisons are in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md).
+Planning, as of 2026-12-08. M1's harness and M2a's Lyra are in place. M2b's Ibex workload now passes its Ubuntu CI check with GCC 13.2.0, Icarus, Verilator and kirimasim, and Lyra passed the same check on the maintainer's Linux machine ([result](docs/notes/m2b-wsl2-lyra-result.md)). The first measured session runs on the `handoff/m2a-wsl2` branch. There is no result committed yet. Until the first results, the comparisons are in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md).
 
 ## Principles in short
 

@@ -48,8 +48,8 @@
 
 ## 未確認
 
-- Lyra はこのワークロードを実行していません。Icarus、Verilator、kirimasim は `+n=1` の確認を通っています。
-- count=1000 の期待行は Verilator で確認済みです。Icarus の長い実行は完了していません。最初の計測はまだ実行していません。
+- Lyra はメンテナの WSL2 マシンで M2a のビルドを使い `+n=1` の確認を通りました（[記録](m2b-wsl2-lyra-result.md)）。Icarus、Verilator、kirimasim は Ubuntu の CI で通っています。
+- count=1000 の期待行は Verilator で確認済みです。Icarus の長い実行は完了していません。最初の計測セッションは `handoff/m2a-wsl2` ブランチで実行中です。
 
 ## 2026-12-08 の決定
 

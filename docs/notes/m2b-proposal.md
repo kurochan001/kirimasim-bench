@@ -48,8 +48,8 @@ Written on 2026-12-08 after the WSL2 machine reported the firmware interface. It
 
 ## Not confirmed
 
-- Lyra has not run the workload; Icarus, Verilator and kirimasim pass the `+n=1` check.
-- The count=1000 expected line is confirmed with Verilator; the long Icarus run has not completed. The first measured session has not run.
+- Lyra passes the `+n=1` check with the M2a build on the maintainer's WSL2 machine ([result](m2b-wsl2-lyra-result.md)); Icarus, Verilator and kirimasim pass it on the Ubuntu CI.
+- The count=1000 expected line is confirmed with Verilator; the long Icarus run has not completed. The first measured session runs on the `handoff/m2a-wsl2` branch.
 
 ## Decision of 2026-12-08
 
