@@ -200,24 +200,43 @@ def main(argv=None) -> int:
     mode.add_argument("--measure", action="store_true", help="run a timed session and write results")
     parser.add_argument("--out", type=Path, help="directory for results.json and summary.md")
     parser.add_argument("--runs", type=int, default=5, help="runs with each count (default 5)")
-    parser.add_argument("--timeout", type=int, default=3600)
+    parser.add_argument("--timeout", type=int, help="seconds for one build or run (default 600; 3600 with --measure)")
     args = parser.parse_args(argv)
+    timeout = args.timeout if args.timeout is not None else (3600 if args.measure else 600)
+    if timeout < 1:
+        parser.error("--timeout must be positive")
     if args.runs < 1:
         parser.error("--runs must be positive")
-    if args.timeout < 1:
-        parser.error("--timeout must be positive")
 
     config = tomllib.loads(args.config.read_text(encoding="utf-8"))
     if config.get("schema") != 1 or config.get("kind") != "processor":
         raise SystemExit("the W2 config needs schema = 1 and kind = \"processor\"")
     count = args.count if args.count is not None else (1 if args.check else config["count"])
     cycles = args.cycles if args.cycles is not None else config["cycles"]
-    if count < 1:
-        parser.error("--count must be positive")
-    if cycles < 1:
-        parser.error("--cycles must be positive")
+    if count < 1 or count > 0xffffffff:
+        parser.error("--count must be a positive 32-bit integer")
+    if cycles < 1 or cycles > 0xffffffff:
+        parser.error("--cycles must be a positive 32-bit integer")
+    if args.check and count != 1:
+        parser.error("--check uses +n=1; omit --count or use 1")
     if not args.exe:
         parser.error("give at least one --exe NAME=PATH")
+    names = [name for name, _ in args.exe]
+    if len(names) != len(set(names)):
+        parser.error("give each simulator only once")
+    lock_path = ROOT / "simulators/lock.toml"
+    lock = tomllib.loads(lock_path.read_text(encoding="utf-8"))
+    unknown = sorted(set(names) - set(lock["tools"]))
+    if unknown:
+        parser.error(f"tools not in simulators/lock.toml: {', '.join(unknown)}")
+    if args.measure:
+        if args.out is None:
+            parser.error("--out is needed with --measure")
+        expected = config["expected_small"] if count == 1 else config["expected"]
+        if not expected:
+            raise SystemExit("the expected line for this count is empty; run --record first")
+    if args.check and not config["expected_small"]:
+        raise SystemExit("expected_small is empty; run --record first")
     testbench = (args.testbench or ROOT / config["testbench"]).resolve()
     verify_file(testbench, config["testbench_sha256"])
     firmware_source = (ROOT / config["firmware"]["source"]).resolve()
@@ -232,20 +251,13 @@ def main(argv=None) -> int:
                        origin=config.get("image_origin", BUILD_W2.ORIGIN))
     if not image.exists():
         raise SystemExit(f"{image} does not exist; build it first or omit --no-build")
-    if args.check and not config["expected_small"]:
-        raise SystemExit("expected_small is empty; run --record first")
     if args.measure:
-        if args.out is None:
-            parser.error("--out is needed with --measure")
-        expected = config["expected_small"] if count == 1 else config["expected"]
-        if not expected:
-            raise SystemExit("the expected line for this count is empty; run --record first")
         return measure_session(config, args.config, testbench, rtl, image, count, cycles, dict(args.exe),
-                               args.runs, args.timeout, args.out.resolve())
+                               args.runs, timeout, args.out.resolve())
 
     failed = False
     for tool, exe in args.exe:
-        line, problem = run_once(tool, exe, config, testbench, rtl, image, count, cycles, args.timeout)
+        line, problem = run_once(tool, exe, config, testbench, rtl, image, count, cycles, timeout)
         if problem is not None:
             failed = True
             print(f"{config['name']}: {tool}: {problem}", file=sys.stderr)

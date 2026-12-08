@@ -164,10 +164,21 @@ class RunW2Tests(unittest.TestCase):
                                        1, 10, root / "out")
 
     def test_main_rejects_invalid_counts_and_runs(self):
-        with self.assertRaises(SystemExit):
-            run_w2.main(["--exe", "kirimasim=x", "--record", "--count", "0"])
-        with self.assertRaises(SystemExit):
-            run_w2.main(["--exe", "kirimasim=x", "--measure", "--runs", "0", "--out", "x"])
+        cases = [
+            ["--exe", "kirimasim=x", "--record", "--count", "0"],
+            ["--exe", "kirimasim=x", "--record", "--count", "4294967296"],
+            ["--exe", "kirimasim=x", "--record", "--cycles", "0"],
+            ["--exe", "kirimasim=x", "--record", "--cycles", "4294967296"],
+            ["--exe", "kirimasim=x", "--record", "--timeout", "0"],
+            ["--exe", "kirimasim=x", "--measure", "--runs", "0", "--out", "x"],
+            ["--exe", "kirimasim=x", "--measure"],
+            ["--exe", "kirimasim=x", "--exe", "kirimasim=y", "--record"],
+            ["--exe", "unknown=x", "--record"],
+            ["--exe", "kirimasim=x", "--check", "--count", "2"],
+        ]
+        for args in cases:
+            with self.subTest(args=args), self.assertRaises(SystemExit):
+                run_w2.main(args)
 
 
 if __name__ == "__main__":
