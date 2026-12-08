@@ -152,19 +152,12 @@ jobs:
           bazelisk-cache: true
           disk-cache: lyra-${{ hashFiles('simulators/lock.toml') }}
           repository-cache: true
-      - name: Cache Lyra
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/tools
-          key: lyra-v2-${{ runner.os }}-${{ hashFiles('simulators/lock.toml') }}
       - name: Build Lyra
         env:
           REPOSITORY: ${{ steps.pins.outputs.lyra_repository }}
           COMMIT: ${{ steps.pins.outputs.lyra_commit }}
         run: |
           set -euo pipefail
-          binary="$RUNNER_TEMP/tools/bin/lyra"
-          if [ -x "$binary" ]; then exit 0; fi
           src="$RUNNER_TEMP/src/lyra"
           rm -rf "$src"
           git init -q "$src"
@@ -173,8 +166,6 @@ jobs:
           git -C "$src" checkout -q FETCH_HEAD
           cd "$src"
           bazel build //:lyra
-          mkdir -p "$(dirname "$binary")"
-          cp bazel-bin/lyra "$binary"
       - name: Check every case once
         run: |
-          python tools/run_session.py --exe "lyra=$RUNNER_TEMP/tools/bin/lyra" --check
+          python tools/run_session.py --exe "lyra=$RUNNER_TEMP/src/lyra/bazel-bin/lyra" --check
