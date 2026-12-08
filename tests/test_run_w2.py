@@ -114,6 +114,24 @@ class RunW2Tests(unittest.TestCase):
             self.assertNotIn("error", document["results"]["kirimasim"]["ibex_sort"])
             self.assertIn("simulation_seconds", document["results"]["kirimasim"]["ibex_sort"])
 
+    def test_measure_session_rejects_a_tool_outside_the_lock(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config_path = root / "w2.toml"
+            config_path.write_text("schema = 1\n", encoding="utf-8")
+            image = root / "ram.hex"
+            image.write_bytes(b"x")
+            with self.assertRaises(SystemExit):
+                run_w2.measure_session({"name": "ibex_sort", "source_commit": "c", "testbench_sha256": "t"},
+                                       config_path, root / "tb.sv", [], image, 1, 100, {"unknown": "x"},
+                                       1, 10, root / "out")
+
+    def test_main_rejects_invalid_counts_and_runs(self):
+        with self.assertRaises(SystemExit):
+            run_w2.main(["--exe", "kirimasim=x", "--record", "--count", "0"])
+        with self.assertRaises(SystemExit):
+            run_w2.main(["--exe", "kirimasim=x", "--measure", "--runs", "0", "--out", "x"])
+
 
 if __name__ == "__main__":
     unittest.main()

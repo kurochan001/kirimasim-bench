@@ -121,6 +121,9 @@ def measure_session(config: dict, config_path: Path, testbench: Path, rtl: list[
     lock_path = ROOT / "simulators/lock.toml"
     lock = tomllib.loads(lock_path.read_text(encoding="utf-8"))
     tools = list(executables)
+    unknown = sorted(set(tools) - set(lock["tools"]))
+    if unknown:
+        raise SystemExit(f"tools not in simulators/lock.toml: {', '.join(unknown)}")
     bases = {tool: RUN_SESSION.adapter(tool) for tool in tools}
     case = {"name": config["name"], "count": count, "class": "processor",
             "expected": config["expected_small"] if count == 1 else config["expected"],
@@ -193,10 +196,20 @@ def main(argv=None) -> int:
     parser.add_argument("--runs", type=int, default=5, help="runs with each count (default 5)")
     parser.add_argument("--timeout", type=int, default=3600)
     args = parser.parse_args(argv)
+    if args.runs < 1:
+        parser.error("--runs must be positive")
+    if args.timeout < 1:
+        parser.error("--timeout must be positive")
 
     config = tomllib.loads(args.config.read_text(encoding="utf-8"))
     if config.get("schema") != 1 or config.get("kind") != "processor":
         raise SystemExit("the W2 config needs schema = 1 and kind = \"processor\"")
+    count = args.count if args.count is not None else (1 if args.check else config["count"])
+    cycles = args.cycles if args.cycles is not None else config["cycles"]
+    if count < 1:
+        parser.error("--count must be positive")
+    if cycles < 1:
+        parser.error("--cycles must be positive")
     if not args.exe:
         parser.error("give at least one --exe NAME=PATH")
     testbench = (args.testbench or ROOT / config["testbench"]).resolve()
@@ -213,8 +226,6 @@ def main(argv=None) -> int:
                        origin=config.get("image_origin", BUILD_W2.ORIGIN))
     if not image.exists():
         raise SystemExit(f"{image} does not exist; build it first or omit --no-build")
-    count = args.count if args.count is not None else (1 if args.check else config["count"])
-    cycles = args.cycles if args.cycles is not None else config["cycles"]
     if args.check and not config["expected_small"]:
         raise SystemExit("expected_small is empty; run --record first")
     if args.measure:
