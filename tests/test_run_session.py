@@ -71,6 +71,15 @@ class RunSessionTests(unittest.TestCase):
         record = run_session.measure(builder, "fake", case(), Path("a.sv"), 1, 10)
         self.assertEqual((record["stage"], record["error"]), ("build", "python exit code 4"))
 
+    def test_check_case_keeps_the_build_diagnostics(self):
+        builder = SimpleNamespace(**{**FAKE.__dict__,
+                                     "build": lambda exe, design, work: [[sys.executable, "-c",
+                                                                          "import sys; print('boom', file=sys.stderr); "
+                                                                          "sys.exit(4)"]]})
+        problem = run_session.check_case(builder, "fake", case(), Path("a.sv"), 10)
+        self.assertIn("build: python exit code 4", problem)
+        self.assertIn("boom", problem)
+
     def test_a_run_that_reaches_the_time_limit_fails(self):
         slow = SimpleNamespace(**{**FAKE.__dict__,
                                   "command": lambda exe, design, work, n: [sys.executable, "-c",

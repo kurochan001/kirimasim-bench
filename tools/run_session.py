@@ -222,7 +222,8 @@ def check_case(adapter_module, exe: str, case: dict, design: Path, timeout: int)
         steps = adapter_module.build(exe, design, work)
         build = None if steps is None else build_steps(steps, work, timeout)
         if build is not None and "error" in build:
-            return f"build: {build['error']}"
+            detail = build.get("diagnostics", "").strip()
+            return f"build: {build['error']}" + (f"\n{detail}" if detail else "")
         r = run_command(adapter_module.command(exe, design, work, 1), work, timeout)
         if r["timed_out"]:
             return "reached the time limit"
