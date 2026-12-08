@@ -79,7 +79,7 @@ def model(tool: str, exe: str, config: dict, testbench: Path, rtl: list[Path], w
     args = plusargs(image, count, cycles)
     files = [str(testbench), *map(str, rtl)]
     if tool == "kirimasim":
-        return None, [exe, *files, *args]
+        return None, [exe, "--single-unit", *files, *args]
     if tool == "icarus":
         compiled = work / "image.vvp"
         steps = [[exe, "-g2012", "-s", config["top"], "-o", str(compiled), *files]]

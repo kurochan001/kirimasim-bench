@@ -4,6 +4,8 @@
 
 This directory holds the firmware, our testbench and the first W2 runner. The runner can record or check the result line; the expected lines are now filled from the `--record` runs.
 
+The testbench includes a small behavioural `BUFGCE` stub, and the runner uses `--single-unit` for kirimasim and Lyra because the RTL files have no time scale.
+
 ## Firmware
 
 - `firmware/main.c` sorts a fixed 32-word array and computes a CRC, once per work count, then prints one result line.
@@ -39,6 +41,6 @@ python3 tools/run_w2.py --exe icarus=/path/to/iverilog --check
 
 ## Not confirmed
 
-- The pinned GCC 13.2.0 has not built the image; the local check used Homebrew's GCC 16.2.0.
-- The testbench has not yet run on kirimasim or Lyra.
+- The pinned GCC 13.2.0 has not built the image; the local checks used Homebrew's GCC 16.2.0.
+- Lyra has not yet run; Icarus, Verilator and kirimasim pass the `+n=1` check.
 - The count=1000 Icarus run exceeded the 600 s limit. Its expected line follows from the verified count=1 and count=10 runs and the linear sum, and needs a longer run to confirm.

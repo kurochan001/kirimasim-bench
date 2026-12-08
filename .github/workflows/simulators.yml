@@ -15,7 +15,11 @@ on:
       - tools/check_lists.py
       - tools/check_docs.py
       - tools/local_ci.py
+      - tools/build_w2.py
+      - tools/run_w2.py
       - workloads/w1.toml
+      - workloads/w2.toml
+      - workloads/w2/**
   workflow_dispatch:
 permissions:
   contents: read
@@ -123,6 +127,15 @@ jobs:
       - name: Check every case once
         run: |
           python tools/run_session.py \
+            --exe "kirimasim=$RUNNER_TEMP/tools/bin/kirimasim" \
+            --exe "icarus=$RUNNER_TEMP/tools/iverilog/bin/iverilog" \
+            --exe "verilator=$RUNNER_TEMP/tools/verilator/bin/verilator" \
+            --check
+      - name: Check W2 once
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y --no-install-recommends gcc-riscv64-unknown-elf
+          python tools/run_w2.py \
             --exe "kirimasim=$RUNNER_TEMP/tools/bin/kirimasim" \
             --exe "icarus=$RUNNER_TEMP/tools/iverilog/bin/iverilog" \
             --exe "verilator=$RUNNER_TEMP/tools/verilator/bin/verilator" \

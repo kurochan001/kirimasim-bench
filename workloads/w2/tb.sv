@@ -9,6 +9,12 @@
 
 `timescale 1ns/1ps
 
+// The RTL snapshot carries a Xilinx clock-gate wrapper. A small behavioural
+// stub keeps the same enable behaviour without a vendor library.
+module BUFGCE(input wire I, input wire CE, output wire O);
+  assign O = I & CE;
+endmodule
+
 module top;
   reg clk = 1'b0;
   reg rst_ni = 1'b0;

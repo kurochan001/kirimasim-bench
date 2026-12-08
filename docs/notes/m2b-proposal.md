@@ -2,12 +2,12 @@
 
 [日本語](m2b-proposal.ja.md) · This English text is the main version; the Japanese version follows it, and where they differ, this text holds.
 
-Written on 2026-12-08 after the WSL2 machine reported the firmware interface. It proposes the first processor workload, with a program of our own and the same difference method as W1. Nothing is implemented.
+Written on 2026-12-08 after the WSL2 machine reported the firmware interface. It proposed the first processor workload, with a program of our own and the same difference method as W1. The first implementation is now in place; the remaining checks are listed below.
 
 ## What the WSL2 machine found
 
 - RISC-V GCC 13.2.0 and clang 20.1.8 are on the machine. The GCC command reports `riscv64-unknown-elf`; an independent RV32 GCC is not confirmed.
-- The testbench reads a 32-bit-word `$readmemh` image into 64 Ki words of RAM. The core starts at `0x00100000`; the default image is `ram.hex`, selected by `+image`.
+- The testbench reads a 32-bit-word `$readmemh` image into 64 Ki words of RAM. The RAM base and boot address are `0x00100000`, and the core's first fetch is `0x00100080`; the default image is `ram.hex`, selected by `+image`.
 - The firmware writes result bytes to `0x00020000`, exits by writing to `0x00020004`, and can read the cycle count at `0x00020008`. The testbench accepts `+image` and `+cycles`, but not `+n`.
 - The 37 RTL files of the recorded P3 input set match the OpenROAD snapshot at `404977691e84` byte for byte. The testbench's SHA-256 is `1b21d828813b6aeb262051eae78ae68264a9e21f1c7f044ff2982b52553306a4`.
 
@@ -26,20 +26,20 @@ Written on 2026-12-08 after the WSL2 machine reported the firmware interface. It
 
 ### P3: the image and the toolchain
 
-- Build with the pinned RISC-V GCC 13.2.0, `-march=rv32i -mabi=ilp32`, and a linker script that puts the program at `0x00100000`.
-- Convert the ELF to a binary, then to 32-bit little-endian words for `$readmemh`. The exact objcopy and conversion commands are the WSL2 follow-up now in progress.
+- Build with the pinned RISC-V GCC 13.2.0, `-march=rv32i -mabi=ilp32`, and a linker script that puts the program at `0x00100080`, with 0x80 bytes of padding in the image.
+- Convert the ELF to a binary, then to 32-bit little-endian words for `$readmemh`. The commands are implemented in `tools/build_w2.py`; the WSL2 follow-up checks them with the pinned GCC 13.2.0.
 - The firmware source, linker script, start-up file and image recipe live under `workloads/w2/`, with SHA-256 values in the workload list.
 
 ### P4: the workload format and the runner
 
 - A: extend the W1 runner and adapters to accept several design files, a top and run-time plusargs. It is one code path, but it changes working W1 code.
-- B: a separate `tools/run_w2.py` that reuses the timing, machine record and report functions, with a processor-specific build. Recommended for the first W2 result: W1 stays unchanged, and the two can be joined later if they benefit from it.
+- B: a separate `tools/run_w2.py` that reuses the timing, machine record and report functions, with a processor-specific build. This is the implementation now in place for `--record` and `--check`; normal measurement follows.
 
 ### P5: CI
 
 - Build the firmware in the job, then build the Ibex model with Icarus and Verilator and run it once with `+n=1`.
 - Compare the result line with `expected_small`. Lyra runs in a Linux session, not in this first CI job.
-- Keep the W2 job apart from W1, because it needs the RISC-V toolchain and takes longer.
+- The W2 check is a step in the Ubuntu job of the simulator workflow, after the W1 check; it needs the RISC-V toolchain.
 
 ### P6: the results
 
@@ -48,10 +48,10 @@ Written on 2026-12-08 after the WSL2 machine reported the firmware interface. It
 
 ## Not confirmed
 
-- The exact testbench source and the RV32I image commands, which the WSL2 follow-up will provide.
-- Whether the modified testbench builds on Icarus, Verilator, kirimasim and Lyra without other changes.
+- The pinned GCC 13.2.0 has not built the image; the local checks used GCC 16.2.0.
+- Lyra has not run the workload; Icarus, Verilator and kirimasim pass the `+n=1` check.
 - How long the firmware and the Ibex model take to build on GitHub's runners.
 
 ## Decision of 2026-12-08
 
-The standing approval in `docs/notes/autonomy-2026-12-08.md` applies: the recommendations above are approved, and implementation follows in later commits after the WSL2 follow-up arrives.
+The standing approval in `docs/notes/autonomy-2026-12-08.md` applies. The implementation uses P1 B, a new small testbench with the same memory map and `+n`, and the separate runner. Icarus, Verilator and kirimasim pass the `+n=1` check; the pinned GCC 13.2.0 and Lyra remain.

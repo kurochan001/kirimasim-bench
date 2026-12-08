@@ -54,7 +54,7 @@ class RunW2Tests(unittest.TestCase):
             image = Path("/x/ram.hex")
             steps, command = run_w2.model("kirimasim", "kirimasim", config, testbench, rtl, work, image, 7, 100)
             self.assertIsNone(steps)
-            self.assertEqual(command[:3], ["kirimasim", "/x/tb.sv", "/x/core.v"])
+            self.assertEqual(command[:4], ["kirimasim", "--single-unit", "/x/tb.sv", "/x/core.v"])
             self.assertEqual(command[-3:], ["+image=/x/ram.hex", "+n=7", "+cycles=100"])
 
             steps, command = run_w2.model("icarus", "/x/iverilog", config, testbench, rtl, work, image, 7, 100)
