@@ -11,7 +11,10 @@ on:
     paths:
       - .github/workflows/simulators.yml
       - simulators/**
-      - tools/**
+      - tools/run_session.py
+      - tools/check_lists.py
+      - tools/check_docs.py
+      - tools/local_ci.py
       - workloads/w1.toml
   workflow_dispatch:
 permissions:

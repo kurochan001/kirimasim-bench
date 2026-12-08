@@ -2,7 +2,7 @@
 
 [English](README.md) · 英語版が正本で、これはその日本語版です。食い違ったときは英語版に従います。
 
-このディレクトリには、最初のプロセッサのワークロードのファームウェアを置きます。テストベンチと W2 の実行ツールはまだここにありません。正確なソースとイメージのコマンドの WSL2 報告を待ちます。
+このディレクトリには、ファームウェア、自前のテストベンチ、最初の W2 実行ツールを置きます。実行ツールは結果の行を記録したり、検査したりできます。期待する行は、保守者の Linux で最初の `--record` を実行したあとに埋めます。
 
 ## ファームウェア
 
@@ -28,7 +28,17 @@ python3 tools/build_w2.py --gcc riscv64-unknown-elf-gcc
 
 スクリプトは `build/ram.hex` を `$readmemh` 用の 32 ビットのリトルエンディアン語で書き、コマンドと SHA-256 を `manifest.json` に残します。時間は記録しません。
 
+## 実行
+
+```sh
+python3 tools/run_w2.py --exe icarus=/path/to/iverilog --record
+python3 tools/run_w2.py --exe icarus=/path/to/iverilog --check
+```
+
+`--record` はファームウェアの結果の行を、比較せずに出力します。`--check` は `+n=1` で実行し、`expected_small` の行と比べます。その行を埋めるまでは失敗します。
+
 ## 未確認
 
-- 正確なテストベンチのソースと RV32I のイメージのコマンド。WSL2 の追加調査中。
+- RV32I のイメージのコマンドは実装しましたが、保守者の GCC ではまだ実行していません。
 - `expected_small` と `expected` の行。最初のシミュレータ実行が必要。
+- テストベンチが Icarus、Verilator、kirimasim、Lyra でほかの変更なしにビルドできるか。

@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md) · This English text is the main version; the Japanese version follows it, and where they differ, this text holds.
 
-This directory holds the firmware of the first processor workload. The testbench and the W2 runner are not here yet; they follow the WSL2 report of the exact source and image commands.
+This directory holds the firmware, our testbench and the first W2 runner. The runner can record or check the result line; the expected lines are filled after the first `--record` run on the maintainer's Linux machine.
 
 ## Firmware
 
@@ -28,7 +28,17 @@ python3 tools/build_w2.py --gcc riscv64-unknown-elf-gcc
 
 The script writes `build/ram.hex` as 32-bit little-endian words for `$readmemh`, and a `manifest.json` with the commands and SHA-256 values. It records no timing.
 
+## Run
+
+```sh
+python3 tools/run_w2.py --exe icarus=/path/to/iverilog --record
+python3 tools/run_w2.py --exe icarus=/path/to/iverilog --check
+```
+
+`--record` prints the firmware's result line without comparing it. `--check` runs with `+n=1` and compares the line with `expected_small`; it fails until that line is filled.
+
 ## Not confirmed
 
-- The exact testbench source and the RV32I image commands; the WSL2 follow-up is in progress.
+- The RV32I image commands are implemented but have not yet run on the maintainer's GCC.
 - The `expected_small` and `expected` lines, which need the first simulator run.
+- Whether the testbench builds on Icarus, Verilator, kirimasim and Lyra without other changes.
