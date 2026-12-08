@@ -49,7 +49,7 @@ Written on 2026-12-08 after the WSL2 machine reported the firmware interface. It
 ## Not confirmed
 
 - Lyra has not run the workload; Icarus, Verilator and kirimasim pass the `+n=1` check.
-- The first measured session has not run; the count=1000 Icarus record exceeded 600 s.
+- The count=1000 expected line is confirmed with Verilator; the long Icarus run has not completed. The first measured session has not run.
 
 ## Decision of 2026-12-08
 

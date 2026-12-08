@@ -40,7 +40,7 @@ python3 tools/run_w2.py --exe icarus=/path/to/iverilog \
   --out results/<date>-linux-x86_64
 ```
 
-`--record` prints the firmware's result line without comparing it. `--check` runs with `+n=1` and compares the line with `expected_small`. The Ubuntu CI passes this check with GCC 13.2.0, Icarus, Verilator and kirimasim. `--measure` runs a warm-up and `--runs` pairs with the count and 1, and writes `results.json` and `summary.md`; it uses the W1 measurement method, and no CI timing is kept.
+`--record` prints the firmware's result line without comparing it. `--check` runs with `+n=1` and compares the line with `expected_small`. The Ubuntu CI passes this check with GCC 13.2.0, Icarus, Verilator and kirimasim. The count=1000 expected line is also confirmed with Verilator, without keeping a timing. `--measure` runs a warm-up and `--runs` pairs with the count and 1, and writes `results.json` and `summary.md`; it uses the W1 measurement method, and no CI timing is kept.
 
 ## Not confirmed
 

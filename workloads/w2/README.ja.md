@@ -40,7 +40,7 @@ python3 tools/run_w2.py --exe icarus=/path/to/iverilog \
   --out results/<date>-linux-x86_64
 ```
 
-`--record` はファームウェアの結果の行を、比較せずに出力します。`--check` は `+n=1` で実行し、`expected_small` の行と比べます。Ubuntu の CI は GCC 13.2.0、Icarus、Verilator、kirimasim でこの確認を通っています。`--measure` はウォームアップと、その量と 1 の `--runs` 組を実行し、`results.json` と `summary.md` を書きます。W1 と同じ計測方法を使い、CI の時間は残しません。
+`--record` はファームウェアの結果の行を、比較せずに出力します。`--check` は `+n=1` で実行し、`expected_small` の行と比べます。Ubuntu の CI は GCC 13.2.0、Icarus、Verilator、kirimasim でこの確認を通っています。count=1000 の期待行も Verilator で確認済みで、時間は残していません。`--measure` はウォームアップと、その量と 1 の `--runs` 組を実行し、`results.json` と `summary.md` を書きます。W1 と同じ計測方法を使い、CI の時間は残しません。
 
 ## 未確認
 
