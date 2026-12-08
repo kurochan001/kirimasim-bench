@@ -6,7 +6,7 @@ kirimasim-bench は、オープンソースの SystemVerilog シミュレータ�
 
 ## 状態
 
-2026-12-08 の時点で M1 の仕組みがそろっています。検査、固定した一覧、実行ツールとアダプタ、Ubuntu 24.04 と macOS 26 でシミュレータをビルドして各ケースを確かめる CI、ユーザーマニュアルです。次は保守者の機械での最初の計測で、結果はまだありません。最初の結果が出るまで、比較は kirimasim の [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md) にあります。
+2026-12-08 の時点で M1 の仕組みがそろい、M2a で Lyra を加えました。Lyra の CI は固定したコミットをビルドし、W1 の 25 ケースを通過、3 ケースは制約を理由に skip しています。次は M2b（Ibex）です。結果はまだありません。最初の結果が出るまで、比較は kirimasim の [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md) にあります。
 
 ## 原則の要点
 
