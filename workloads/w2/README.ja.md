@@ -28,7 +28,7 @@
 python3 tools/build_w2.py --gcc riscv64-unknown-elf-gcc
 ```
 
-スクリプトは `build/ram.hex` を `$readmemh` 用の 32 ビットのリトルエンディアン語で書き、コアの最初の命令取得が `0x00100080` なので、コードの前に 0x80 バイトのゼロを入れます。コマンドと SHA-256 を `manifest.json` に残します。時間は記録しません。コマンドは WSL2 の RISC-V GCC 13.2.0 と、手元の GCC 16.2.0 で確認しました。
+スクリプトは `build/ram.hex` を `$readmemh` 用の 32 ビットのリトルエンディアン語で書き、コアの最初の命令取得が `0x00100080` なので、コードの前に 0x80 バイトのゼロを入れます。コマンドと SHA-256 を `manifest.json` に残します。時間は記録しません。コマンドは WSL2 の RISC-V GCC 13.2.0 と、手元の GCC 16.2.0 で確認しました。`--no-build` はイメージを使う前に、この manifest が現在のファームウェアのソースと `ram.hex` に合うことを検証します。
 
 ## 実行
 

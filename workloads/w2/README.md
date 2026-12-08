@@ -28,7 +28,7 @@ The testbench includes a small behavioural `BUFGCE` stub, and the runner uses `-
 python3 tools/build_w2.py --gcc riscv64-unknown-elf-gcc
 ```
 
-The script writes `build/ram.hex` as 32-bit little-endian words for `$readmemh`, with 0x80 zero bytes before the code because the core's first fetch is `0x00100080`, and a `manifest.json` with the commands and SHA-256 values. It records no timing. The commands are verified with RISC-V GCC 13.2.0 on the WSL2 machine and GCC 16.2.0 locally.
+The script writes `build/ram.hex` as 32-bit little-endian words for `$readmemh`, with 0x80 zero bytes before the code because the core's first fetch is `0x00100080`, and a `manifest.json` with the commands and SHA-256 values. It records no timing. The commands are verified with RISC-V GCC 13.2.0 on the WSL2 machine and GCC 16.2.0 locally. `--no-build` verifies that manifest against the current firmware sources and `ram.hex` before using the image.
 
 ## Run
 

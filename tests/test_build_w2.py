@@ -7,6 +7,8 @@
 """
 
 import importlib.util
+import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -39,6 +41,53 @@ class BuildW2Tests(unittest.TestCase):
     def test_the_image_must_fit_the_ram(self):
         self.assertIsNone(build_w2.image_size_problem(b"\0" * (build_w2.RAM_BYTES - 0x80)))
         self.assertIn("RAM", build_w2.image_size_problem(b"\0" * (build_w2.RAM_BYTES - 0x80 + 1)))
+
+    def test_verify_accepts_the_recorded_build(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, out = root / "source", root / "out"
+            source.mkdir()
+            out.mkdir()
+            for name in ("start.S", "main.c", "linker.ld"):
+                (source / name).write_text(name, encoding="utf-8")
+            (out / "ram.hex").write_text("00000000\n", encoding="ascii")
+            manifest = {"schema": 1, "image": "ram.hex", "base": build_w2.BASE,
+                        "origin": build_w2.ORIGIN,
+                        "sources": {name: build_w2.sha256(source / name)
+                                    for name in ("start.S", "main.c", "linker.ld")},
+                        "image_sha256": build_w2.sha256(out / "ram.hex")}
+            (out / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            self.assertEqual(build_w2.verify(out, source), manifest)
+
+    def test_verify_rejects_stale_sources_and_images(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, out = root / "source", root / "out"
+            source.mkdir()
+            out.mkdir()
+            for name in ("start.S", "main.c", "linker.ld"):
+                (source / name).write_text(name, encoding="utf-8")
+            (out / "ram.hex").write_text("00000000\n", encoding="ascii")
+            manifest = {"schema": 1, "image": "ram.hex", "base": build_w2.BASE,
+                        "origin": build_w2.ORIGIN,
+                        "sources": {name: build_w2.sha256(source / name)
+                                    for name in ("start.S", "main.c", "linker.ld")},
+                        "image_sha256": build_w2.sha256(out / "ram.hex")}
+            path = out / "manifest.json"
+            path.write_text(json.dumps(manifest), encoding="utf-8")
+            (source / "main.c").write_text("changed", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                build_w2.verify(out, source)
+            (source / "main.c").write_text("main.c", encoding="utf-8")
+            (out / "ram.hex").write_text("00000001\n", encoding="ascii")
+            with self.assertRaises(SystemExit):
+                build_w2.verify(out, source)
+
+    def test_verify_needs_a_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaises(SystemExit):
+                build_w2.verify(root, root)
 
 
 if __name__ == "__main__":

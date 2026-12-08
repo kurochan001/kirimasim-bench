@@ -245,10 +245,13 @@ def main(argv=None) -> int:
         verify_file(firmware_source / name, config["firmware"][key])
     rtl = fetch_rtl(config, args.cache.resolve())
     image = args.firmware_out.resolve() / "ram.hex"
+    base = config.get("image_base", BUILD_W2.BASE)
+    origin = config.get("image_origin", BUILD_W2.ORIGIN)
     if not args.no_build:
         BUILD_W2.build(args.gcc, args.objcopy or BUILD_W2.objcopy_of(args.gcc), firmware_source,
-                       args.firmware_out.resolve(), base=config.get("image_base", BUILD_W2.BASE),
-                       origin=config.get("image_origin", BUILD_W2.ORIGIN))
+                       args.firmware_out.resolve(), base=base, origin=origin)
+    else:
+        BUILD_W2.verify(args.firmware_out.resolve(), firmware_source, base=base, origin=origin)
     if not image.exists():
         raise SystemExit(f"{image} does not exist; build it first or omit --no-build")
     if args.measure:

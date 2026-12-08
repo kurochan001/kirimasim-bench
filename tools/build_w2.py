@@ -83,6 +83,31 @@ def build(gcc: str, objcopy: str, source: Path, out: Path, base: int = BASE, ori
     return manifest
 
 
+def verify(out: Path, source: Path, base: int = BASE, origin: int = ORIGIN) -> dict:
+    """Check an existing image against the manifest written by build()."""
+    out = out.resolve()
+    manifest_path = out / "manifest.json"
+    if not manifest_path.is_file():
+        raise SystemExit(f"{manifest_path} does not exist; build the firmware first or omit --no-build")
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise SystemExit(f"{manifest_path}: cannot read the manifest: {error}") from error
+    if manifest.get("schema") != 1 or manifest.get("image") != "ram.hex":
+        raise SystemExit(f"{manifest_path}: unsupported manifest")
+    if manifest.get("base") != base or manifest.get("origin") != origin:
+        raise SystemExit(f"{manifest_path}: image base or origin differs from the workload")
+    expected_sources = {name: sha256(source.resolve() / name) for name in ("start.S", "main.c", "linker.ld")}
+    if manifest.get("sources") != expected_sources:
+        raise SystemExit(f"{manifest_path}: firmware sources differ from the recorded build")
+    image = out / "ram.hex"
+    if not image.is_file():
+        raise SystemExit(f"{image} does not exist; build the firmware first or omit --no-build")
+    if manifest.get("image_sha256") != sha256(image):
+        raise SystemExit(f"{image}: SHA-256 differs from the recorded build")
+    return manifest
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--gcc", default="riscv64-unknown-elf-gcc", help="the RISC-V GCC")
