@@ -12,7 +12,7 @@ on:
       - .github/workflows/simulators.yml
       - simulators/**
       - tools/**
-      - workloads/**
+      - workloads/w1.toml
   workflow_dispatch:
 permissions:
   contents: read
