@@ -74,7 +74,10 @@ count = 400000
 class = "common"
 expected = "gate_udp n=400000 acc=8bcfd518"
 expected_small = "gate_udp n=1 acc=610673f5"
-skip = [{ simulator = "lyra", reason = "gate and user-defined primitive instances are not supported" }]
+skip = [
+  { simulator = "lyra", reason = "gate and user-defined primitive instances are not supported" },
+  { simulator = "xezim", reason = "Xezim 0.11.7 drops the maj3 instances, whose input x[(g + 5) % 32] it does not resolve, and prints acc=00000000" },
+]
 
 [[cases]]
 name = "mem_rw"
