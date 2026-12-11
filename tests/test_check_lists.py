@@ -91,6 +91,26 @@ class CheckListsTests(unittest.TestCase):
         self.assert_problem(lambda n, t: t.replace("tag = \"v1\"", "")
                             if n.endswith("lock.toml") else t, "tools.kirimasim has neither a tag nor a ref")
 
+    def test_2b_a_cargo_lock_is_checked_by_sha256(self):
+        content = b"# Cargo.lock\n"
+        digest = hashlib.sha256(content).hexdigest()
+        entry = f'cargo_lock = "tool.Cargo.lock"\ncargo_lock_sha256 = "{digest}"\n'
+
+        def change(name, text):
+            return text + entry if name.endswith("lock.toml") else text
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "simulators").mkdir()
+            (root / "simulators/tool.Cargo.lock").write_bytes(content)
+            self.assertEqual(self.tree(root, change)[0], [])
+            (root / "simulators/tool.Cargo.lock").write_bytes(content + b"changed\n")
+            problems = self.tree(root, change)[0]
+        self.assertTrue(any("cargo_lock_sha256 does not match" in m for _, m in problems), problems)
+        self.assert_problem(change, "tools.verilator.cargo_lock names tool.Cargo.lock, which does not exist")
+        self.assert_problem(lambda n, t: t + 'cargo_lock = "../x.lock"\n' if n.endswith("lock.toml") else t,
+                            "tools.verilator.cargo_lock is not a file name")
+
     def test_3_the_fields_of_the_workloads(self):
         self.assert_problem(lambda n, t: t.replace('name = "a"', 'name = "b"')
                             if n.endswith("w1.toml") else t, 'cases[1] (b).expected does not start with "b "')

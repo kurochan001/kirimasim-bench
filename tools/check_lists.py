@@ -5,7 +5,9 @@
 """Check the lock file and the workload list, and fetch every design.
 
 simulators/lock.toml pins each simulator at a commit and a tag or ref, with the
-pattern of the version line that its build must print. workloads/w1.toml names
+pattern of the version line that its build must print. A tool built with Cargo
+names the Cargo.lock kept beside the lock file, with its SHA-256, so that the
+lock file's own digest covers the crates too. workloads/w1.toml names
 each case, its source, its SHA-256, the count of work, its class and the result
 lines for that count and for 1.
 
@@ -80,7 +82,25 @@ def check_lock(path, data, problems):
         check_commit(path, f"{where}.commit", tool.get("commit"), problems)
         if not text(tool.get("tag")) and not text(tool.get("ref")):
             problems.append((path, f"{where} has neither a tag nor a ref"))
+        if "cargo_lock" in tool or "cargo_lock_sha256" in tool:
+            check_cargo_lock(path, where, tool, problems)
     return set(tools)
+
+
+def check_cargo_lock(path, where, tool, problems):
+    """The Cargo.lock of a tool lies beside the lock file and has the SHA-256 it names."""
+    name, digest = tool.get("cargo_lock"), tool.get("cargo_lock_sha256")
+    if not text(name) or Path(name).name != name:
+        problems.append((path, f"{where}.cargo_lock is not a file name beside the lock file: {name!r}"))
+        return
+    if not text(digest) or not SHA256.match(digest):
+        problems.append((path, f"{where}.cargo_lock_sha256 is not 64 lowercase hex digits: {digest!r}"))
+        return
+    target = Path(path).parent / name
+    if not target.is_file():
+        problems.append((path, f"{where}.cargo_lock names {name}, which does not exist"))
+    elif hashlib.sha256(target.read_bytes()).hexdigest() != digest:
+        problems.append((path, f"{where}.cargo_lock_sha256 does not match {name}"))
 
 
 def check_workloads(path, data, tools, problems):

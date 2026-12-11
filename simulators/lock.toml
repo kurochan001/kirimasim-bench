@@ -34,3 +34,16 @@ ref = "refs/heads/main"
 commit = "101094e077f965ac867ba15d385b53bd856c50f2"
 # Lyra has no --version; the runner records this commit instead.
 version_pattern = 'commit 101094e077f9'
+
+[tools.xezim]
+kind = "xezim"
+repository = "https://github.com/aionhw/xezim.git"
+tag = "0.11.7"
+tag_object = "31674d0ec44e99320411f601113645d058073cbb"
+commit = "76251c0944e711b69c714ae98bee1e0fe636d98d"
+# Built with the Rust below and cargo build --release --locked, from the
+# Cargo.lock kept beside this file (docs/notes/xezim-proposal.md, P3).
+rust = "1.100.1"
+cargo_lock = "xezim.Cargo.lock"
+cargo_lock_sha256 = "e0423beb7e71f3e4b50f4c979dda7b095843763570228add2d5a4fd465379de1"
+version_pattern = 'xezim version 0\.11\.7'
