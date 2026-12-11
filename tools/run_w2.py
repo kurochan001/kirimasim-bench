@@ -133,30 +133,44 @@ def measure_session(config: dict, config_path: Path, testbench: Path, rtl: list[
     case = {"name": config["name"], "count": count, "class": "processor",
             "expected": config["expected_small"] if count == 1 else config["expected"],
             "expected_small": config["expected_small"]}
-    results, versions, failed = {tool: {} for tool in tools}, {}, False
-    machine = RUN_SESSION.machine()
+    workload = {"name": config["name"], "config_sha256": hashlib.sha256(config_path.read_bytes()).hexdigest(),
+                "testbench_sha256": config["testbench_sha256"],
+                "image_sha256": hashlib.sha256(image.read_bytes()).hexdigest(),
+                "source_commit": config["source_commit"]}
+    results, versions, failed = {}, {}, False
+    info = {"machine": RUN_SESSION.machine(), "runs": runs, "timeout_seconds": timeout, "versions": versions}
+    out.mkdir(parents=True, exist_ok=True)
+    text = ""
     for tool in tools:
         exe = executables[tool]
         adapter = w2_adapter(tool, bases[tool], config, testbench, rtl, image, cycles)
         record = RUN_SESSION.measure(adapter, exe, case, testbench, runs, timeout)
-        results[tool][case["name"]] = record
+        results[tool] = {case["name"]: record}
         versions[tool] = RUN_SESSION.version_of(tool, exe, bases[tool], lock)
         if "error" in record:
             failed = True
             print(f"{case['name']}: {bases[tool].DISPLAY}: {record['error']}", file=sys.stderr)
-    info = {"machine": machine, "runs": runs, "timeout_seconds": timeout, "versions": versions}
-    document = {"schema": 1, "lock": hashlib.sha256(lock_path.read_bytes()).hexdigest(), "status": "ok",
-                "workload": {"name": config["name"], "config_sha256": hashlib.sha256(config_path.read_bytes()).hexdigest(),
-                             "testbench_sha256": config["testbench_sha256"],
-                             "image_sha256": hashlib.sha256(image.read_bytes()).hexdigest(),
-                             "source_commit": config["source_commit"]},
-                "info": info, "counts": {case["name"]: count}, "results": results}
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "results.json").write_text(json.dumps(document, indent=1) + "\n")
-    text = RUN_SESSION.summary([case], tools, bases, results, info)
-    (out / "summary.md").write_text(text)
+        # Written after each simulator, so that a restart keeps the ones that
+        # finished (docs/notes/m2b-rerun-proposal.md, P4).
+        done = list(results)
+        document = {"schema": 1, "lock": hashlib.sha256(lock_path.read_bytes()).hexdigest(),
+                    "status": "ok" if len(done) == len(tools) else "incomplete",
+                    "workload": workload, "info": info, "counts": {case["name"]: count}, "results": results}
+        text = RUN_SESSION.summary([case], done, bases, results, info)
+        if document["status"] == "incomplete":
+            text = (f"Incomplete session: {len(done)} of {len(tools)} simulators finished; "
+                    f"not run yet: {', '.join(t for t in tools if t not in results)}.\n\n" + text)
+        write_atomically(out / "results.json", json.dumps(document, indent=1) + "\n")
+        write_atomically(out / "summary.md", text)
     print(text, end="")
     return 1 if failed else 0
+
+
+def write_atomically(path: Path, text: str) -> None:
+    """Writes a file whole or not at all, so that a stop never leaves half of one."""
+    partial = path.with_name(path.name + ".partial")
+    partial.write_text(text)
+    partial.replace(path)
 
 
 def run_once(tool: str, exe: str, config: dict, testbench: Path, rtl: list[Path], image: Path,

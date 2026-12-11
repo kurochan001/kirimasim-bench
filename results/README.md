@@ -11,7 +11,7 @@ Each folder named `<date>-<platform>` is one measured session. The date is the d
 
 ## Status
 
-`status` is `ok` for a session that ran as recorded. A session found wrong is marked, not rewritten: change it to `withdrawn` and add `reason`. Keep the original runs so that the mistake can be understood later. The W2 runner refuses to overwrite an existing `results.json` or `summary.md`; choose a new session folder.
+`status` is `ok` for a session that ran as recorded. The W2 runner writes its files after each simulator, with `incomplete` until the last one has finished; a session that stopped early, for example by a restart of the machine, keeps `incomplete`, and its summary names the simulators that did not run. It is committed as it is. A session found wrong is marked, not rewritten: change it to `withdrawn` and add `reason`. Keep the original runs so that the mistake can be understood later. The W2 runner refuses to overwrite an existing `results.json` or `summary.md`; choose a new session folder.
 
 ## What a result must not contain
 
