@@ -73,6 +73,11 @@ class RunW2Tests(unittest.TestCase):
             self.assertIn("--single-unit", steps[0])
             self.assertEqual(command[0].split("/")[-1], "program")
 
+            steps, command = run_w2.model("xezim", "/x/xezim", config, testbench, rtl, work, image, 7, 100)
+            self.assertIsNone(steps)
+            self.assertEqual(command[:7], ["/x/xezim", "--no-cache", "--max-time", "1000s", "-s", "top", "/x/tb.sv"])
+            self.assertEqual(command[-3:], ["+image=/x/ram.hex", "+n=7", "+cycles=100"])
+
     def test_the_result_line_is_the_firmware_line(self):
         self.assertEqual(run_w2.result_line("note\nibex_sort n=1 crc=1 sum=2\nfirmware exit 0 cycles 9\n",
                                             "ibex_sort"), "ibex_sort n=1 crc=1 sum=2")

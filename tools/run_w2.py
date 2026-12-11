@@ -96,6 +96,9 @@ def model(tool: str, exe: str, config: dict, testbench: Path, rtl: list[Path], w
         steps = [[exe, "build", "--top", config["top"], "--single-unit", "--cache-dir", str(work / "cache"),
                   "-o", str(work / "program"), *files]]
         return steps, [str(work / "program"), *args]
+    if tool == "xezim":
+        xezim = RUN_SESSION.adapter("xezim")
+        return None, [exe, *xezim.OPTIONS, "-s", config["top"], *files, *args]
     raise SystemExit(f"no W2 model for {tool}")
 
 

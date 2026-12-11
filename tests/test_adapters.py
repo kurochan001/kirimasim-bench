@@ -24,7 +24,8 @@ WORK = Path("/tmp/work")
 class AdapterTests(unittest.TestCase):
     def test_every_adapter_has_its_interface(self):
         for name, display in (("kirimasim", "kirimasim"), ("icarus", "Icarus Verilog"),
-                              ("verilator", "Verilator"), ("lyra", "Lyra")):
+                              ("verilator", "Verilator"), ("lyra", "Lyra"),
+                              ("xezim", "Xezim")):
             module = run_session.adapter(name)
             self.assertEqual((module.NAME, module.DISPLAY), (name, display))
             self.assertEqual(module.result_line("design n=1 r=0\nother\n", "design"), "design n=1 r=0")
@@ -50,6 +51,12 @@ class AdapterTests(unittest.TestCase):
         steps = module.build("bin/lyra", DESIGN, WORK)
         self.assertEqual(steps[0][:4], ["bin/lyra", "build", "--top", "design"])
         self.assertEqual(module.command("bin/lyra", DESIGN, WORK, 7), ["/tmp/work/program", "+n=7"])
+
+    def test_xezim_reads_the_design_each_run_without_its_cache(self):
+        module = run_session.adapter("xezim")
+        self.assertIsNone(module.build("xezim", DESIGN, WORK))
+        self.assertEqual(module.command("xezim", DESIGN, WORK, 7),
+                         ["xezim", "--no-cache", "--max-time", "1000s", "-s", "design", "bench/design.sv", "+n=7"])
 
     def test_a_tool_without_version_records_its_commit(self):
         lock = {"tools": {"lyra": {"commit": "abc"}}}
