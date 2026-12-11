@@ -185,3 +185,74 @@ jobs:
       - name: Check every case once
         run: |
           python tools/run_session.py --exe "lyra=$RUNNER_TEMP/src/lyra/bazel-bin/lyra" --check
+
+  # Xezim is built with Cargo from its pinned release and the Cargo.lock kept
+  # beside the adapter, with a pinned Rust (docs/notes/xezim-proposal.md, M2c).
+  xezim:
+    name: xezim (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Read the pinned commits
+        id: pins
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import tomllib
+          lock = tomllib.load(open("simulators/lock.toml", "rb"))
+          for name, tool in lock["tools"].items():
+              print(f"{name}_repository={tool['repository']}")
+              print(f"{name}_commit={tool['commit']}")
+          print(f"xezim_rust={lock['tools']['xezim']['rust']}")
+          PY
+      - name: Install the build tools
+        env:
+          RUST: ${{ steps.pins.outputs.xezim_rust }}
+        run: |
+          echo "RUSTUP_TOOLCHAIN=$RUST" >> "$GITHUB_ENV"
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends clang llvm
+          else
+            brew install llvm
+            echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
+          fi
+          rustup toolchain install "$RUST" --profile minimal
+      - name: Cache the built Xezim
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/tools/xezim
+          key: xezim-${{ matrix.os }}-${{ hashFiles('simulators/lock.toml', 'simulators/xezim.Cargo.lock') }}
+      - name: Build Xezim
+        env:
+          REPOSITORY: ${{ steps.pins.outputs.xezim_repository }}
+          COMMIT: ${{ steps.pins.outputs.xezim_commit }}
+        run: |
+          set -euo pipefail
+          binary="$RUNNER_TEMP/tools/xezim/xezim"
+          if [ -x "$binary" ]; then exit 0; fi
+          src="$RUNNER_TEMP/src/xezim"
+          rm -rf "$src"
+          git init -q "$src"
+          git -C "$src" remote add origin "$REPOSITORY"
+          git -C "$src" fetch -q --depth 1 origin "$COMMIT"
+          git -C "$src" checkout -q FETCH_HEAD
+          cp simulators/xezim.Cargo.lock "$src/Cargo.lock"
+          (cd "$src" && cargo build --release --locked)
+          mkdir -p "$(dirname "$binary")"
+          cp "$src/target/release/xezim" "$binary"
+      - name: Check every case once
+        run: |
+          python tools/run_session.py --exe "xezim=$RUNNER_TEMP/tools/xezim/xezim" --check
+      - name: Check W2 once
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y --no-install-recommends gcc-riscv64-unknown-elf
+          python tools/run_w2.py --exe "xezim=$RUNNER_TEMP/tools/xezim/xezim" --check
