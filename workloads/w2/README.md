@@ -4,7 +4,7 @@
 
 This directory holds the firmware, our testbench and the first W2 runner. The runner can record or check the result line; the expected lines are now filled from the `--record` runs.
 
-The testbench includes a small behavioural `BUFGCE` stub, and the runner uses `--single-unit` for kirimasim and Lyra because the RTL files have no time scale.
+The testbench includes a small behavioural `BUFGCE` stub, and the runner uses `--single-unit` for kirimasim and Lyra because the RTL files have no time scale. Xezim always reads the files as one compilation unit and needs no such option; it gets `--max-time 1000s`, because its default limit of 100 ms of simulated time is shorter than a count=1000 run.
 
 ## Firmware
 
@@ -40,9 +40,9 @@ python3 tools/run_w2.py --exe icarus=/path/to/iverilog \
   --out results/<date>-linux-x86_64
 ```
 
-`--record` prints the firmware's result line without comparing it. `--check` runs with `+n=1` and compares the line with `expected_small`. The Ubuntu CI passes this check with GCC 13.2.0, Icarus, Verilator and kirimasim. The count=1000 expected line is also confirmed with Verilator, without keeping a timing. `--measure` runs a warm-up and `--runs` pairs with the count and 1, and writes `results.json` and `summary.md`; it uses the W1 measurement method, and no CI timing is kept.
+`--record` prints the firmware's result line without comparing it. `--check` runs with `+n=1` and compares the line with `expected_small`. The Ubuntu CI passes this check with GCC 13.2.0, Icarus, Verilator and kirimasim. The count=1000 expected line is also confirmed with Verilator and with Xezim 0.11.7, without keeping a timing. Xezim passes the `+n=1` check on macOS arm64, and Lyra on the maintainer's x86-64 Linux machine. `--measure` runs a warm-up and `--runs` pairs with the count and 1, and writes `results.json` and `summary.md`; it uses the W1 measurement method, and no CI timing is kept.
 
 ## Not confirmed
 
-- Lyra has not yet run; Icarus, Verilator and kirimasim pass the `+n=1` check.
+- Lyra and Xezim pass the `+n=1` check outside CI; whether Xezim passes it in the Ubuntu CI is shown by its first run.
 - The count=1000 Icarus run exceeded the 600 s limit. Its expected line follows from the verified count=1 and count=10 runs and the linear sum, and needs a longer run to confirm.

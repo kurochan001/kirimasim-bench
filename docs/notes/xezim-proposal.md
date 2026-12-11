@@ -90,3 +90,5 @@ Each one is approved by the maintainer before it is used.
 ## Decision of 2026-12-12
 
 The maintainer approved every recommendation on 2026-12-12: Xezim joins the simulators, pinned at the release `0.11.7`, built with a plain `cargo build --release` and a kept `Cargo.lock`, run from the sources with `--no-cache` and `--max-time 1000s`, in the four-state table, with the CI job and the dependencies of P9. M2c starts now.
+
+M2c is implemented. On a macOS arm64 machine, Xezim `0.11.7` built with Rust 1.100.1 and Homebrew's LLVM, and its `Cargo.lock` is kept as `simulators/xezim.Cargo.lock`. The program has no `--version`; `-V` prints `xezim version 0.11.7`. `--max-time 1000s` is accepted. It passes 27 of the 28 W1 cases; `gate_udp` is recorded as a skip, because Xezim drops the `maj3` instances whose input `x[(g + 5) % 32]` it does not resolve. It passes the W2 check, and its count=1000 line is the expected one. The first run of the CI job remains.

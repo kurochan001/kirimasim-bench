@@ -9,7 +9,22 @@ kirimasim-bench の計測を行い、その結果をコミットする手順で�
 - Python 3.11 以降と git。
 - `simulators/lock.toml` のコミットでビルドした kirimasim、Icarus Verilog、Verilator。実行ツールがビルドするのは各設計であり、シミュレータそのものではありません。
 - Icarus Verilog では、`iverilog` と同じディレクトリに `vvp`。
+- Xezim では、`simulators/lock.toml` が示す版の Rust と、`PATH` 上の Clang と LLVM のツール。「Xezim のビルド」を参照。
 - ほかには何も要りません。実行ツールとその検査は標準ライブラリだけを使います。
+
+## Xezim のビルド
+
+Xezim は、`simulators/lock.toml` のタグから、そこに示した Rust の版と `Cargo.lock` でビルドします。こうすると、どのビルドも同じクレートを使います。macOS では Homebrew の `llvm` を `PATH` の先頭に置きます。最後のコマンドは `xezim version 0.11.7` を表示します。
+
+```sh
+rustup toolchain install 1.100.1 --profile minimal
+git clone https://github.com/aionhw/xezim.git
+cd xezim
+git checkout 76251c0944e711b69c714ae98bee1e0fe636d98d
+cp /path/to/kirimasim-bench/simulators/xezim.Cargo.lock Cargo.lock
+cargo +1.100.1 build --release --locked
+target/release/xezim -V
+```
 
 ## 計測の前に
 
@@ -59,7 +74,7 @@ python3 tools/run_w2.py --gcc riscv64-unknown-elf-gcc \
 | `summary.md` | `results.json` から作る、計測の表 |
 | `info.machine` | CPU の型、コア数、メモリ、OS、負荷平均。ホスト名とユーザー名はなし |
 
-診断の出力では、機械のディレクトリの代わりに `${WORK}`、`${PROJECT_ROOT}`、`${HOME}` が入ります。`status` は `ok` です。誤りとわかった計測は書き換えずに印を付け、`withdrawn` に変えて `reason` を足します。
+診断の出力では、機械のディレクトリの代わりに `${WORK}`、`${PROJECT_ROOT}`、`${HOME}` が入ります。`status` は `ok` で、最後のシミュレータの前に止まった W2 の計測では `incomplete` です。誤りとわかった計測は書き換えずに印を付け、`withdrawn` に変えて `reason` を足します。
 
 ## 時間を取らずに確かめる
 

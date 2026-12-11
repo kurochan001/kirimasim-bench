@@ -9,7 +9,22 @@ How to run a session of kirimasim-bench and commit its results. The [plan](PLAN.
 - Python 3.11 or later, and git.
 - kirimasim, Icarus Verilog and Verilator, built at the commits of `simulators/lock.toml`. The runner builds each design for a simulator; it does not build the simulator itself.
 - For Icarus Verilog, `vvp` in the same directory as `iverilog`.
+- For Xezim, the Rust version that `simulators/lock.toml` names, and Clang and the LLVM tools on `PATH`; see "Build Xezim".
 - Nothing else: the runner and its checks use only the standard library.
+
+## Build Xezim
+
+Xezim is built from the tag of `simulators/lock.toml`, with the Rust version and the `Cargo.lock` that it names, so that every build uses the same crates. On macOS, put Homebrew's `llvm` first on `PATH`. The last command prints `xezim version 0.11.7`.
+
+```sh
+rustup toolchain install 1.100.1 --profile minimal
+git clone https://github.com/aionhw/xezim.git
+cd xezim
+git checkout 76251c0944e711b69c714ae98bee1e0fe636d98d
+cp /path/to/kirimasim-bench/simulators/xezim.Cargo.lock Cargo.lock
+cargo +1.100.1 build --release --locked
+target/release/xezim -V
+```
 
 ## Before a session
 
@@ -59,7 +74,7 @@ python3 tools/run_w2.py --gcc riscv64-unknown-elf-gcc \
 | `summary.md` | The tables of the session, made from `results.json` |
 | `info.machine` | The CPU model, cores, memory, OS and load average; no host name or user name |
 
-The diagnostics hold `${WORK}`, `${PROJECT_ROOT}` and `${HOME}` in place of the directories of the machine. `status` is `ok`; a session found wrong is marked, not rewritten: change it to `withdrawn` and add `reason`.
+The diagnostics hold `${WORK}`, `${PROJECT_ROOT}` and `${HOME}` in place of the directories of the machine. `status` is `ok`, or `incomplete` for a W2 session that stopped before its last simulator; a session found wrong is marked, not rewritten: change it to `withdrawn` and add `reason`.
 
 ## Check without timing
 

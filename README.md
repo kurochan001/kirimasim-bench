@@ -2,11 +2,11 @@
 
 [日本語](README.ja.md)
 
-kirimasim-bench compares the speed and memory use of open-source SystemVerilog simulators on the same designs, by one written method, and keeps the dated results. It starts with kirimasim, Icarus Verilog, Verilator and Lyra.
+kirimasim-bench compares the speed and memory use of open-source SystemVerilog simulators on the same designs, by one written method, and keeps the dated results. It starts with kirimasim, Icarus Verilog, Verilator, Lyra and Xezim.
 
 ## Status
 
-Planning, as of 2026-12-08. M1's harness and M2a's Lyra are in place. M2b's Ibex workload now passes its Ubuntu CI check with GCC 13.2.0, Icarus, Verilator and kirimasim, and Lyra passed the same check on the maintainer's Linux machine ([result](docs/notes/m2b-wsl2-lyra-result.md)). The first measured session runs on the `handoff/m2a-wsl2` branch. There is no result committed yet. Until the first results, the comparisons are in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md).
+Planning, as of 2026-12-12. M1's harness and M2a's Lyra are in place. M2b's Ibex workload now passes its Ubuntu CI check with GCC 13.2.0, Icarus, Verilator and kirimasim, and Lyra passed the same check on the maintainer's Linux machine ([result](docs/notes/m2b-wsl2-lyra-result.md)). The first measured W2 session was lost to a restart of that machine, and is run again by the [rerun proposal](docs/notes/m2b-rerun-proposal.md). M2c adds Xezim 0.11.7 ([proposal](docs/notes/xezim-proposal.md)): on a macOS arm64 machine it passes 27 of the 28 W1 cases, with `gate_udp` recorded as a skip, and the W2 check. There is no result committed yet. Until the first results, the comparisons are in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md).
 
 ## Principles in short
 

@@ -4,7 +4,7 @@
 
 このディレクトリには、ファームウェア、自前のテストベンチ、最初の W2 実行ツールを置きます。実行ツールは結果の行を記録したり、検査したりできます。期待する行は `--record` の実行で埋めました。
 
-テストベンチには小さな動作する `BUFGCE` のスタブを入れ、RTL のファイルに時間の単位がないため、kirimasim と Lyra では `--single-unit` を使います。
+テストベンチには小さな動作する `BUFGCE` のスタブを入れ、RTL のファイルに時間の単位がないため、kirimasim と Lyra では `--single-unit` を使います。Xezim は常にファイルを一つのコンパイル単位として読むため、このオプションは要りません。シミュレーション時間 100 ms という既定の上限は count=1000 の実行より短いため、Xezim には `--max-time 1000s` を渡します。
 
 ## ファームウェア
 
@@ -40,9 +40,9 @@ python3 tools/run_w2.py --exe icarus=/path/to/iverilog \
   --out results/<date>-linux-x86_64
 ```
 
-`--record` はファームウェアの結果の行を、比較せずに出力します。`--check` は `+n=1` で実行し、`expected_small` の行と比べます。Ubuntu の CI は GCC 13.2.0、Icarus、Verilator、kirimasim でこの確認を通っています。count=1000 の期待行も Verilator で確認済みで、時間は残していません。`--measure` はウォームアップと、その量と 1 の `--runs` 組を実行し、`results.json` と `summary.md` を書きます。W1 と同じ計測方法を使い、CI の時間は残しません。
+`--record` はファームウェアの結果の行を、比較せずに出力します。`--check` は `+n=1` で実行し、`expected_small` の行と比べます。Ubuntu の CI は GCC 13.2.0、Icarus、Verilator、kirimasim でこの確認を通っています。count=1000 の期待行も Verilator と Xezim 0.11.7 で確認済みで、時間は残していません。Xezim は macOS arm64 で、Lyra はメンテナーの x86-64 Linux のマシンで `+n=1` の確認を通っています。`--measure` はウォームアップと、その量と 1 の `--runs` 組を実行し、`results.json` と `summary.md` を書きます。W1 と同じ計測方法を使い、CI の時間は残しません。
 
 ## 未確認
 
-- Lyra はまだ実行していません。Icarus、Verilator、kirimasim は `+n=1` の確認を通っています。
+- Lyra と Xezim は CI の外で `+n=1` の確認を通っています。Ubuntu の CI で Xezim が通るかは、最初の実行で分かります。
 - count=1000 の Icarus 実行は 600 秒の上限を超えました。期待する行は、確認できた count=1 と count=10 の実行と線形な合計から求めています。長い実行で確認する必要があります。
