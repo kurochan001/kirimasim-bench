@@ -48,3 +48,7 @@ Written on 2026-12-12, after the first measured W2 session was lost to a restart
 - How long one count=1000 run of W2 takes with Icarus on the WSL2 machine.
 - Whether kirimasim v0.6.1 builds on the WSL2 machine with the steps of the simulator CI.
 - What restarted the machine on 2026-12-08. P1 does not survive a restart; only P4 A keeps what had finished.
+
+## Decision of 2026-12-12
+
+The maintainer approved every recommendation on 2026-12-12: the rerun runs in a lasting checkout, Verilator, Lyra and kirimasim first, Icarus after one `--record` run, the W2 runner writes its results after each simulator, and the rerun does not wait for Xezim.

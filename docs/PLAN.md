@@ -34,6 +34,7 @@ kirimasim keeps the measurements that judge its own work: the counts of PerfCoun
 | Icarus Verilog | Four-state | Built from a pinned commit; run only |
 | Verilator | Two-state, one thread and several threads | Built from a pinned commit; run only |
 | Lyra | As kirimasim's BENCHMARKS.md describes | x86-64 Linux only. Its `LICENSE` says Apache License 2.0 with LLVM Exceptions (read on 2026-12-07) |
+| Xezim | Four-state | Built from a pinned release. Its `LICENSE` is the Apache License 2.0 (read on 2026-12-12). Added by the [Xezim proposal](notes/xezim-proposal.md) |
 
 Other open-source simulators may be added by a proposal; which others run enough SystemVerilog for these workloads is not confirmed.
 
@@ -63,7 +64,7 @@ Other open-source simulators may be added by a proposal; which others run enough
 
 - M0, the proposal: the layout, the formats of the lock file and of the results, the interface of an adapter, the rules (CONTRIBUTING, AGENTS), a check of the documents, and what moves from kirimasim and how. Written as `docs/notes/m0-proposal.md` with its Japanese version, and approved on 2026-12-07.
 - M1, the first harness: kirimasim, Icarus Verilog and Verilator on W1. CI on Ubuntu and macOS runs every workload once on every simulator and checks that they agree. The first sessions are measured on macOS arm64 and on x86-64 Linux.
-- M2, the processor: W2 once Ibex's licence is read, and Lyra on Linux.
+- M2, the processor: W2 once Ibex's licence is read, and Lyra on Linux; M2c adds Xezim on W1 and W2 ([proposal](notes/xezim-proposal.md), approved on 2026-12-12).
 - M3, the reports: figures in English and Japanese, and the trend over kirimasim's releases.
 - M4, the move: kirimasim's README and BENCHMARKS.md link here for comparisons with other simulators, and kirimasim's table of revisions run together gets the row of this repository.
 

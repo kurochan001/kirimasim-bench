@@ -34,6 +34,7 @@ kirimasim は、自分の作業を判定する測定を持ち続けます。Perf
 | Icarus Verilog | 4 値 | 固定したコミットからビルド。実行するだけ |
 | Verilator | 2 値、1 スレッドと複数スレッド | 固定したコミットからビルド。実行するだけ |
 | Lyra | kirimasim の BENCHMARKS.md の説明のとおり | x86-64 の Linux だけ。`LICENSE` は Apache License 2.0 with LLVM Exceptions（2026-12-07 に確認） |
+| Xezim | 4 値 | 固定したリリースからビルド。`LICENSE` は Apache License 2.0（2026-12-12 に確認）。[Xezim の提案](notes/xezim-proposal.ja.md)で加えた |
 
 ほかのオープンソースのシミュレータは、提案によって加えられます。これらのワークロードに足りるだけの SystemVerilog を動かせるものがほかにあるかは未確認です。
 
@@ -63,7 +64,7 @@ kirimasim は、自分の作業を判定する測定を持ち続けます。Perf
 
 - M0、提案：構成、ロックファイルと結果の形式、アダプタのインターフェース、規則（CONTRIBUTING、AGENTS）、文書の検査、kirimasim から何をどう移すか。`docs/notes/m0-proposal.md` とその日本語版に書き、2026-12-07 に承認されました。
 - M1、最初の仕組み：W1 での kirimasim、Icarus Verilog、Verilator。Ubuntu と macOS の CI で、各ワークロードを各シミュレータで一度ずつ動かし、結果の一致を確かめます。最初の計測は macOS arm64 と x86-64 の Linux で取ります。
-- M2、プロセッサ：Ibex のライセンスを読んだ後の W2 と、Linux での Lyra。
+- M2、プロセッサ：Ibex のライセンスを読んだ後の W2 と、Linux での Lyra。M2c で W1 と W2 に Xezim を加えます（[提案](notes/xezim-proposal.ja.md)、2026-12-12 に承認）。
 - M3、報告：英語と日本語の図と、kirimasim のリリースごとの推移。
 - M4、移行：kirimasim の README と BENCHMARKS.md は、ほかのシミュレータとの比較についてここへリンクし、kirimasim の「一緒に動かした版」の表にこのリポジトリの行を加えます。
 

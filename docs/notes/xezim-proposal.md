@@ -86,3 +86,7 @@ Each one is approved by the maintainer before it is used.
 - Whether it has a `--version` option, and whether `--max-time 1000s` is accepted.
 - How long its build takes on GitHub's runners.
 - Rust is not installed on the macOS machine where this proposal was written; it is needed before Xezim can be built there.
+
+## Decision of 2026-12-12
+
+The maintainer approved every recommendation on 2026-12-12: Xezim joins the simulators, pinned at the release `0.11.7`, built with a plain `cargo build --release` and a kept `Cargo.lock`, run from the sources with `--no-cache` and `--max-time 1000s`, in the four-state table, with the CI job and the dependencies of P9. M2c starts now.
