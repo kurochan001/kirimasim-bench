@@ -6,7 +6,7 @@ kirimasim-bench は、オープンソースの SystemVerilog シミュレータ�
 
 ## 状態
 
-2026-12-12 の時点で M1 の仕組みと M2a の Lyra が入っています。M2b の Ibex は Ubuntu の CI で GCC 13.2.0、Icarus、Verilator、kirimasim の一致確認を通りました。Lyra もメンテナの Linux マシンで同じ確認を通っています（[記録](docs/notes/m2b-wsl2-lyra-result.md)）。2026-12-12 に W2 のテストベンチの不具合を見つけて直しました。期待する行が変わったため、これらの確認はやり直します（[W2 の README](workloads/w2/README.ja.md)）。W2 にはケース `ibex_coremark` も加わりました（[提案](docs/notes/coremark-proposal.ja.md)）。CoreMark は EEMBC の商標です。このケースは本体ファイルを変えずに自前の移植で動かし、シミュレータの秒数だけを示し、CoreMark のスコアは示しません。最初の W2 の計測はそのマシンの再起動で失われ、[やり直しの提案](docs/notes/m2b-rerun-proposal.ja.md)に従って動かし直します。M2c で Xezim 0.11.7 を加えました（[提案](docs/notes/xezim-proposal.ja.md)）。macOS arm64 のマシンで W1 の 28 ケースのうち 27 を通り（`gate_udp` は skip として記録）、W2 の検査も通りました。コミット済みの結果はまだありません。最初の結果が出るまで、比較は kirimasim の [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md) にあります。
+2026-12-12 の時点で M1 の仕組みと M2a の Lyra が入っています。M2b の Ibex は Ubuntu の CI で GCC 13.2.0、Icarus、Verilator、kirimasim の一致確認を通りました。Lyra もメンテナの Linux マシンで同じ確認を通っています（[記録](docs/notes/m2b-wsl2-lyra-result.md)）。2026-12-12 に W2 のテストベンチの不具合を見つけて直しました。期待する行が変わりました。Ubuntu の CI は新しい行で通り、Lyra の確認はメンテナーのマシンでやり直します（[W2 の README](workloads/w2/README.ja.md)）。W2 にはケース `ibex_coremark` も加わりました（[提案](docs/notes/coremark-proposal.ja.md)）。CoreMark は EEMBC の商標です。このケースは本体ファイルを変えずに自前の移植で動かし、シミュレータの秒数だけを示し、CoreMark のスコアは示しません。最初の W2 の計測はそのマシンの再起動で失われ、[やり直しの提案](docs/notes/m2b-rerun-proposal.ja.md)に従って動かし直します。M2c で Xezim 0.11.7 を加えました（[提案](docs/notes/xezim-proposal.ja.md)）。macOS arm64 のマシンで W1 の 28 ケースのうち 27 を通り（`gate_udp` は skip として記録）、W2 の検査も通りました。コミット済みの結果はまだありません。最初の結果が出るまで、比較は kirimasim の [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md) にあります。
 
 ## 原則の要点
 

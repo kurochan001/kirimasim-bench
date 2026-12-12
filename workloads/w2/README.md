@@ -52,7 +52,7 @@ python3 tools/run_w2.py --config workloads/w2-coremark.toml \
   --exe icarus=/path/to/iverilog --check
 ```
 
-`--record` prints the firmware's result line without comparing it. `--check` runs with `+n=1` and compares the line with `expected_small`. The expected lines were recorded again on 2026-12-12, after the testbench fix below, with Verilator 5.054 and GCC 16.2.0 on macOS arm64. Xezim 0.11.7 printed the same lines for 1 and for 1000, and a local Icarus 14.0 (devel) build the same `+n=1` line; no timing was kept. The Ubuntu CI checks the new lines with GCC 13.2.0, Icarus, Verilator, kirimasim and Xezim. `--measure` runs a warm-up and `--runs` pairs with the count and 1, and writes `results.json` and `summary.md`; it uses the W1 measurement method, and no CI timing is kept.
+`--record` prints the firmware's result line without comparing it. `--check` runs with `+n=1` and compares the line with `expected_small`. The expected lines were recorded again on 2026-12-12, after the testbench fix below, with Verilator 5.054 and GCC 16.2.0 on macOS arm64. Xezim 0.11.7 printed the same lines for 1 and for 1000, and a local Icarus 14.0 (devel) build the same `+n=1` line; no timing was kept. The Ubuntu CI passed the `+n=1` check of both cases on 2026-12-12 with GCC 13.2.0, Icarus 13.0, Verilator, kirimasim and Xezim. `--measure` runs a warm-up and `--runs` pairs with the count and 1, and writes `results.json` and `summary.md`; it uses the W1 measurement method, and no CI timing is kept.
 
 ## The testbench fix of 2026-12-12
 
@@ -65,6 +65,5 @@ The CoreMark lines were recorded on 2026-12-12 with Verilator 5.054 and GCC 16.2
 ## Not confirmed
 
 - Whether Lyra prints the new lines. It is checked on the maintainer's x86-64 Linux machine, before the measured session.
-- Whether the Ubuntu CI passes the new lines; its next run shows it.
-- Whether Ubuntu's GCC 13.2.0 builds the CoreMark port as GCC 16.2.0 does, and whether the pinned Icarus, kirimasim and Lyra print the CoreMark lines; the next CI run and the Lyra check show it.
+- Whether Lyra prints the CoreMark lines; the same check shows it.
 - The count=1000 Icarus run took longer than the 600 s limit before the fix, and was not run again after it.

@@ -52,7 +52,7 @@ python3 tools/run_w2.py --config workloads/w2-coremark.toml \
   --exe icarus=/path/to/iverilog --check
 ```
 
-`--record` はファームウェアの結果の行を、比較せずに出力します。`--check` は `+n=1` で実行し、`expected_small` の行と比べます。期待する行は、下に書いたテストベンチの修正のあと、2026-12-12 に macOS arm64 の Verilator 5.054 と GCC 16.2.0 で記録し直しました。Xezim 0.11.7 は 1 と 1000 で同じ行を出し、手元でビルドした Icarus 14.0（devel）も同じ `+n=1` の行を出しました。時間は残していません。Ubuntu の CI は、GCC 13.2.0、Icarus、Verilator、kirimasim、Xezim で新しい行を確かめます。`--measure` はウォームアップと、その量と 1 の `--runs` 組を実行し、`results.json` と `summary.md` を書きます。W1 と同じ計測方法を使い、CI の時間は残しません。
+`--record` はファームウェアの結果の行を、比較せずに出力します。`--check` は `+n=1` で実行し、`expected_small` の行と比べます。期待する行は、下に書いたテストベンチの修正のあと、2026-12-12 に macOS arm64 の Verilator 5.054 と GCC 16.2.0 で記録し直しました。Xezim 0.11.7 は 1 と 1000 で同じ行を出し、手元でビルドした Icarus 14.0（devel）も同じ `+n=1` の行を出しました。時間は残していません。Ubuntu の CI は 2026-12-12 に、GCC 13.2.0、Icarus 13.0、Verilator、kirimasim、Xezim で、両方のケースの `+n=1` の確認を通りました。`--measure` はウォームアップと、その量と 1 の `--runs` 組を実行し、`results.json` と `summary.md` を書きます。W1 と同じ計測方法を使い、CI の時間は残しません。
 
 ## 2026-12-12 のテストベンチの修正
 
@@ -65,6 +65,5 @@ CoreMark の行は、2026-12-12 に macOS arm64 の Verilator 5.054 と GCC 16.2
 ## 未確認
 
 - Lyra が新しい行を出すか。計測の前に、メンテナーの x86-64 Linux のマシンで確かめます。
-- Ubuntu の CI が新しい行で通るか。次の実行で分かります。
-- Ubuntu の GCC 13.2.0 が GCC 16.2.0 と同じように CoreMark の移植をビルドできるか、固定した版の Icarus、kirimasim、Lyra が CoreMark の行を出すか。次の CI の実行と Lyra の確認で分かります。
+- Lyra が CoreMark の行を出すか。同じ確認で分かります。
 - count=1000 の Icarus 実行は、修正の前に 600 秒の上限を超えました。修正のあとは実行していません。
