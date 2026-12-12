@@ -2,7 +2,7 @@
 
 [English](rtlmeter-stage3-proposal.md) · 英語版が正本で、これはその日本語版です。食い違ったときは英語版に従います。
 
-2026-12-12 に、W4 の第 1 段と第 2 段を実装したあとで書きました。2026-12-12 に承認された [RTLMeter の提案](rtlmeter-proposal.ja.md)は、第 3 段を専用の提案に任せています（P8）。XiangShan と Vortex には、テストベンチが DPI-C で呼ぶ C++ のファイルがあるためです。何も実装していません。
+2026-12-12 に、W4 の第 1 段と第 2 段を実装したあとで書き、2026-12-12 に承認されました（最後を見てください）。2026-12-12 に承認された [RTLMeter の提案](rtlmeter-proposal.ja.md)は、第 3 段を専用の提案に任せています（P8）。XiangShan と Vortex には、テストベンチが DPI-C で呼ぶ C++ のファイルがあるためです。書いた時点では何も実装していません。
 
 ## 読んだもの、実行したもの、実行していないもの
 
@@ -118,3 +118,7 @@
 - Xezim が Vortex でエラーを出す理由と、後の kirimasim が Vortex を動かせるか。後の版で分かります。
 - XiangShan の `microbench` のイメージの QuickLZ、XiangShan の Dhrystone 2.2、Vortex のプログラムのライセンス。`origin` が名指すコミットでのそれらのプログラムのソースで分かります。
 - インストールした kirimasim がどこに `svdpi.h` を置くか。kirimasim の文書かビルドで分かります。
+
+## 2026-12-12 の決定
+
+メンテナーは 2026-12-12 に、おすすめの案をすべて承認しました。XiangShan `mini-chisel6` と Vortex `mini`（S1 の A）。Mulan PSL v2 のもとでの XiangShan と、SHL-0.51 のファイルを含む Vortex。XiangShan の `dhry` と Vortex の `sgemm` と `saxpy` を計測し、両方の `hello` を確かめ、`cmark`、`microbench`、`linux` は使わず、`dhry` ではシミュレータの秒数とメモリだけを示すこと（S2 の A）。各シミュレータに、その文書が書くやり方で C++ のファイルを渡し、Icarus は skip し、`svdpi.h` の写しを置かないこと（S3 の A）。一覧のキーと、Vortex での `VERILATOR`（S4）。Ubuntu のジョブの第 3 段の専用の脚と、Xezim のジョブでの第 3 段（S5 の A）。S6 は書いたとおりです。

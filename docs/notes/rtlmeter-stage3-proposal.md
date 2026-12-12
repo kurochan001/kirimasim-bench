@@ -2,7 +2,7 @@
 
 [日本語](rtlmeter-stage3-proposal.ja.md) · This English text is the main version; the Japanese version follows it, and where they differ, this text holds.
 
-Written on 2026-12-12, after stages 1 and 2 of W4 were implemented. The [RTLMeter proposal](rtlmeter-proposal.md), approved on 2026-12-12, leaves stage 3 to a proposal of its own (P8): XiangShan and Vortex come with C++ files that their testbenches call through DPI-C. Nothing is implemented.
+Written on 2026-12-12, after stages 1 and 2 of W4 were implemented, and approved on 2026-12-12 (see the end). The [RTLMeter proposal](rtlmeter-proposal.md), approved on 2026-12-12, leaves stage 3 to a proposal of its own (P8): XiangShan and Vortex come with C++ files that their testbenches call through DPI-C. Nothing was implemented when it was written.
 
 ## What was read, run and not run
 
@@ -118,3 +118,7 @@ Each one is approved by the maintainer before it is used.
 - Why Xezim reports errors on Vortex, and whether a later kirimasim runs Vortex: later versions show it.
 - The licence of QuickLZ in XiangShan's `microbench` image, of XiangShan's Dhrystone 2.2, and of Vortex's programs: the sources of those programs at the commits that `origin` names would show it.
 - Where an installed kirimasim keeps `svdpi.h`: kirimasim's documents or a build show it.
+
+## Decision of 2026-12-12
+
+The maintainer approved every recommendation on 2026-12-12: XiangShan `mini-chisel6` and Vortex `mini` (S1 A); XiangShan under Mulan PSL v2 and Vortex with its SHL-0.51 files, with XiangShan `dhry` and Vortex `sgemm` and `saxpy` measured, `hello` of both checked, no `cmark`, `microbench` or `linux`, and only the simulators' seconds and memory for `dhry` (S2 A); the C++ files given to each simulator in the way its documents describe, a skip for Icarus, and no copy of `svdpi.h` (S3 A); the list keys and `VERILATOR` for Vortex (S4); a leg of its own for stage 3 in the Ubuntu job, and stage 3 in the Xezim job (S5 A); and S6 as written.
