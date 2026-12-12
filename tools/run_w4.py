@@ -36,6 +36,7 @@ import concurrent.futures
 import hashlib
 import importlib.util
 import json
+import os
 import re
 import shutil
 import sys
@@ -103,7 +104,8 @@ def fetch_one(url: str, target: Path, sha256: str) -> str | None:
         except OSError as error:
             return f"cannot fetch {url}: {error}"
         target.parent.mkdir(parents=True, exist_ok=True)
-        partial = target.with_name(target.name + ".partial")
+        # Named for this process, so that two runs that share the cache do not write the same file.
+        partial = target.with_name(f"{target.name}.{os.getpid()}.partial")
         partial.write_bytes(content)
         partial.replace(target)
     actual = hashlib.sha256(target.read_bytes()).hexdigest()

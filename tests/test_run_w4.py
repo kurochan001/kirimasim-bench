@@ -16,6 +16,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("run_w4", ROOT / "tools/run_w4.py")
@@ -161,6 +162,22 @@ class FetchTests(unittest.TestCase):
             (cache / "Core" / COMMIT / "src/core.v").write_text("changed\n", encoding="utf-8")
             with self.assertRaises(SystemExit):
                 run_w4.fetch_design(config, cache)
+
+    def test_a_fetch_writes_a_partial_file_of_its_own(self):
+        """Two runs that share the cache, such as one per simulator, do not write the same file."""
+        content = b"module m; endmodule\n"
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "src/m.v"
+            target.parent.mkdir()
+            other = target.with_name("m.v.1.partial")
+            other.write_bytes(b"another run's\n")
+            response = mock.MagicMock()
+            response.__enter__.return_value.read.return_value = content
+            with mock.patch.object(run_w4.urllib.request, "urlopen", return_value=response):
+                problem = run_w4.fetch_one("https://example.com/m.v", target, hashlib.sha256(content).hexdigest())
+            self.assertIsNone(problem)
+            self.assertEqual(sorted(p.name for p in target.parent.iterdir()), ["m.v", "m.v.1.partial"])
+            self.assertEqual(other.read_bytes(), b"another run's\n")
 
     def test_raw_url(self):
         self.assertEqual(run_w4.raw_url("https://github.com/a/b.git", "c", "designs/X/f.v"),
