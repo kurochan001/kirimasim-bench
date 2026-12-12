@@ -78,3 +78,7 @@ Each one is approved by the maintainer before it is used.
 - Whether Ubuntu's `gcc-riscv64-unknown-elf` 13.2.0 has a libgcc for `rv32i` and `ilp32`. If it has none, the port gives the multiply routine.
 - How many cycles one iteration takes on our testbench without multiply instructions, and so how long the runs of Icarus take.
 - Whether every simulator prints the same CRC lines.
+
+## Decision of 2026-12-12
+
+The maintainer approved every recommendation on 2026-12-12: CoreMark joins W2 as the case `ibex_coremark`, with its six core files unchanged at `d5fad6bd0948` and a port of our own, on the same testbench, with a work count of 10 iterations, the notices of P3 A, and only simulator seconds reported. For W2, this replaces P8 of M0.

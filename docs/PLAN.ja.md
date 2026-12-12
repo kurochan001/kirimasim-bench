@@ -43,11 +43,11 @@ kirimasim は、自分の作業を判定する測定を持ち続けます。Perf
 | ワークロード | 設計 | ケース | 状態 |
 | --- | --- | --- | --- |
 | W1 | 一つの仕組みずつを使う小さな設計 | 28：common 25 と fourstate 3、kirimasim から 12 と kirimasim-tests から 16 | そろっている |
-| W2 | 自前のプログラムを動かす Ibex | 1 | Ibex のライセンス待ち |
+| W2 | 自前のプログラムと CoreMark を動かす Ibex | 2：`ibex_sort` と `ibex_coremark` | `ibex_sort` はそろっている。`ibex_coremark` は 2026-12-12 に承認 |
 | W3 | UVM のテストベンチ | 数えない | 後で |
 
 - W1、小さな設計：それぞれ一つの仕組み（ノンブロッキング代入、幅の広い演算、動的なキュー、文字列など）を使います。kirimasim の `bench/` の設計と、kirimasim-tests の `bench/daily.json` にある 28 のケース（うち 12 は kirimasim のもの）から始めます。設計はこの 2 つのリポジトリの固定したコミットから取得し、SHA-256 で確かめます。写しは一つにします（M0 の P5）。
-- W2、プロセッサ：プログラムを動かす Ibex です。公開する結果には、商標を使わないよう、並べ替えや CRC などの自前のプログラムを使います（M0 の P8）。CoreMark を使った kirimasim の数字は、M4 まで kirimasim 自身のものとして BENCHMARKS.md に残ります。その数字はシミュレータの実時間だけを示し、CoreMark のスコアは示しません。CoreMark の `LICENSE.md` は COREMARK の商標についての利用規約を加えており、変更したソフトウェアと一緒に商標を使うことを認めていないためです。Ibex は固定したコミットで取得し、そのライセンスは使う前に読みます（ここでは未確認）。
+- W2、プロセッサ：プログラムを動かす Ibex です。公開する結果には、商標を使わないよう、並べ替えや CRC などの自前のプログラムを使います（M0 の P8）。2026-12-12 からは CoreMark も含めることができます。本体ファイルは変えず、移植は自前で、EEMBC の商標の表示を付け、シミュレータの秒数だけを示し、CoreMark のスコアは示しません（[CoreMark の提案](notes/coremark-proposal.ja.md)）。CoreMark を使った kirimasim の数字は、M4 まで kirimasim 自身のものとして BENCHMARKS.md に残ります。その数字はシミュレータの実時間だけを示し、CoreMark のスコアは示しません。CoreMark の `LICENSE.md` は COREMARK の商標についての利用規約を加えており、変更したソフトウェアと一緒に商標を使うことを認めていないためです。Ibex は固定したコミットで取得し、そのライセンスは使う前に読みます（ここでは未確認）。
 - W3、後で：kirimasim-uvm-tests や lsi-verification-handbook の UVM テストベンチ。十分な数のシミュレータが UVM を動かせるようになってから。
 
 ## 構成
