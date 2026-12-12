@@ -25,7 +25,7 @@ This directory holds the design lists of W4 and the cycle counter that its runs 
 
 ## The simulators
 
-Checked on 2026-12-12 on a macOS arm64 machine, with `+iterations=1`, with kirimasim 0.6.1, a local Icarus Verilog 14.0 (devel) build, Verilator 5.054 and Xezim 0.11.7. On 2026-12-12 the Ubuntu CI passed the same check of stage 1 with the pinned Icarus 13.0, Verilator 5.054, kirimasim 0.6.1 and Xezim 0.11.7, with the same cycle counts, within the job's limit of 120 minutes. W4 now has a leg of its own in the Ubuntu CI, so that it has that limit to itself.
+Checked on 2026-12-12 on a macOS arm64 machine, with `+iterations=1`, with kirimasim 0.6.1, a local Icarus Verilog 14.0 (devel) build, Verilator 5.054 and Xezim 0.11.7. On 2026-12-12 the Ubuntu CI passed the same check of stage 1 with the pinned Icarus 13.0, Verilator 5.054, kirimasim 0.6.1 and Xezim 0.11.7, with the same cycle counts, within the job's limit of 120 minutes. W4 then got a leg of its own in the Ubuntu CI, so that it has that limit to itself. On 2026-12-12 that leg passed stages 1 and 2 in about 40 minutes with the same cycle counts, and the pinned Icarus 13.0 passed XuanTie-E902 and XuanTie-E906.
 
 | Design | kirimasim 0.6.1 | Icarus Verilog | Verilator | Xezim 0.11.7 |
 | --- | --- | --- | --- | --- |
@@ -112,4 +112,3 @@ The `dhry` tests of VeeR-EL2, VeeR-EH1 and VeeR-EH2, and `dhry_mt` of VeeR-EH2, 
 - Whether Lyra runs the designs with these options, and whether C910 needs `--timescale` on it: a `--check` on the maintainer's Linux machine shows it.
 - The licence of each prebuilt program, and of Dhrystone 2.1 (see the proposal).
 - Where Xezim 0.11.7 stops with VeeR-EH2, and which array its error with OpenTitan names: a run with more of Xezim's diagnostics shows it.
-- Whether the pinned Icarus 13.0 passes XuanTie-E902 and XuanTie-E906, and whether the W4 leg of the Ubuntu CI fits its limit of 120 minutes: the first run of that leg shows it.

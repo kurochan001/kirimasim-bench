@@ -25,7 +25,7 @@
 
 ## シミュレータ
 
-2026-12-12 に macOS arm64 のマシンで、`+iterations=1` で、kirimasim 0.6.1、手元でビルドした Icarus Verilog 14.0（devel）、Verilator 5.054、Xezim 0.11.7 を使って確かめました。2026-12-12 に Ubuntu の CI でも、固定した版の Icarus 13.0、Verilator 5.054、kirimasim 0.6.1、Xezim 0.11.7 で第 1 段の同じ確認を通り、サイクル数も同じでした。ジョブの上限の 120 分に収まっています。W4 は今は Ubuntu の CI に専用の脚を持ち、その上限を W4 だけで使います。
+2026-12-12 に macOS arm64 のマシンで、`+iterations=1` で、kirimasim 0.6.1、手元でビルドした Icarus Verilog 14.0（devel）、Verilator 5.054、Xezim 0.11.7 を使って確かめました。2026-12-12 に Ubuntu の CI でも、固定した版の Icarus 13.0、Verilator 5.054、kirimasim 0.6.1、Xezim 0.11.7 で第 1 段の同じ確認を通り、サイクル数も同じでした。ジョブの上限の 120 分に収まっています。その後 W4 は Ubuntu の CI に専用の脚を持ち、その上限を W4 だけで使うようになりました。2026-12-12 にその脚は第 1 段と第 2 段を約 40 分で通り、サイクル数も同じで、固定した版の Icarus 13.0 も XuanTie-E902 と XuanTie-E906 を通りました。
 
 | 設計 | kirimasim 0.6.1 | Icarus Verilog | Verilator | Xezim 0.11.7 |
 | --- | --- | --- | --- | --- |
@@ -112,4 +112,3 @@ VeeR-EL2、VeeR-EH1、VeeR-EH2 の `dhry` と、VeeR-EH2 の `dhry_mt` のテス
 - Lyra がこのオプションで設計を動かせるか、C910 に `--timescale` が要るか。メンテナーの Linux マシンでの `--check` で分かります。
 - ビルド済みの各プログラムと、Dhrystone 2.1 のライセンス（提案を見てください）。
 - Xezim 0.11.7 が VeeR-EH2 でどこで止まるか、OpenTitan でのエラーがどの配列のものか。Xezim の診断をもっと出して動かせば分かります。
-- 固定した版の Icarus 13.0 が XuanTie-E902 と XuanTie-E906 を通るか、Ubuntu の CI の W4 の脚が上限の 120 分に収まるか。その脚の最初の実行で分かります。
