@@ -7,3 +7,4 @@ dist/
 results/**/scratch/
 .cache/
 workloads/w2/build/
+workloads/w2/build-coremark/

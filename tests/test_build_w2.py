@@ -83,6 +83,20 @@ class BuildW2Tests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 build_w2.verify(out, source)
 
+    def test_a_firmware_may_list_its_own_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory)
+            for name in ("start.S", "port.c", "port.h", "linker.ld"):
+                (source / name).write_text(name, encoding="utf-8")
+            compile, headers, linker = build_w2.inputs(source, [source / "start.S", source / "port.c"],
+                                                       [source / "port.h"])
+            self.assertEqual([p.name for p in compile], ["start.S", "port.c"])
+            self.assertEqual(linker, source.resolve() / "linker.ld")
+            digests = build_w2.source_digests(source, compile, headers)
+            self.assertEqual(sorted(digests), ["linker.ld", "port.c", "port.h", "start.S"])
+            (source / "main.c").write_text("main.c", encoding="utf-8")
+            self.assertEqual(sorted(build_w2.source_digests(source)), ["linker.ld", "main.c", "start.S"])
+
     def test_verify_needs_a_manifest(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

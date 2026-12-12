@@ -9,6 +9,11 @@ The firmware is built for RV32I with a pinned RISC-V GCC, linked at
 $readmemh. The manifest records the commands and the SHA-256 of the sources
 and the image; it records no timing.
 
+By default the firmware is start.S and main.c of the source folder. The
+CoreMark case gives its own list of files to compile, the headers whose
+SHA-256 the manifest also records, and the include folders
+(docs/notes/coremark-proposal.md).
+
     python3 tools/build_w2.py --gcc riscv64-unknown-elf-gcc
 """
 
@@ -57,15 +62,29 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build(gcc: str, objcopy: str, source: Path, out: Path, base: int = BASE, origin: int = ORIGIN) -> dict:
+def inputs(source: Path, compile=None, headers=()) -> tuple[list[Path], list[Path], Path]:
+    """The files to compile, the headers, and the linker script of a firmware."""
+    source = source.resolve()
+    compile = [source / "start.S", source / "main.c"] if compile is None else [Path(p).resolve() for p in compile]
+    return compile, [Path(p).resolve() for p in headers], source / "linker.ld"
+
+
+def source_digests(source: Path, compile=None, headers=()) -> dict:
+    compiled, header_files, linker = inputs(source, compile, headers)
+    return {path.name: sha256(path) for path in [*compiled, *header_files, linker]}
+
+
+def build(gcc: str, objcopy: str, source: Path, out: Path, base: int = BASE, origin: int = ORIGIN,
+          compile=None, headers=(), include=()) -> dict:
     source, out = source.resolve(), out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     elf, binary, image = out / "firmware.elf", out / "firmware.bin", out / "ram.hex"
     map_file = out / "firmware.map"
-    start, main, linker = source / "start.S", source / "main.c", source / "linker.ld"
+    compiled, _, linker = inputs(source, compile, headers)
     compile_command = [gcc, "-march=rv32i", "-mabi=ilp32", "-nostdlib", "-O2", "-ffreestanding",
-                       "-fno-builtin", f"-Wl,-T,{linker}", f"-Wl,-Map,{map_file}", "-o", str(elf),
-                       str(start), str(main), "-lgcc"]
+                       "-fno-builtin", *[f"-I{Path(d).resolve()}" for d in include],
+                       f"-Wl,-T,{linker}", f"-Wl,-Map,{map_file}", "-o", str(elf),
+                       *map(str, compiled), "-lgcc"]
     objcopy_command = [objcopy, "-O", "binary", str(elf), str(binary)]
     subprocess.run(compile_command, check=True)
     subprocess.run(objcopy_command, check=True)
@@ -77,13 +96,13 @@ def build(gcc: str, objcopy: str, source: Path, out: Path, base: int = BASE, ori
     image.write_text(binary_to_hex(data), encoding="ascii")
     manifest = {"schema": 1, "image": image.name, "image_sha256": sha256(image),
                 "base": base, "origin": origin,
-                "sources": {name: sha256(source / name) for name in ("start.S", "main.c", "linker.ld")},
+                "sources": source_digests(source, compile, headers),
                 "commands": [compile_command, objcopy_command]}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
     return manifest
 
 
-def verify(out: Path, source: Path, base: int = BASE, origin: int = ORIGIN) -> dict:
+def verify(out: Path, source: Path, base: int = BASE, origin: int = ORIGIN, compile=None, headers=()) -> dict:
     """Check an existing image against the manifest written by build()."""
     out = out.resolve()
     manifest_path = out / "manifest.json"
@@ -97,7 +116,7 @@ def verify(out: Path, source: Path, base: int = BASE, origin: int = ORIGIN) -> d
         raise SystemExit(f"{manifest_path}: unsupported manifest")
     if manifest.get("base") != base or manifest.get("origin") != origin:
         raise SystemExit(f"{manifest_path}: image base or origin differs from the workload")
-    expected_sources = {name: sha256(source.resolve() / name) for name in ("start.S", "main.c", "linker.ld")}
+    expected_sources = source_digests(source, compile, headers)
     if manifest.get("sources") != expected_sources:
         raise SystemExit(f"{manifest_path}: firmware sources differ from the recorded build")
     image = out / "ram.hex"

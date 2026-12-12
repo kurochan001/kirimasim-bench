@@ -82,3 +82,5 @@ Each one is approved by the maintainer before it is used.
 ## Decision of 2026-12-12
 
 The maintainer approved every recommendation on 2026-12-12: CoreMark joins W2 as the case `ibex_coremark`, with its six core files unchanged at `d5fad6bd0948` and a port of our own, on the same testbench, with a work count of 10 iterations, the notices of P3 A, and only simulator seconds reported. For W2, this replaces P8 of M0.
+
+The case was implemented on 2026-12-12: `workloads/w2-coremark.toml`, the port under `workloads/w2/coremark/`, and the changes to `tools/build_w2.py`, `tools/run_w2.py` and the simulator CI. Building it found a fault of the W2 testbench, which answered only every other memory request; the fix changed the expected lines of `ibex_sort` too ([W2 README](../../workloads/w2/README.md)). libgcc of GCC 16.2.0 had the `rv32i` multiply and divide routines, so the port has none of its own.

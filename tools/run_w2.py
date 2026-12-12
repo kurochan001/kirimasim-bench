@@ -13,6 +13,13 @@ writes results.json and summary.md. CI uses --check and keeps no timing.
     python3 tools/run_w2.py --exe icarus=/path/to/iverilog --record
     python3 tools/run_w2.py --exe icarus=/path/to/iverilog --check
     python3 tools/run_w2.py --exe icarus=/path/to/iverilog --measure --out results/<date>-linux-x86_64
+
+workloads/w2-coremark.toml is the CoreMark case (docs/notes/coremark-proposal.md):
+give it with --config. CoreMark is a trademark of EEMBC. Its six core files
+are fetched unchanged at the pinned commit; the port is ours. The result line
+is made from CoreMark's own validation lines, and CoreMark's line of
+iterations per second is never kept: only the simulators' seconds are
+measured, never a CoreMark score.
 """
 
 import argparse
@@ -54,13 +61,18 @@ def verify_file(path: Path, expected: str) -> None:
 
 def fetch_rtl(config: dict, cache: Path) -> list[Path]:
     """The RTL files at the pinned commit, fetched into cache and checked."""
-    base = cache / config["source_commit"]
+    return fetch_files(config["source_repository"], config["source_commit"], config["source_prefix"],
+                       config["rtl"], cache)
+
+
+def fetch_files(repository: str, commit: str, prefix: str, entries: list, cache: Path) -> list[Path]:
+    """Files of a repository at a pinned commit, fetched into cache and checked by SHA-256."""
+    base = cache / commit
     paths = []
-    for entry in config["rtl"]:
+    for entry in entries:
         target = base / entry["path"]
         if not target.exists():
-            url = raw_url(config["source_repository"], config["source_commit"],
-                          f"{config['source_prefix']}/{entry['path']}")
+            url = raw_url(repository, commit, f"{prefix}/{entry['path']}" if prefix else entry["path"])
             try:
                 with urllib.request.urlopen(url, timeout=60) as response:
                     content = response.read()
@@ -71,6 +83,33 @@ def fetch_rtl(config: dict, cache: Path) -> list[Path]:
         verify_file(target, entry["sha256"])
         paths.append(target.resolve())
     return paths
+
+
+def firmware_sources(config: dict, source: Path, cache: Path) -> dict:
+    """Check the firmware's files, and return what build_w2.build needs beyond the defaults.
+
+    workloads/w2.toml names start.S, main.c and linker.ld by fixed keys. A
+    workload with [[firmware.files]] lists its own files instead, and one with
+    [coremark] adds CoreMark's core files, fetched at their pinned commit."""
+    firmware = config["firmware"]
+    if "files" not in firmware:
+        for key, name in (("start_sha256", "start.S"), ("main_sha256", "main.c"),
+                          ("linker_sha256", "linker.ld")):
+            verify_file(source / name, firmware[key])
+        return {}
+    for entry in firmware["files"]:
+        verify_file(source / entry["path"], entry["sha256"])
+    own = [source / entry["path"] for entry in firmware["files"] if entry["path"] != "linker.ld"]
+    compile = [path for path in own if path.suffix in (".S", ".c")]
+    headers = [path for path in own if path.suffix == ".h"]
+    include = [source]
+    if "coremark" in config:
+        coremark = config["coremark"]
+        core = fetch_files(coremark["repository"], coremark["commit"], "", coremark["files"], cache)
+        compile += [path for path in core if path.suffix == ".c"]
+        headers += [path for path in core if path.suffix == ".h"]
+        include.append(cache / coremark["commit"])
+    return {"compile": compile, "headers": headers, "include": include}
 
 
 def plusargs(image: Path, count: int, cycles: int) -> list[str]:
@@ -106,6 +145,33 @@ def result_line(stdout: str, name: str) -> str | None:
     return next((line for line in stdout.splitlines() if line.startswith(name + " ")), None)
 
 
+# CoreMark's validation lines, and the names they take in the result line.
+COREMARK_FIELDS = (("Iterations", "n"), ("seedcrc", "seedcrc"), ("[0]crclist", "crclist"),
+                   ("[0]crcmatrix", "crcmatrix"), ("[0]crcstate", "crcstate"), ("[0]crcfinal", "crcfinal"))
+
+
+def coremark_line(stdout: str, name: str) -> str | None:
+    """One line made from CoreMark's validation lines, or None if one is missing."""
+    values = {}
+    for line in stdout.splitlines():
+        key, colon, value = line.partition(":")
+        if colon:
+            values.setdefault(key.strip(), value.strip())
+    if not all(key in values for key, _ in COREMARK_FIELDS):
+        return None
+    return name + " " + " ".join(f"{label}={values[key].removeprefix('0x')}" for key, label in COREMARK_FIELDS)
+
+
+def without_scores(text: str) -> str:
+    """The text without CoreMark's line of iterations per second, which is never kept."""
+    return "".join(line for line in text.splitlines(keepends=True) if not line.startswith("Iterations/Sec"))
+
+
+def line_reader(config: dict):
+    """How the result line of a workload is read from a run's output."""
+    return coremark_line if config.get("output") == "coremark" else result_line
+
+
 def w2_adapter(tool: str, base, config: dict, testbench: Path, rtl: list[Path], image: Path, cycles: int):
     """The W1 measurement interface, backed by the processor model of W2."""
     def build(exe, design, work):
@@ -114,7 +180,7 @@ def w2_adapter(tool: str, base, config: dict, testbench: Path, rtl: list[Path], 
     def command(exe, design, work, n):
         return model(tool, exe, config, design, rtl, work, image, n, cycles)[1]
 
-    return SimpleNamespace(build=build, command=command, result_line=result_line,
+    return SimpleNamespace(build=build, command=command, result_line=line_reader(config),
                            DISPLAY=base.DISPLAY, VERSION_OPTION=base.VERSION_OPTION)
 
 
@@ -140,6 +206,8 @@ def measure_session(config: dict, config_path: Path, testbench: Path, rtl: list[
                 "testbench_sha256": config["testbench_sha256"],
                 "image_sha256": hashlib.sha256(image.read_bytes()).hexdigest(),
                 "source_commit": config["source_commit"]}
+    if "coremark" in config:
+        workload["coremark_commit"] = config["coremark"]["commit"]
     results, versions, failed = {}, {}, False
     info = {"machine": RUN_SESSION.machine(), "runs": runs, "timeout_seconds": timeout, "versions": versions}
     out.mkdir(parents=True, exist_ok=True)
@@ -148,6 +216,8 @@ def measure_session(config: dict, config_path: Path, testbench: Path, rtl: list[
         exe = executables[tool]
         adapter = w2_adapter(tool, bases[tool], config, testbench, rtl, image, cycles)
         record = RUN_SESSION.measure(adapter, exe, case, testbench, runs, timeout)
+        if "diagnostics" in record:
+            record["diagnostics"] = without_scores(record["diagnostics"])
         results[tool] = {case["name"]: record}
         versions[tool] = RUN_SESSION.version_of(tool, exe, bases[tool], lock)
         if "error" in record:
@@ -160,6 +230,8 @@ def measure_session(config: dict, config_path: Path, testbench: Path, rtl: list[
                     "status": "ok" if len(done) == len(tools) else "incomplete",
                     "workload": workload, "info": info, "counts": {case["name"]: count}, "results": results}
         text = RUN_SESSION.summary([case], done, bases, results, info)
+        if config.get("notice"):
+            text = config["notice"].strip() + "\n\n" + text
         if document["status"] == "incomplete":
             text = (f"Incomplete session: {len(done)} of {len(tools)} simulators finished; "
                     f"not run yet: {', '.join(t for t in tools if t not in results)}.\n\n" + text)
@@ -185,17 +257,17 @@ def run_once(tool: str, exe: str, config: dict, testbench: Path, rtl: list[Path]
         if steps is not None:
             build = RUN_SESSION.build_steps(steps, work, timeout)
             if "error" in build:
-                detail = build.get("diagnostics", "").strip()
+                detail = without_scores(build.get("diagnostics", "")).strip()
                 return None, f"build: {build['error']}" + (f"\n{detail}" if detail else "")
         result = RUN_SESSION.run_command(command, work, timeout)
         if result["timed_out"]:
             return None, "reached the time limit"
         if result["exit_code"] != 0:
-            detail = (result["stdout"] + result["stderr"])[-2000:].strip()
+            detail = without_scores(result["stdout"] + result["stderr"])[-2000:].strip()
             return None, f"exit code {result['exit_code']}" + (f"\n{detail}" if detail else "")
-        line = result_line(result["stdout"], config["name"])
+        line = line_reader(config)(result["stdout"], config["name"])
         if line is None:
-            return None, "no result line\n" + result["stdout"][-2000:]
+            return None, "no result line\n" + without_scores(result["stdout"])[-2000:]
         return line, None
 
 
@@ -207,7 +279,8 @@ def main(argv=None) -> int:
     parser.add_argument("--gcc", default="riscv64-unknown-elf-gcc")
     parser.add_argument("--objcopy")
     parser.add_argument("--cache", type=Path, default=ROOT / ".cache/w2")
-    parser.add_argument("--firmware-out", type=Path, default=ROOT / "workloads/w2/build")
+    parser.add_argument("--firmware-out", type=Path,
+                        help="where the image is built (default: the workload's build, or workloads/w2/build)")
     parser.add_argument("--no-build", action="store_true", help="use an existing ram.hex")
     parser.add_argument("--count", type=int)
     parser.add_argument("--cycles", type=int)
@@ -257,18 +330,18 @@ def main(argv=None) -> int:
     testbench = (args.testbench or ROOT / config["testbench"]).resolve()
     verify_file(testbench, config["testbench_sha256"])
     firmware_source = (ROOT / config["firmware"]["source"]).resolve()
-    for key, name in (("start_sha256", "start.S"), ("main_sha256", "main.c"),
-                      ("linker_sha256", "linker.ld")):
-        verify_file(firmware_source / name, config["firmware"][key])
+    sources = firmware_sources(config, firmware_source, args.cache.resolve())
     rtl = fetch_rtl(config, args.cache.resolve())
-    image = args.firmware_out.resolve() / "ram.hex"
+    firmware_out = (args.firmware_out or ROOT / config.get("build", "workloads/w2/build")).resolve()
+    image = firmware_out / "ram.hex"
     base = config.get("image_base", BUILD_W2.BASE)
     origin = config.get("image_origin", BUILD_W2.ORIGIN)
     if not args.no_build:
         BUILD_W2.build(args.gcc, args.objcopy or BUILD_W2.objcopy_of(args.gcc), firmware_source,
-                       args.firmware_out.resolve(), base=base, origin=origin)
+                       firmware_out, base=base, origin=origin, **sources)
     else:
-        BUILD_W2.verify(args.firmware_out.resolve(), firmware_source, base=base, origin=origin)
+        BUILD_W2.verify(firmware_out, firmware_source, base=base, origin=origin,
+                        compile=sources.get("compile"), headers=sources.get("headers", ()))
     if not image.exists():
         raise SystemExit(f"{image} does not exist; build it first or omit --no-build")
     if args.measure:

@@ -19,6 +19,7 @@ on:
       - tools/run_w2.py
       - workloads/w1.toml
       - workloads/w2.toml
+      - workloads/w2-coremark.toml
       - workloads/w2/**
   workflow_dispatch:
 permissions:
@@ -135,11 +136,13 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get install -y --no-install-recommends gcc-riscv64-unknown-elf
-          python tools/run_w2.py \
-            --exe "kirimasim=$RUNNER_TEMP/tools/bin/kirimasim" \
-            --exe "icarus=$RUNNER_TEMP/tools/iverilog/bin/iverilog" \
-            --exe "verilator=$RUNNER_TEMP/tools/verilator/bin/verilator" \
-            --check
+          for config in workloads/w2.toml workloads/w2-coremark.toml; do
+            python tools/run_w2.py --config "$config" \
+              --exe "kirimasim=$RUNNER_TEMP/tools/bin/kirimasim" \
+              --exe "icarus=$RUNNER_TEMP/tools/iverilog/bin/iverilog" \
+              --exe "verilator=$RUNNER_TEMP/tools/verilator/bin/verilator" \
+              --check
+          done
 
   # Lyra builds a design into a native program and runs only on x86-64 Linux,
   # so it has a job of its own (docs/notes/m2-proposal.md, M2a).
@@ -255,4 +258,6 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get install -y --no-install-recommends gcc-riscv64-unknown-elf
-          python tools/run_w2.py --exe "xezim=$RUNNER_TEMP/tools/xezim/xezim" --check
+          for config in workloads/w2.toml workloads/w2-coremark.toml; do
+            python tools/run_w2.py --config "$config" --exe "xezim=$RUNNER_TEMP/tools/xezim/xezim" --check
+          done

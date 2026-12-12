@@ -12,6 +12,16 @@
 - `firmware/start.S` はスタックポインタを設定して `main` を呼びます。
 - `firmware/linker.ld` はプログラムを 256 KiB の RAM の `0x00100080` に置きます。最初の 0x80 バイトは使いません。
 
+## CoreMark のケース
+
+CoreMark は EEMBC の商標です。ケース `ibex_coremark`（[提案](../../docs/notes/coremark-proposal.ja.md)、2026-12-12 に承認）は、CoreMark の六つの本体ファイルを変えずに動かします。ファイルは `eembc/coremark` の `d5fad6bd0948` から取得し、`workloads/w2-coremark.toml` の SHA-256 で確かめます。`coremark/` の移植は自前です。このケースの数字はシミュレータの秒数とメモリで、CoreMark のスコアではありません。CoreMark 自身の規則では、10 秒より短いこれらの実行は正式な CoreMark の結果になりません。これは想定どおりで、そのため CoreMark は "Errors detected" と出力します。
+
+- `coremark/core_portme.h` と `coremark/core_portme.c` は、種を `0, 0, 0x66`、データの大きさを 2000 にし、反復の回数を `0x0002000c` から読み、`0x00020008` のサイクル数をタイマーに使い、自前の小さな `ee_printf` で `0x00020000` に出力します。
+- `coremark/start.S` はスタックを設定し、`.bss` を消し、`main` を呼び、その戻り値を終了の語に書きます。`coremark/linker.ld` はテストベンチの RAM です。
+- ファームウェアは `ibex_sort` と同じく `rv32i` 向けにビルドします。乗算と除算は libgcc のものを使います。
+- 実行ツールは CoreMark の検証の行から 1 行 `ibex_coremark n=<反復の回数> seedcrc=<x> crclist=<x> crcmatrix=<x> crcstate=<x> crcfinal=<x>` を作ります。CoreMark の 1 秒あたりの反復の行は、診断の中も含めて残しません。このケースのサマリーは、上の注記で始まります。
+- 仕事の量は 10 回の反復です。1 回のときの CRC は、CoreMark の 2K performance run のものです。
+
 ## メモリマップ
 
 | アドレス | 用途 |
@@ -38,6 +48,8 @@ python3 tools/run_w2.py --exe icarus=/path/to/iverilog --check
 python3 tools/run_w2.py --exe icarus=/path/to/iverilog \
   --exe verilator=/path/to/verilator --measure --runs 5 \
   --out results/<date>-linux-x86_64
+python3 tools/run_w2.py --config workloads/w2-coremark.toml \
+  --exe icarus=/path/to/iverilog --check
 ```
 
 `--record` はファームウェアの結果の行を、比較せずに出力します。`--check` は `+n=1` で実行し、`expected_small` の行と比べます。期待する行は、下に書いたテストベンチの修正のあと、2026-12-12 に macOS arm64 の Verilator 5.054 と GCC 16.2.0 で記録し直しました。Xezim 0.11.7 は 1 と 1000 で同じ行を出し、手元でビルドした Icarus 14.0（devel）も同じ `+n=1` の行を出しました。時間は残していません。Ubuntu の CI は、GCC 13.2.0、Icarus、Verilator、kirimasim、Xezim で新しい行を確かめます。`--measure` はウォームアップと、その量と 1 の `--runs` 組を実行し、`results.json` と `summary.md` を書きます。W1 と同じ計測方法を使い、CI の時間は残しません。
@@ -48,8 +60,11 @@ python3 tools/run_w2.py --exe icarus=/path/to/iverilog \
 
 今は、どの要求にも次のクロックで答えます。期待する行は `crc=23b144e7` から `crc=008ea04f` に変わり、合計も新しい値になりました。[m2b-wsl2-run-result.ja.md](../../docs/notes/m2b-wsl2-run-result.ja.md) と [m2b-wsl2-lyra-result.ja.md](../../docs/notes/m2b-wsl2-lyra-result.ja.md) の行は古いテストベンチのもので、印を付けました。W2 の時間はまだコミットしていませんでした。
 
+CoreMark の行は、2026-12-12 に macOS arm64 の Verilator 5.054 と GCC 16.2.0 で、1 回と 10 回の反復について記録しました。Xezim 0.11.7 も同じ行を出し、手元の Icarus も 1 回で同じ行を出しました。1 回の反復は、テストベンチのおよそ 106 万サイクルです。
+
 ## 未確認
 
 - Lyra が新しい行を出すか。計測の前に、メンテナーの x86-64 Linux のマシンで確かめます。
 - Ubuntu の CI が新しい行で通るか。次の実行で分かります。
+- Ubuntu の GCC 13.2.0 が GCC 16.2.0 と同じように CoreMark の移植をビルドできるか、固定した版の Icarus、kirimasim、Lyra が CoreMark の行を出すか。次の CI の実行と Lyra の確認で分かります。
 - count=1000 の Icarus 実行は、修正の前に 600 秒の上限を超えました。修正のあとは実行していません。

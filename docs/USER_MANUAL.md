@@ -65,6 +65,7 @@ python3 tools/run_w2.py --gcc riscv64-unknown-elf-gcc \
 - `--check` runs once with `+n=1` and compares `expected_small`; CI uses this.
 - `--measure` runs the warm-up and the timed pairs, and writes `results.json` and `summary.md`.
 - Lyra runs only on x86-64 Linux; the WSL2 handoff branch carries its check and the first measured session.
+- `--config workloads/w2-coremark.toml` runs the case `ibex_coremark`, with its default count of 10 iterations. CoreMark is a trademark of EEMBC; the numbers of this case are the seconds of simulators, not CoreMark scores (see the [W2 README](../workloads/w2/README.md)). Give its session a folder of its own, for example `results/<date>-linux-x86_64-coremark`.
 
 ## What the runner records
 

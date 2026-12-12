@@ -82,6 +82,66 @@ class RunW2Tests(unittest.TestCase):
         self.assertEqual(run_w2.result_line("note\nibex_sort n=1 crc=1 sum=2\nfirmware exit 0 cycles 9\n",
                                             "ibex_sort"), "ibex_sort n=1 crc=1 sum=2")
 
+    def test_the_coremark_line_is_made_from_its_validation_lines(self):
+        stdout = ("2K performance run parameters for coremark.\n"
+                  "CoreMark Size    : 666\nTotal ticks      : 4099842\nTotal time (secs): 0\n"
+                  "Iterations       : 10\nCompiler version : GCC16.2.0\n"
+                  "seedcrc          : 0xe9f5\n[0]crclist       : 0xe714\n[0]crcmatrix     : 0x1fd7\n"
+                  "[0]crcstate      : 0x8e3a\n[0]crcfinal      : 0xfcaf\n"
+                  "Errors detected\n")
+        self.assertEqual(run_w2.coremark_line(stdout, "ibex_coremark"),
+                         "ibex_coremark n=10 seedcrc=e9f5 crclist=e714 crcmatrix=1fd7 "
+                         "crcstate=8e3a crcfinal=fcaf")
+        self.assertIsNone(run_w2.coremark_line(stdout.replace("[0]crcfinal", "x"), "ibex_coremark"))
+
+    def test_the_line_reader_follows_the_workload(self):
+        self.assertIs(run_w2.line_reader({}), run_w2.result_line)
+        self.assertIs(run_w2.line_reader({"output": "coremark"}), run_w2.coremark_line)
+
+    def test_no_score_is_kept_in_diagnostics(self):
+        self.assertEqual(run_w2.without_scores("a\nIterations/Sec   : 5\nb\n"), "a\nb\n")
+
+    def test_coremark_sources_are_the_port_and_the_fetched_core(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, cache = root / "port", root / "cache"
+            source.mkdir()
+            files = {}
+            for name in ("start.S", "core_portme.c", "core_portme.h", "linker.ld"):
+                (source / name).write_text(name, encoding="utf-8")
+                files[name] = hashlib.sha256(name.encode()).hexdigest()
+            core = cache / "commit"
+            core.mkdir(parents=True)
+            for name in ("core_main.c", "coremark.h"):
+                (core / name).write_text(name, encoding="utf-8")
+            config = {"firmware": {"files": [{"path": n, "sha256": d} for n, d in files.items()]},
+                      "coremark": {"repository": "https://github.com/a/b.git", "commit": "commit",
+                                   "files": [{"path": n, "sha256": hashlib.sha256(n.encode()).hexdigest()}
+                                             for n in ("core_main.c", "coremark.h")]}}
+            sources = run_w2.firmware_sources(config, source, cache)
+            self.assertEqual([p.name for p in sources["compile"]], ["start.S", "core_portme.c", "core_main.c"])
+            self.assertEqual([p.name for p in sources["headers"]], ["core_portme.h", "coremark.h"])
+            self.assertEqual(sources["include"], [source, cache / "commit"])
+            (source / "core_portme.c").write_text("changed", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                run_w2.firmware_sources(config, source, cache)
+
+    def test_the_coremark_workload_lists_unchanged_core_files(self):
+        import tomllib
+        config = tomllib.loads((ROOT / "workloads/w2-coremark.toml").read_text(encoding="utf-8"))
+        self.assertEqual(config["name"], "ibex_coremark")
+        self.assertEqual(config["output"], "coremark")
+        self.assertEqual(config["coremark"]["commit"], "d5fad6bd094899101a4e5fd53af7298160ced6ab")
+        self.assertEqual(sorted(entry["path"] for entry in config["coremark"]["files"]),
+                         ["core_list_join.c", "core_main.c", "core_matrix.c", "core_state.c",
+                          "core_util.c", "coremark.h"])
+        w2 = tomllib.loads((ROOT / "workloads/w2.toml").read_text(encoding="utf-8"))
+        for key in ("source_commit", "testbench", "testbench_sha256", "rtl", "image_base", "image_origin"):
+            self.assertEqual(config[key], w2[key], key)
+        source = ROOT / config["firmware"]["source"]
+        for entry in config["firmware"]["files"]:
+            run_w2.verify_file(source / entry["path"], entry["sha256"])
+
     def test_the_w2_adapter_uses_the_processor_model(self):
         base = SimpleNamespace(DISPLAY="Icarus Verilog", VERSION_OPTION="-V")
         adapter = run_w2.w2_adapter("icarus", base, {"top": "top"}, Path("/x/tb.sv"), [Path("/x/core.v")],
@@ -186,6 +246,36 @@ class RunW2Tests(unittest.TestCase):
             self.assertEqual(document["status"], "ok")
             self.assertEqual(list(document["results"]), ["verilator", "icarus"])
             self.assertFalse((out / "summary.md").read_text(encoding="utf-8").startswith("Incomplete"))
+
+    def test_a_coremark_session_carries_the_notice_and_the_commit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            image = root / "ram.hex"
+            image.write_bytes(b"x")
+            config_path = root / "w2-coremark.toml"
+            config_path.write_text("schema = 1\n", encoding="utf-8")
+            config = {"name": "ibex_coremark", "source_commit": "c", "testbench_sha256": "t",
+                      "expected": "ibex_coremark n=1 seedcrc=e9f5", "expected_small": "ibex_coremark n=1 seedcrc=e9f5",
+                      "notice": "CoreMark is a trademark of EEMBC.\n", "coremark": {"commit": "d5fad6bd"}}
+            out = root / "out"
+            base = SimpleNamespace(DISPLAY="Fake", VERSION_OPTION=None)
+            machine = {"cpu": "c", "cores": 1, "memory_gib": 1, "os": "o", "load_average": 0}
+            failure = {"error": "exit code 1", "diagnostics": "Iterations/Sec   : 5\nTotal ticks      : 9\n",
+                       "simulation_seconds": None, "base_seconds": None, "build_seconds": None,
+                       "max_rss_mib": None}
+            with mock.patch.object(run_w2.RUN_SESSION, "adapter", return_value=base), \
+                    mock.patch.object(run_w2.RUN_SESSION, "machine", return_value=machine), \
+                    mock.patch.object(run_w2.RUN_SESSION, "measure", return_value=failure), \
+                    mock.patch.object(run_w2.RUN_SESSION, "summary", return_value="table\n"), \
+                    mock.patch.object(run_w2.RUN_SESSION, "version_of", return_value="Fake 1"), \
+                    mock.patch("sys.stderr"), mock.patch("sys.stdout"):
+                run_w2.measure_session(config, config_path, root / "tb.sv", [], image, 1, 100,
+                                       {"verilator": "a"}, 1, 10, out)
+            document = json.loads((out / "results.json").read_text(encoding="utf-8"))
+            self.assertEqual(document["workload"]["coremark_commit"], "d5fad6bd")
+            self.assertNotIn("Iterations/Sec", json.dumps(document))
+            self.assertEqual((out / "summary.md").read_text(encoding="utf-8"),
+                             "CoreMark is a trademark of EEMBC.\n\ntable\n")
 
     def test_measure_session_keeps_an_existing_result(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -65,6 +65,7 @@ python3 tools/run_w2.py --gcc riscv64-unknown-elf-gcc \
 - `--check` は `+n=1` で一度実行し、`expected_small` と比べます。CI はこれを使います。
 - `--measure` はウォームアップと計測の組を実行し、`results.json` と `summary.md` を書きます。
 - Lyra は x86-64 Linux だけで動きます。WSL2 のハンドオフブランチが、その確認と最初の計測を運びます。
+- `--config workloads/w2-coremark.toml` はケース `ibex_coremark` を、既定の 10 回の反復で動かします。CoreMark は EEMBC の商標です。このケースの数字はシミュレータの秒数で、CoreMark のスコアではありません（[W2 の README](../workloads/w2/README.ja.md) を見てください）。このセッションには、`results/<date>-linux-x86_64-coremark` のような専用のフォルダを使います。
 
 ## 実行ツールが記録するもの
 
