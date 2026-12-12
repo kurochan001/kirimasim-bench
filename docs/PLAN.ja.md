@@ -50,7 +50,7 @@ kirimasim は、自分の作業を判定する測定を持ち続けます。Perf
 - W1、小さな設計：それぞれ一つの仕組み（ノンブロッキング代入、幅の広い演算、動的なキュー、文字列など）を使います。kirimasim の `bench/` の設計と、kirimasim-tests の `bench/daily.json` にある 28 のケース（うち 12 は kirimasim のもの）から始めます。設計はこの 2 つのリポジトリの固定したコミットから取得し、SHA-256 で確かめます。写しは一つにします（M0 の P5）。
 - W2、プロセッサ：プログラムを動かす Ibex です。公開する結果には、商標を使わないよう、並べ替えや CRC などの自前のプログラムを使います（M0 の P8）。2026-12-12 からは CoreMark（EEMBC の商標）も含めることができます。本体ファイルは変えず、移植は自前で、EEMBC の商標の表示を付け、シミュレータの秒数だけを示し、CoreMark のスコアは示しません（[CoreMark の提案](notes/coremark-proposal.ja.md)）。CoreMark を使った kirimasim の数字は、M4 まで kirimasim 自身のものとして BENCHMARKS.md に残ります。その数字はシミュレータの実時間だけを示し、CoreMark のスコアは示しません。CoreMark の `LICENSE.md` は COREMARK の商標についての利用規約を加えており、変更したソフトウェアと一緒に商標を使うことを認めていないためです。Ibex は固定したコミットで取得し、そのライセンスは使う前に読みます（ここでは未確認）。
 - W3、後で：kirimasim-uvm-tests や lsi-verification-handbook の UVM テストベンチ。十分な数のシミュレータが UVM を動かせるようになってから。
-- W4、より大きなプロセッサ：Verilator の RTLMeter の設計、テストベンチ、ビルド済みのプログラムを固定したコミットで取得し、ファイルごとに SHA-256 で確かめます。各設計のライセンスは使う前に読んで記録します（[RTLMeter の提案](notes/rtlmeter-proposal.ja.md)）。第 1 段は XuanTie-C906、XuanTie-C910、VeeR-EL2 です。第 2 段で OpenTitan、VeeR-EH1、VeeR-EH2、XuanTie-E902、XuanTie-E906 を加えます。第 3 段の XiangShan と Vortex は専用の提案を待ちます。W4 は CoreMark を動かさず、Dhrystone の数字も示さず、シミュレータの秒数とメモリだけを示します。
+- W4、より大きなプロセッサ：Verilator の RTLMeter の設計、テストベンチ、ビルド済みのプログラムを固定したコミットで取得し、ファイルごとに SHA-256 で確かめます。各設計のライセンスは使う前に読んで記録します（[RTLMeter の提案](notes/rtlmeter-proposal.ja.md)）。第 1 段は XuanTie-C906、XuanTie-C910、VeeR-EL2 です。第 2 段で OpenTitan、VeeR-EH1、VeeR-EH2、XuanTie-E902、XuanTie-E906 を加えます。第 3 段の XiangShan と Vortex は専用の提案の承認を待ちます（[第 3 段の提案](notes/rtlmeter-stage3-proposal.ja.md)）。W4 は CoreMark を動かさず、Dhrystone の数字も示さず、シミュレータの秒数とメモリだけを示します。
 
 ## 構成
 
