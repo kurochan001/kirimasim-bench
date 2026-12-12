@@ -1,0 +1,629 @@
+# A design of W4 (docs/notes/rtlmeter-proposal.md), from RTLMeter at the
+# pinned commit. tools/w4_list.py writes this file from the design's
+# descriptor.yaml; it keeps the settings above [[origin]] that are ours
+# (the keys before descriptor_sha256, [[defines]], [[options]], [[skip]],
+# and the names and cycles_small of [[tests]]), and tools/check_lists.py
+# checks it.
+
+schema = 1
+kind = "rtlmeter"
+name = "vortex_mini"
+design = "Vortex"
+configuration = "mini"
+repository = "https://github.com/verilator/rtlmeter.git"
+commit = "426a12ccd3bd78dbdfe6ea2785a0f1c301eca2c0"
+licence = "Apache-2.0 AND SHL-0.51"
+pass_lines = ["TEST PASSED"]
+notice = "Twenty-one files of Vortex's floating-point unit, under src/fpnew/, carry the Solderpad Hardware License 0.51 in their headers; the other files carry the Apache License 2.0. The Solderpad Hardware License 0.51 is based on the Apache License 2.0, and lets a licensee treat the work as licensed under it."
+descriptor_sha256 = "ce12c795cc1856da6e38d4953e03af5627d44d5a6f159bc9f224fb420a19d25f"
+post_hook = { path = "tests/post.bash", sha256 = "7ac3fcc7a62f494a2ac0416907b6704cd3a94c721e6d760879ed92d36552f135" }
+top = "tb"
+main_clock = "tb.clk"
+verilog_defines = ["SIMULATION=1", "XLEN_32=1", "FPU_FPNEW=1", "NDEBUG=1", "NUM_CLUSTERS=1", "NUM_CORES=1", "NUM_WARPS=4", "NUM_THREADS=4"]
+# The descriptor's options of Verilator, kept to show what they were; W4 does not use them (P7).
+verilator_arguments = ["--autoflush", "-Wno-ASCRANGE", "-Wno-UNSIGNED", "-Wno-WIDTHEXPAND", "-Wno-WIDTHTRUNC"]
+
+[[defines]]
+name = "VERILATOR"
+reason = "RTLMeter's copy runs on Verilator, which defines VERILATOR. VX_platform.vh defines UNUSED_VAR, IGNORE_UNUSED_BEGIN and its other macros only when SYNTHESIS or VERILATOR is defined, so without it the other simulators stop at their first use. Defined for every simulator, so that each runs the code that Verilator runs (P7 A)."
+
+[[skip]]
+simulator = "kirimasim"
+reason = "kirimasim 0.6.1 stops at Vortex.sv, line 112, and VX_cache_wrap.sv, line 154, where UNUSED_VAR of VX_platform.vh applies $bits to a name through an element of an array of interfaces, and reports that hierarchical references are not allowed in calls to '$bits'."
+
+[[skip]]
+simulator = "icarus"
+reason = "The testbench calls its C++ file through import \"DPI-C\", at which Icarus Verilog reports a syntax error (docs/notes/rtlmeter-stage3-proposal.md, S3 A)."
+
+[[skip]]
+simulator = "xezim"
+reason = "From time 5, Xezim 0.11.7 prints the design's own messages \"missed mshr replay\" and \"invalid write enable mask\", and hello had not ended after more than ten minutes, at 103,516 cycles, where Verilator ends it at 40,897. Why is not confirmed."
+
+[[origin]]
+repository = "https://github.com/vortexgpgpu/vortex.git"
+commit = "e80ee2c81909ecf118fa1b8842613af4b26ab4a1"
+licences = ["LICENSE-Vortex"]
+
+[[origin]]
+repository = "https://github.com/pulp-platform/fpnew.git"
+commit = "79e453139072df42c9ec8f697132ba485d74e23d"
+licences = ["LICENSE-fpnew"]
+
+[[licence_files]]
+path = "LICENSE-Vortex"
+sha256 = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+[[licence_files]]
+path = "LICENSE-fpnew"
+sha256 = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+[[tests]]
+name = "hello"
+expected_cycles = 40897
+files = [
+  { path = "tests/hello/dcrs.bin", sha256 = "471910d04a81bd683d339baf3d565f6c744a6cad14bfa84d42fd53057db542d5" },
+  { path = "tests/hello/init.bin", sha256 = "ed6c4796c007ea295192b3edc3768cf766843cd1ed64c53d8cf6252c7373e13f" },
+  { path = "tests/hello/post.bin", sha256 = "77d9740914721e9ae2638e4226be6a4543ea5aabcc56817b656d48dc17475be1" },
+]
+
+[[tests]]
+name = "sgemm"
+count = 3
+expected_cycles = 4186488
+cycles_small = 1395496
+files = [
+  { path = "tests/sgemm/dcrs.bin", sha256 = "5080c6b859fd1cb894cc4083b628d364e2f23f33ef98f6131209fc9b951c3ed0" },
+  { path = "tests/sgemm/init.bin", sha256 = "1092391c950315e1cb14440c3a3a8432852825d2ec4774316262c767f01b4833" },
+  { path = "tests/sgemm/post.bin", sha256 = "c9e87c780a88ba64b5943a27457f5dd2dcf875cce6dcec5b11c557f70a103763" },
+]
+
+[[tests]]
+name = "saxpy"
+count = 3
+expected_cycles = 3846786
+cycles_small = 1282262
+files = [
+  { path = "tests/saxpy/dcrs.bin", sha256 = "34dbc751da912cb32bc88a91edebaf8f788a35306aec1f14a1e3d67736b9d506" },
+  { path = "tests/saxpy/init.bin", sha256 = "4febc0f80718616778a7cd27ddd0539aea67ece90ad4d2499887f5c4da59ed47" },
+  { path = "tests/saxpy/post.bin", sha256 = "d8273094aaf112ccb6087c8afb1fca4eee0144be957075dc6a47564923577976" },
+]
+
+[[includes]]
+path = "src/VX_cache_define.vh"
+sha256 = "53cb7e792c812f0a0d9fde7e3764441c5569485ae272b7e22c040df37573f758"
+
+[[includes]]
+path = "src/VX_config.vh"
+sha256 = "72fdaf55fb7b8a93abf67fcd9cfa39b7bea97b003bc2bce5adf345556385a9f6"
+
+[[includes]]
+path = "src/VX_define.vh"
+sha256 = "e55d14184a04fa302fe918ed3e1680c18dea961393c6044fa49eaf0a7189de13"
+
+[[includes]]
+path = "src/VX_fpu_define.vh"
+sha256 = "72ce664ef15f3c329c492ef35419b7d6d87708a92e972e849e04d9226ff25b47"
+
+[[includes]]
+path = "src/VX_platform.vh"
+sha256 = "1c24744c230b474c08b1055db295552ef40e7f2b09d16648e1e0e1fabdf9c670"
+
+[[includes]]
+path = "src/VX_scope.vh"
+sha256 = "9aa9b9c2860bb7fffa3795dae5d783014f270f18d5af3e8cb840c89077e59d3e"
+
+[[includes]]
+path = "src/VX_types.vh"
+sha256 = "050182377a4dfa948e66747a41f462d806c7e14308e3f06bf16ebcb31b5d0fb1"
+
+[[includes]]
+path = "src/fpnew/registers.svh"
+sha256 = "4958be84265b95bf22983f5698d657239f1d9e4eae635163a63186b6b2a6ba08"
+
+[[sources]]
+path = "src/VX_gpu_pkg.sv"
+sha256 = "e14ae1b3234a0953d8cef4ca69232b6cf8c1d200d911cd49d0405829e6989346"
+
+[[sources]]
+path = "src/VX_fpu_pkg.sv"
+sha256 = "9273b267990ebad83b34bfbd2005e79fc7d7afacf6e3005e4bea597561723bba"
+
+[[sources]]
+path = "src/VX_trace_pkg.sv"
+sha256 = "03863cb33b45ca9dcfc2641eb321d752a583b8e694c45245248e047e24680903"
+
+[[sources]]
+path = "src/fpnew/fpnew_pkg.sv"
+sha256 = "468d7990971707d6621916898629068aa8ebace0ad24af5706e4b4f5fbc2f0a9"
+
+[[sources]]
+path = "src/fpnew/cf_math_pkg.sv"
+sha256 = "afc32fcae21f6cbb834c5ee602a1aaee1b518fc436a86d4fe1b97942473d35c8"
+
+[[sources]]
+path = "src/fpnew/defs_div_sqrt_mvp.sv"
+sha256 = "14814817e16137d2ac1d4f0960dd47d7ce9b3bc289e02d4e041ac4c1da93c08f"
+
+[[sources]]
+path = "src/fpnew/control_mvp.sv"
+sha256 = "728111abd5a87e9f11e773dfbbb9ab8c7020b3423c896b569a55b865428fc216"
+
+[[sources]]
+path = "src/tb.sv"
+sha256 = "216f9725a5c99a33fbe00806ce4d548e5513afaf1ac6232e0f5f8acc9cf821c0"
+
+[[sources]]
+path = "src/Vortex.sv"
+sha256 = "1106184717a8eecfdbf2e613e3de8ca5932b8c19712ebcea48e22edfd090de7d"
+
+[[sources]]
+path = "src/VX_dcr_bus_if.sv"
+sha256 = "ab71f003d40871eebaf8e5009bb16902d76735e739be5f7ac47be5e3cdf36731"
+
+[[sources]]
+path = "src/VX_mem_bus_if.sv"
+sha256 = "faea5090075f2515aea57d98aa2a72d336ceb4196099d77d6ab01aff146e8e54"
+
+[[sources]]
+path = "src/VX_cache_wrap.sv"
+sha256 = "24077899687b866b04ac66d90fb7845c2bc948365dd4462b688333c0f73e4207"
+
+[[sources]]
+path = "src/VX_cluster.sv"
+sha256 = "93d41fb2fab9f1b15f1a30712f18e69e43dc57b7f10095c6e63d4e8cc253801c"
+
+[[sources]]
+path = "src/VX_pipe_register.sv"
+sha256 = "57c7447a446e9bd558452ac83a77695ef09d6665c9ae44124cf617c65f61dcab"
+
+[[sources]]
+path = "src/VX_reset_relay.sv"
+sha256 = "c17ce4874ea9ff3ca2f1a5b7de18763c4ed7e40da42f3f463a57ff109a54d9b4"
+
+[[sources]]
+path = "src/VX_cache_bypass.sv"
+sha256 = "0ce47efab1f11393eae2f62384b5a219bf1629924ea6a109a4b725884bc1d74e"
+
+[[sources]]
+path = "src/VX_socket.sv"
+sha256 = "2ef214aaed6420593984c0e507fce1021981911191fa256e66b494ef1bb824be"
+
+[[sources]]
+path = "src/VX_bits_remove.sv"
+sha256 = "f39f38a7fd9006d4816e5cce2edec4eca628b7877828f49b69d47c40c2a03fa6"
+
+[[sources]]
+path = "src/VX_cache_cluster.sv"
+sha256 = "07a852f076c804e066c64a664b62dfa62dc6a16899d8545db5e19fbd462616be"
+
+[[sources]]
+path = "src/VX_core.sv"
+sha256 = "b27cdf2ec4546c3bf8130963be7c7b0b3aae0e1697077939a26b628ff9d4be6f"
+
+[[sources]]
+path = "src/VX_elastic_buffer.sv"
+sha256 = "47771c1741bee8c646fe19e5de7e796c44933fac6422082145caab6bcca70dc5"
+
+[[sources]]
+path = "src/VX_generic_arbiter.sv"
+sha256 = "f49c3471cdc154936c12842b445afebb28ac7e782f914b3484b2e18a0896791b"
+
+[[sources]]
+path = "src/VX_mem_arb.sv"
+sha256 = "8d757283166e4ec8c211345f4b258c1a2f521eecce7c4c99974d4cad1e1d72dc"
+
+[[sources]]
+path = "src/VX_lsu_mem_if.sv"
+sha256 = "6b69021fc6723a8558dbedd720c48f3d4d379d69d02f0ca1ae159a14bef257b4"
+
+[[sources]]
+path = "src/VX_bits_insert.sv"
+sha256 = "8089df7d47d1293a87c9f73eeba1be4f482bee9b8522e8fa9ef191e6d84fd10f"
+
+[[sources]]
+path = "src/VX_branch_ctl_if.sv"
+sha256 = "691537e9708270fbe74881ab69800181a259aa88d8287e68b33890e28ef7db66"
+
+[[sources]]
+path = "src/VX_cache.sv"
+sha256 = "96a72aafabf2f32ca7eea87a617db800fcddc8048afb377d9dc3d4e92fefb26d"
+
+[[sources]]
+path = "src/VX_commit.sv"
+sha256 = "291ae6e20a504171ea8b7d3debfb11532085cb2cb64378e6f0ae27fcb57137a7"
+
+[[sources]]
+path = "src/VX_commit_csr_if.sv"
+sha256 = "a9303ef540352712fed04fef41e6d10c092b8444bfb2b83420e3e3298ba492df"
+
+[[sources]]
+path = "src/VX_commit_if.sv"
+sha256 = "c21aa5483f0a867308c59f560dd06793347651cfb8a25694805dc110e16f6d45"
+
+[[sources]]
+path = "src/VX_commit_sched_if.sv"
+sha256 = "9431c3451c4d7a68d8203215419a8a61e6eead2842c45a1716e67eff26d813a0"
+
+[[sources]]
+path = "src/VX_dcr_data.sv"
+sha256 = "1affa6be8955a15180bb720f161edef4f6dea87692c93d68b1a7fd89a9495fab"
+
+[[sources]]
+path = "src/VX_decode.sv"
+sha256 = "75dac43ba4f766e18b38b569f476a249850f8c36ec911f4d51658ffbb719d688"
+
+[[sources]]
+path = "src/VX_decode_if.sv"
+sha256 = "b21c4491b8f3b1ed64fba8ae0a295dd4be7a41424153983a6e19d1616637c6b9"
+
+[[sources]]
+path = "src/VX_decode_sched_if.sv"
+sha256 = "75bf79f9f95bdafba2feaf62ece57acd889c4f103b36602e1f44da2c882ffb66"
+
+[[sources]]
+path = "src/VX_dispatch_if.sv"
+sha256 = "fb265aa89ed37b5023c831e4d2073e5606a38eb51b002abd3c2e135c2565b90f"
+
+[[sources]]
+path = "src/VX_execute.sv"
+sha256 = "093c6f139121e307c20e94ef0e54c0dc2d09442d36460049c93ef091faf0d079"
+
+[[sources]]
+path = "src/VX_fetch.sv"
+sha256 = "ff4a69ebb3b42e220704e19a208b282adbcb9c9c5c68461bd5a5526a28d63924"
+
+[[sources]]
+path = "src/VX_fetch_if.sv"
+sha256 = "0625dca9cfdbbc0fa4fcdf8bdc13316446447147883734bdab117b0a06a4cd58"
+
+[[sources]]
+path = "src/VX_issue.sv"
+sha256 = "f26d56cf09adf49627f5d296e6da1557fc94aac28112591bc5de880067bd31f2"
+
+[[sources]]
+path = "src/VX_lmem_unit.sv"
+sha256 = "b558548461e20b4230cf2514d9cc8307c8a96a01f6a92439f1127213f104a9fd"
+
+[[sources]]
+path = "src/VX_lsu_adapter.sv"
+sha256 = "24ad841a7c4cbb059101f7596906c84dd132754b9594a17e58f0fe71f7a82714"
+
+[[sources]]
+path = "src/VX_mem_coalescer.sv"
+sha256 = "640fdb74a155fb6e77a00ebd513cca98df529f04a63941d0ba09ee4ececacf1f"
+
+[[sources]]
+path = "src/VX_priority_arbiter.sv"
+sha256 = "6c67e0ad55ad7286c0cc3fa8939206fbc7c5418fa949e8816363ff1625d21da8"
+
+[[sources]]
+path = "src/VX_rr_arbiter.sv"
+sha256 = "9d4af7982da89467f8d8c4363edf94613f865f9adb4cffa9749bd28b52472d8c"
+
+[[sources]]
+path = "src/VX_sched_csr_if.sv"
+sha256 = "199b92eebfcd2a8e4ba76244f6e0db6671f706de94aa7e2ce79680b4e2b7ee04"
+
+[[sources]]
+path = "src/VX_schedule.sv"
+sha256 = "f74562d32fae3cde9f6fdc5f4e87dc7984bc817d750645de18fd0fb3bcc8484e"
+
+[[sources]]
+path = "src/VX_schedule_if.sv"
+sha256 = "560eddf33b89ee614c6f6644d6ac7446173a800344bb333434793f07fb403615"
+
+[[sources]]
+path = "src/VX_skid_buffer.sv"
+sha256 = "f7472b08ff33531e153961bd5fb75c9e94ae7aa7cd3a9be08d5abef4f291384e"
+
+[[sources]]
+path = "src/VX_stream_arb.sv"
+sha256 = "cbf2fb01ed0214196bdf3472000c3a2efd20b8c486ad5cfb7d9ee1d988b762e7"
+
+[[sources]]
+path = "src/VX_stream_switch.sv"
+sha256 = "ee0786d6d2543da813e2effcf4b61affbefe2c358ef3507ad674aefc8f095578"
+
+[[sources]]
+path = "src/VX_warp_ctl_if.sv"
+sha256 = "d856d6bda32e5b454913f88a5ec33b857f440bb85f08b9d84b262656803712d2"
+
+[[sources]]
+path = "src/VX_writeback_if.sv"
+sha256 = "ea3be716ea7b43d1e0b971df98cf6118b7cc36109bd39e59e8a05db7f4264276"
+
+[[sources]]
+path = "src/VX_alu_unit.sv"
+sha256 = "cd8653bdee90934280ad47ba46daddc5cf16999e220a3783e888c453c271f083"
+
+[[sources]]
+path = "src/VX_cache_bank.sv"
+sha256 = "f5775b0a6d28777bc663e9d3fc62ce02c5953c16524e52831becae8e73e92289"
+
+[[sources]]
+path = "src/VX_cache_flush.sv"
+sha256 = "7dbbf18f3b5a64ea7f1dcb875b642ca6626bcc7bbd672551ff21d68c9d74da14"
+
+[[sources]]
+path = "src/VX_dp_ram.sv"
+sha256 = "272de4a976b836d4306a25192eea98c51d3e56c851af7bb6c741540c4237516f"
+
+[[sources]]
+path = "src/VX_fair_arbiter.sv"
+sha256 = "e77a0b762600650505c9f44bcaae52b0a6ead232402813004ae9afd9afe00481"
+
+[[sources]]
+path = "src/VX_fpu_csr_if.sv"
+sha256 = "167cb7adb14ef706cb6d2698b80f724ef4ecf586af897af9cbf184567b284d04"
+
+[[sources]]
+path = "src/VX_fpu_unit.sv"
+sha256 = "cd99ac741610eaef94b7b05a9b07e2d7dc6f8a8c59e843465f842cecd60feb62"
+
+[[sources]]
+path = "src/VX_index_buffer.sv"
+sha256 = "f6caa0c28714014ae62ace57528b2a3d229843215bc79a2417f4446a40ad86e9"
+
+[[sources]]
+path = "src/VX_issue_slice.sv"
+sha256 = "54ec07ca8562b8a2a1cc1f16bac195012c275b68e84dee13409f6efe486851e6"
+
+[[sources]]
+path = "src/VX_local_mem.sv"
+sha256 = "470c6108ef1228a667bf4cf04d75821a8a413d478941bd937988d9370d0fae16"
+
+[[sources]]
+path = "src/VX_lsu_unit.sv"
+sha256 = "d4a206dd56912604abaf5196a393377f7192b45f4ec76f16eb6877ff6f5717e4"
+
+[[sources]]
+path = "src/VX_lzc.sv"
+sha256 = "a1b9146069dce680e569bc5f072a0e32758874ad6b2094c783bc6e87b57cbbe9"
+
+[[sources]]
+path = "src/VX_onehot_encoder.sv"
+sha256 = "305ced4ed85b668e5e2ec84b56c2bf4539e038ccecb8815e81267b30c5589643"
+
+[[sources]]
+path = "src/VX_pending_size.sv"
+sha256 = "58ee18178feb7b1af00f7d27d07b64db3b42452495ecfd03a483571f76870cfb"
+
+[[sources]]
+path = "src/VX_pipe_buffer.sv"
+sha256 = "a8193567fff0eecc7ee365f8f4bd25a5a539967786a5cc72dafc9fc53b010679"
+
+[[sources]]
+path = "src/VX_popcount.sv"
+sha256 = "8a0d4442a5aa4f7d5d18e8f5c67271df0f73993bfef2e36e5492f395eb9ff6e0"
+
+[[sources]]
+path = "src/VX_priority_encoder.sv"
+sha256 = "fd1d1522f94d67fb74789c5338a0b5e96b7debbd8e73e927ee1dc1c31bd95e09"
+
+[[sources]]
+path = "src/VX_reduce.sv"
+sha256 = "8190bb6c19a81c52d0a8dc698d76aff8e6ac0886a0d86cf27ad1b91487287a6f"
+
+[[sources]]
+path = "src/VX_sfu_unit.sv"
+sha256 = "781d6362bb2a4ed437a6897a9858bf230eea3d81395ec7212c8802026397601a"
+
+[[sources]]
+path = "src/VX_split_join.sv"
+sha256 = "b7e8d385a2e0bfb07f6a627728591bc00248a00da37d0f468471506f8737c473"
+
+[[sources]]
+path = "src/VX_stream_buffer.sv"
+sha256 = "2b80951eb49a9ca51edb2e92e772f1404399dece408cb30a4ff79c08ca73bf86"
+
+[[sources]]
+path = "src/VX_stream_pack.sv"
+sha256 = "677ea848c0cf65c768558c0a121160e7c0627b31d6623c67893eaeda483c5c46"
+
+[[sources]]
+path = "src/VX_stream_unpack.sv"
+sha256 = "8bcc8272ae397a0aa8f14e2e67b49befbc2e1ab1851367d5c8f8e08a67926313"
+
+[[sources]]
+path = "src/VX_stream_xbar.sv"
+sha256 = "1e4adcfc62f5a5e59e7b195cf5cd2bf5f952baeb775566aa29ec8c167848ed16"
+
+[[sources]]
+path = "src/VX_execute_if.sv"
+sha256 = "3b45f6e10fcb3544b81b2c2f2cb07cd374592265ab62466e17cf4d6f5a6abe88"
+
+[[sources]]
+path = "src/VX_allocator.sv"
+sha256 = "bf092afe633ec767b846b3557dc3cf2dafc1445304363d888e8da4e2abe86e83"
+
+[[sources]]
+path = "src/VX_alu_int.sv"
+sha256 = "b54d1f9fdde08ab7b8749c51c92a20a85c1141a3bb0396064285850453844f15"
+
+[[sources]]
+path = "src/VX_alu_muldiv.sv"
+sha256 = "1571d74f1b3517d48ac4374aa2c7e4db854728e2133013e58e911d6370162210"
+
+[[sources]]
+path = "src/VX_bank_flush.sv"
+sha256 = "7cb5866dd715f982cffc4d4fe71569ef62421ce2551d6d9f9c90aac422b4b70e"
+
+[[sources]]
+path = "src/VX_cache_data.sv"
+sha256 = "fe105a95b2228bacde05ff3a93caeae5439f5537e28efc457ab772b43c9e6ebb"
+
+[[sources]]
+path = "src/VX_cache_mshr.sv"
+sha256 = "bc2dac8a778aefea6bbba6d31764568183ae6480401b942f02af32b40e7faf94"
+
+[[sources]]
+path = "src/VX_cache_tags.sv"
+sha256 = "e25850d048c19524d5ebcc17a7f20e720144db514782b56790eea9afd5a185a5"
+
+[[sources]]
+path = "src/VX_csr_unit.sv"
+sha256 = "5ab57a60bf5474c0e49e28df8ddd370c4ccfa4f679be7e94e742c0ce22d6c3d8"
+
+[[sources]]
+path = "src/VX_dispatch_unit.sv"
+sha256 = "c913de00d41e8377cd370a39e2d151d72465e9fa7b55c5072ca6e8905a118664"
+
+[[sources]]
+path = "src/VX_fifo_queue.sv"
+sha256 = "d03128705ae1743235953518f063d9554fafb43ec6bdd0e573b91f41c22de452"
+
+[[sources]]
+path = "src/VX_find_first.sv"
+sha256 = "8fc8fc103df76afca4ed0987e75677c1f71258dc01bef8ffe3f9860366255ce8"
+
+[[sources]]
+path = "src/VX_fpu_fpnew.sv"
+sha256 = "4538e95db02b5d8bd86bc3223a17a735e22991de243533d2903876bc0c3a23a4"
+
+[[sources]]
+path = "src/VX_gather_unit.sv"
+sha256 = "9926f2bde09f09522142bc52d9ae0a6b0c5581a7414e810001afe3fab414b57d"
+
+[[sources]]
+path = "src/VX_ibuffer_if.sv"
+sha256 = "9c594ac071431314b819aba2f5a52f21404647cf611662877a490f67386d4673"
+
+[[sources]]
+path = "src/VX_lsu_slice.sv"
+sha256 = "61a974f5405caed640c07b7608d6e73889c280a1c08ad3a0564bb4a1ff90f2cf"
+
+[[sources]]
+path = "src/VX_scan.sv"
+sha256 = "34634372e281dc4c5f60bb1c80ef72c45844533abf0d966b1ee5902b3535663f"
+
+[[sources]]
+path = "src/VX_sp_ram.sv"
+sha256 = "0e5c78ccefb634a22b70b30573f3f219fd4c140284204a224dba07a08b808a71"
+
+[[sources]]
+path = "src/VX_wctl_unit.sv"
+sha256 = "8c122866b99d7dcc462eb7c3a9c1f309fc6ed56bcb7a496dcbc29b1eda18a3ef"
+
+[[sources]]
+path = "src/VX_csr_data.sv"
+sha256 = "6f80b63671be8997b6ecfa2625f3a5d0263da2b998ba5b00ee43796ff12bdbdf"
+
+[[sources]]
+path = "src/VX_dispatch.sv"
+sha256 = "8298b5ebafe95ddf0514bcbdadaa2165cbba90fc78fb5281d8de8b48c2eb2f11"
+
+[[sources]]
+path = "src/VX_elastic_adapter.sv"
+sha256 = "53a24a8490ebedd12883d08450d0dbbb3568b21b6b83ace20e257b6aa82662ed"
+
+[[sources]]
+path = "src/VX_ibuffer.sv"
+sha256 = "0a63f07161816a6c016dec08f23a74a8dbde9a7c2d17394e8ec0f8daa6408cef"
+
+[[sources]]
+path = "src/VX_ipdom_stack.sv"
+sha256 = "ca909a98bdd07ef3de0bd63903b098316c00bc9b993087626e80e82b4372393b"
+
+[[sources]]
+path = "src/VX_mem_scheduler.sv"
+sha256 = "81c16d3b4387f3127826654bd69db6ea5ba6e62f3562644456153902e10ca0a0"
+
+[[sources]]
+path = "src/VX_multiplier.sv"
+sha256 = "272f0aa6131dea94e30443f3fa9cddf591719191a6537237855b4fc870a66c85"
+
+[[sources]]
+path = "src/VX_operands.sv"
+sha256 = "1bd9f15ed0ae123e9392dd6993bdbae07ad34beca4b391a79662191e79c32ffd"
+
+[[sources]]
+path = "src/VX_operands_if.sv"
+sha256 = "638a328a1e143007d024285b926c2376e196e20d650a1b6603fe1b0fd35b7889"
+
+[[sources]]
+path = "src/VX_scoreboard.sv"
+sha256 = "fc5bd4604ae50d0978b1eb0a8ee39bdd4a970cb7ddb461bc2c32d89177f6be70"
+
+[[sources]]
+path = "src/VX_scoreboard_if.sv"
+sha256 = "c78d79541286036fc98de82d840652507ade1678ed79c5bbbb1af39a4305c190"
+
+[[sources]]
+path = "src/VX_serial_div.sv"
+sha256 = "0295620d688fb3171cdff6a05e5379693d3efe347bb00f3c5cf5e5ac42dd2211"
+
+[[sources]]
+path = "src/VX_shift_register.sv"
+sha256 = "00f4949266047315a5de93ce3fb6539a8523829bf12b3c0620df8dd02089f896"
+
+[[sources]]
+path = "src/fpnew/fpnew_top.sv"
+sha256 = "3a2ae45ff95ca1e6a377b312cca0f04b9d75524fe17bed9cbe648319fa83ffda"
+
+[[sources]]
+path = "src/fpnew/fpnew_opgroup_block.sv"
+sha256 = "20ba29a7d160470bd29206de04a3be265d1f0c137be73a2673fddc8d75f7557b"
+
+[[sources]]
+path = "src/fpnew/rr_arb_tree.sv"
+sha256 = "a0df0ff9c26920f5bc17b4ed115600a4f0c745a62c0fb116c160c84abfc9191c"
+
+[[sources]]
+path = "src/fpnew/fpnew_opgroup_fmt_slice.sv"
+sha256 = "0f3e60cba5dfb4a5547b6c5945185bde57e7b5f5fbd891b6ab1465f0f3cfd7ec"
+
+[[sources]]
+path = "src/fpnew/fpnew_opgroup_multifmt_slice.sv"
+sha256 = "770ccfa57fec2b282e785bd294f839de84a5ed42d1f7d104713d1c09254ba23a"
+
+[[sources]]
+path = "src/fpnew/lzc.sv"
+sha256 = "c47046cab67cd9e9ff46f9b2a4c055f301eabd0f135d76d96639eb41c9fa3609"
+
+[[sources]]
+path = "src/fpnew/fpnew_cast_multi.sv"
+sha256 = "17d453fed550cc910f25821cf6f1f2111d435c7e3fd3b8b0830b8d555c7d7dc7"
+
+[[sources]]
+path = "src/fpnew/fpnew_divsqrt_multi.sv"
+sha256 = "65a3a58ad29e015514ae84f2df2db083a0d0e74cd14add483e76331eb6b2f5cb"
+
+[[sources]]
+path = "src/fpnew/fpnew_fma.sv"
+sha256 = "604801cc8aea4c8d94bda37262df4598954f0f962c10187b636ade2f469f6040"
+
+[[sources]]
+path = "src/fpnew/fpnew_noncomp.sv"
+sha256 = "2ebc6f410d22a80cb308ecc03003618e352ec06bb01c81bb9edae3860ff97fc1"
+
+[[sources]]
+path = "src/fpnew/div_sqrt_top_mvp.sv"
+sha256 = "2abf0597d491fa7efc108d47dee6ea824017ac52e6361fda1aaeee50a3690367"
+
+[[sources]]
+path = "src/fpnew/fpnew_classifier.sv"
+sha256 = "cfff43772aea7d918cb0ab3c2e0e996ea34b8740d8edb43f359582ce9978546f"
+
+[[sources]]
+path = "src/fpnew/fpnew_rounding.sv"
+sha256 = "67d0a15d9e418159eea18a4b521e5d30a563f251e058049041cb2a0cbb0327bd"
+
+[[sources]]
+path = "src/fpnew/norm_div_sqrt_mvp.sv"
+sha256 = "b96f2bebe6a2feb2af7e9b937cf980e6681f907c8da9bd7ecf569f15e73cfddf"
+
+[[sources]]
+path = "src/fpnew/nrbd_nrsc_mvp.sv"
+sha256 = "2e405102c7704302823b9f44a51fecac89662ce0224cc902745f4f047ab08ef2"
+
+[[sources]]
+path = "src/fpnew/preprocess_mvp.sv"
+sha256 = "923b6f553151d4a803fe4450e8c439ea20059e9937f173c0207eeadfbcae9bab"
+
+[[sources]]
+path = "src/fpnew/iteration_div_sqrt_mvp.sv"
+sha256 = "3cbdd9c9cf821570611729691956c40a5e3307feca4004cd3aa5f757e034a742"
+
+[[cpp_sources]]
+path = "src/dpi/memory.cpp"
+sha256 = "480cdad9357ba2d5f9600bd09746f65d45c80cc3552f432e9e0c03ed3351750e"

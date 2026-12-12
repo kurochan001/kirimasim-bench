@@ -82,7 +82,9 @@ python3 tools/run_w4.py \
 - `--check` は同じように動かし、行とサイクル数を比べます。CI はこれを使います。
 - `--measure` は量のあるテストを RTLMeter の量で計測し、`results.json` と `summary.md` を書きます。4 値と 2 値のシミュレータは別の表になります。
 - `--list workloads/w4/<design>.toml` で設計を、`--only <case>` で `xuantie_c906_memcpy` のようなケースを選べます。
-- VeeR のコアの `dhry` と VeeR-EH2 の `dhry_mt` のテストは Dhrystone 2.1 を動かします。示すのはシミュレータの秒数とメモリだけで、DMIPS などの Dhrystone の数字は示しません。
+- VeeR のコアの `dhry` と VeeR-EH2 の `dhry_mt` のテストは Dhrystone 2.1 を、XiangShan の `dhry` は Dhrystone 2.2 を動かします。示すのはシミュレータの秒数とメモリだけで、DMIPS などの Dhrystone の数字は示しません。
+- XiangShan と Vortex は DPI-C で C++ のファイルを呼びます。kirimasim のために、実行ツールは `$CXX`、なければ `c++` でそれを共有ライブラリにします。`svdpi.h` を include する C++ のファイルには、kirimasim 自身の写しのフォルダを `--dpi-include kirimasim=<folder>` で渡します。詳しくは W4 の README にあります。
+- RTLMeter の量の XiangShan の `dhry` は、kirimasim では 1 回におよそ 2 時間かかる見込みです（見積もり）。`--measure` には 10800 秒のような長い `--timeout` を渡すか、`--only` でほかのケースを選んでください。
 
 ## 実行ツールが記録するもの
 

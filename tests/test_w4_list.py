@@ -139,6 +139,9 @@ class YamlTests(unittest.TestCase):
         self.assertEqual(w4_list.parse_yaml("a:\n- x\n- y\nb: 'q # r'\nc: \"s\"\n"),
                          {"a": ["x", "y"], "b": "q # r", "c": "s"})
 
+    def test_a_key_may_have_blanks_before_its_colon(self):
+        self.assertEqual(w4_list.parse_yaml("cppDefines:\n  LIMIT : 5\n"), {"cppDefines": {"LIMIT": 5}})
+
     def test_keys_may_start_with_a_digit(self):
         self.assertEqual(w4_list.parse_yaml("configurations:\n  1x1:\n    k: v\n"),
                          {"configurations": {"1x1": {"k": "v"}}})
@@ -213,15 +216,29 @@ class WriteTests(unittest.TestCase):
                     self.assertRaises(SystemExit):
                 w4_list.main(["--rtlmeter", str(checkout(Path(directory))), str(target)])
 
-    def test_a_design_with_cpp_sources_is_refused(self):
+    def test_the_cpp_files_of_a_design_are_listed(self):
+        """Stage 3 (docs/notes/rtlmeter-stage3-proposal.md, S4): the C++ files, with their SHA-256."""
         with tempfile.TemporaryDirectory() as directory:
             root = checkout(Path(directory))
+            for name in ("src/model.cpp", "src/model.h"):
+                (root / "designs/Core" / name).write_text(name + "\n", encoding="utf-8")
             descriptor = root / "designs/Core/descriptor.yaml"
-            descriptor.write_text(DESCRIPTOR.replace("  topModule: tb\n", "  topModule: tb\n  cppSourceFiles:\n"
-                                                     "    - src/model.cpp\n"), encoding="utf-8")
+            descriptor.write_text(DESCRIPTOR.replace("  topModule: tb\n", "  topModule: tb\n"
+                                                     "  cppSourceFiles: [ src/model.cpp ]\n"
+                                                     "  cppIncludeFiles: [ src/model.h ]\n"
+                                                     "  cppDefines:\n    FAST: 1\n    QUIET:\n"), encoding="utf-8")
             settings = tomllib.loads(SETTINGS.format(commit=COMMIT))
-            with self.assertRaises(SystemExit):
-                w4_list.describe(settings, root)
+            data = w4_list.describe(settings, root)
+            listed = tomllib.loads(w4_list.render(settings, data))
+        self.assertEqual(listed["cpp_sources"], [{"path": "src/model.cpp",
+                                                  "sha256": hashlib.sha256(b"src/model.cpp\n").hexdigest()}])
+        self.assertEqual([e["path"] for e in listed["cpp_includes"]], ["src/model.h"])
+        self.assertEqual(listed["cpp_defines"], ["FAST=1", "QUIET"])
+
+    def test_a_design_without_cpp_files_has_no_cpp_keys(self):
+        with tempfile.TemporaryDirectory() as directory:
+            _, data = self.write(Path(directory))
+        self.assertFalse({"cpp_sources", "cpp_includes", "cpp_defines"} & set(data))
 
 
 class ListsTests(unittest.TestCase):
@@ -234,7 +251,8 @@ class ListsTests(unittest.TestCase):
                 data = {key: listed[key] for key in ("descriptor_sha256", "post_hook", "top", "main_clock",
                                                      "verilog_defines", "verilator_arguments", "origin",
                                                      "licence_files", "tests", "sources")}
-                data["includes"] = listed.get("includes", [])
+                for key in ("includes", "cpp_includes", "cpp_sources", "cpp_defines"):
+                    data[key] = listed.get(key, [])
                 self.assertEqual(w4_list.render(listed, data), text)
 
 

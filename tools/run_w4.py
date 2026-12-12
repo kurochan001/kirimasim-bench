@@ -10,6 +10,15 @@ and checks their SHA-256, and builds the design for each simulator with the
 list's defines, include folders and options, and with the cycle counter of
 workloads/w4/rtl/ in place of RTLMeter's.
 
+A design of stage 3 (docs/notes/rtlmeter-stage3-proposal.md) has C++ files
+that its testbench calls through DPI-C. Each simulator gets them as its
+documents describe (S3 A): Verilator and Xezim compile them with the design,
+Lyra with --dpi-link, and for kirimasim the runner builds a shared library
+with the C++ compiler ($CXX, else c++) and passes it with -sv_lib. A C++ file
+that includes svdpi.h needs the simulator's own copy, which this repository
+does not keep (IEEE 1800, Annex I): give its folder with --dpi-include
+kirimasim=<folder>.
+
 A test with a count runs with +iterations=<n>, which its testbench writes into
 the program's memory and prints as "Iterations: <n>". The runner makes the
 result line from the output: "<name>_<test> n=<n> pass=1" when the output has
@@ -23,6 +32,7 @@ step.
 
     python3 tools/run_w4.py --exe verilator=<path> --record
     python3 tools/run_w4.py --exe kirimasim=<path> --exe icarus=<path> --check
+    python3 tools/run_w4.py --exe kirimasim=<path> --dpi-include kirimasim=<folder> --check
     python3 tools/run_w4.py --exe ... --measure --out results/<date>-<platform>-w4
 
 --record and --check run every test of every list once, a test with a count
@@ -85,8 +95,9 @@ def load_list(path: Path) -> dict:
 def entries_of(config: dict) -> list[dict]:
     """Every file of the design that a run needs, each once."""
     seen, out = set(), []
-    groups = [config.get("sources", []), config.get("includes", []), config.get("licence_files", []),
-              [config["post_hook"]], *[test["files"] for test in config["tests"]]]
+    groups = [config.get("sources", []), config.get("includes", []), config.get("cpp_sources", []),
+              config.get("cpp_includes", []), config.get("licence_files", []), [config["post_hook"]],
+              *[test["files"] for test in config["tests"]]]
     for group in groups:
         for entry in group:
             if entry["path"] not in seen:
@@ -127,44 +138,68 @@ def fetch_design(config: dict, cache: Path) -> Path:
     return folder.resolve()
 
 
+def parents(folder: Path, entries: list[dict]) -> list[Path]:
+    """The folders of the files, each once, in order."""
+    return list(dict.fromkeys((folder / entry["path"]).parent for entry in entries))
+
+
 def inputs(config: dict, folder: Path) -> SimpleNamespace:
-    """The files, include folders and defines that every simulator is given."""
-    folders = []
-    for entry in config.get("includes", []):
-        parent = (folder / entry["path"]).parent
-        if parent not in folders:
-            folders.append(parent)
-    folders.append(RTL)
+    """The files, include folders and defines that every simulator is given, and the C++ files and their flags."""
+    folders = parents(folder, config.get("includes", [])) + [RTL]
     defines = [*config.get("verilog_defines", []), *(d["name"] for d in config.get("defines", [])),
                f"__RTLMETER_MAIN_CLOCK={config['main_clock']}"]
     sources = [folder / entry["path"] for entry in config["sources"]] + [COUNTER]
+    cpp_flags = [*(f"-I{p}" for p in parents(folder, config.get("cpp_includes", []))),
+                 *(f"-D{d}" for d in config.get("cpp_defines", []))]
     return SimpleNamespace(top=config["top"], sources=[str(p) for p in sources],
-                           includes=[f"-I{p}" for p in folders], defines=[f"-D{d}" for d in defines])
+                           includes=[f"-I{p}" for p in folders], defines=[f"-D{d}" for d in defines],
+                           cpp_sources=[str(folder / entry["path"]) for entry in config.get("cpp_sources", [])],
+                           cpp_flags=cpp_flags)
 
 
-def model(tool: str, exe: str, config: dict, given: SimpleNamespace, work: Path):
-    """The build steps of one simulator, and the start of its run command."""
+def dpi_library(given: SimpleNamespace, work: Path, headers: str | None):
+    """The step that builds the C++ files into one shared library for -sv_lib, and the library's stem."""
+    stem = work / "libdpi"
+    suffix = ".dylib" if sys.platform == "darwin" else ".so"
+    step = [os.environ.get("CXX") or "c++", "-shared", "-fPIC", "-std=c++17", "-O2", *given.cpp_flags,
+            *([f"-I{headers}"] if headers else []), "-o", f"{stem}{suffix}", *given.cpp_sources]
+    return step, str(stem)
+
+
+def model(tool: str, exe: str, config: dict, given: SimpleNamespace, work: Path, headers: str | None = None):
+    """The build steps of one simulator, and the start of its run command; headers is the folder of
+    the simulator's svdpi.h, for the C++ files that the runner compiles itself."""
     options = [a for o in config.get("options", []) if o["simulator"] == tool for a in o["arguments"]]
     common = [*options, *given.includes, *given.defines, *given.sources]
     if tool == "kirimasim":
-        return None, [exe, f"--top={given.top}", "--single-unit", *common]
+        start = [exe, f"--top={given.top}", "--single-unit", *common]
+        if not given.cpp_sources:
+            return None, start
+        step, stem = dpi_library(given, work, headers)
+        return [step], start + ["-sv_lib", stem]
     if tool == "icarus":
         image = work / "image.vvp"
         return [[exe, "-g2012", "-s", given.top, "-o", str(image), *common]], \
             [str(Path(exe).with_name("vvp")), "-n", str(image)]
     if tool == "verilator":
+        # As RTLMeter does, Verilator compiles the C++ files into its model.
+        cflags = [a for flag in given.cpp_flags for a in ("-CFLAGS", flag)]
         steps = [[exe, "--binary", "--timing", "--threads", "1", "-Wno-fatal", "--top-module", given.top,
-                  "--Mdir", str(work / "obj"), *common]]
+                  "--Mdir", str(work / "obj"), *cflags, *common, *given.cpp_sources]]
         return steps, [str(work / "obj" / f"V{given.top}")]
     if tool == "xezim":
+        # Xezim compiles the C++ files of its file list with its own svdpi.h (its docs/dpi-guide.md).
         xezim = RUN_SESSION.adapter("xezim")
-        return None, [exe, *xezim.OPTIONS, "-s", given.top, *common]
+        cflags = ["-CFLAGS", " ".join(given.cpp_flags)] if given.cpp_flags else []
+        return None, [exe, *xezim.OPTIONS, "-s", given.top, *cflags, *common, *given.cpp_sources]
     if tool == "lyra":
         # Lyra reads its sources with slang's driver, as kirimasim does, so it
         # takes the same -I, -D and --single-unit; as in W2, it builds a program.
+        # It compiles each C++ file given with --dpi-link; it has no option for their flags.
         program = work / "program"
+        links = [a for source in given.cpp_sources for a in ("--dpi-link", source)]
         return [[exe, "build", "--top", given.top, "--single-unit", "--cache-dir", str(work / "cache"),
-                 "-o", str(program), *common]], [str(program)]
+                 "-o", str(program), *links, *common]], [str(program)]
     raise SystemExit(f"no W4 model for {tool}")
 
 
@@ -222,12 +257,13 @@ def skip_reason(config: dict, tool: str) -> str | None:
     return next((s["reason"] for s in config.get("skip", []) if s["simulator"] == tool), None)
 
 
-def run_tests(tool: str, exe: str, config: dict, folder: Path, cases: list[dict], timeout: int, full: bool):
+def run_tests(tool: str, exe: str, config: dict, folder: Path, cases: list[dict], timeout: int, full: bool,
+              headers: str | None = None):
     """Builds a design once and runs its tests; yields each case, its line, its cycles and a problem."""
     given = inputs(config, folder)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        steps, start = model(tool, exe, config, given, work)
+        steps, start = model(tool, exe, config, given, work, headers)
         if steps is not None:
             build = RUN_SESSION.build_steps(steps, work, timeout)
             if "error" in build:
@@ -259,7 +295,8 @@ def expected_cycles(case: dict, full: bool) -> int:
     return test["expected_cycles"] if full or "count" not in test else test["cycles_small"]
 
 
-def check_or_record(configs, cases, executables, cache, timeout, check: bool, full: bool) -> int:
+def check_or_record(configs, cases, executables, cache, timeout, check: bool, full: bool,
+                    headers: dict | None = None) -> int:
     failed = False
     for config in configs:
         mine = [case for case in cases if case["config"] is config]
@@ -272,7 +309,8 @@ def check_or_record(configs, cases, executables, cache, timeout, check: bool, fu
                 for case in mine:
                     print(f"{case['name']}: {tool}: skipped ({reason})")
                 continue
-            for case, line, cycles, problem in run_tests(tool, exe, config, folder, mine, timeout, full):
+            for case, line, cycles, problem in run_tests(tool, exe, config, folder, mine, timeout, full,
+                                                         (headers or {}).get(tool)):
                 expected_line = case["expected"] if full and case["count"] else case["expected_small"]
                 if problem is None and check:
                     if line != expected_line:
@@ -289,17 +327,17 @@ def check_or_record(configs, cases, executables, cache, timeout, check: bool, fu
     return 1 if failed else 0
 
 
-def w4_adapter(tool: str, base, case: dict, folder: Path):
+def w4_adapter(tool: str, base, case: dict, folder: Path, headers: str | None = None):
     """The W1 measurement interface, backed by the RTLMeter model of W4."""
     config, test = case["config"], case["test"]
     given = inputs(config, folder)
 
     def build(exe, design, work):
         stage(test, folder, work)
-        return model(tool, exe, config, given, work)[0]
+        return model(tool, exe, config, given, work, headers)[0]
 
     def command(exe, design, work, n):
-        return model(tool, exe, config, given, work)[1] + plusargs(test, n)
+        return model(tool, exe, config, given, work, headers)[1] + plusargs(test, n)
 
     return SimpleNamespace(build=build, command=command,
                            result_line=lambda stdout, name: make_line(stdout, name, config["pass_lines"]),
@@ -338,7 +376,8 @@ def write_atomically(path: Path, text: str) -> None:
     partial.replace(path)
 
 
-def measure_session(configs, cases, executables, cache, runs, timeout, out: Path) -> int:
+def measure_session(configs, cases, executables, cache, runs, timeout, out: Path,
+                    headers: dict | None = None) -> int:
     """A timed W4 session, written in the same shape as a W1 session, after each case."""
     for name in ("results.json", "summary.md"):
         if (out / name).exists():
@@ -372,7 +411,7 @@ def measure_session(configs, cases, executables, cache, runs, timeout, out: Path
             if reason is not None:
                 results[tool][case["name"]] = {"skipped": reason}
                 continue
-            adapter = w4_adapter(tool, bases[tool], case, folder)
+            adapter = w4_adapter(tool, bases[tool], case, folder, (headers or {}).get(tool))
             record = RUN_SESSION.measure(adapter, executables[tool], case, folder, runs, timeout)
             check_cycles(tool, record, case)
             results[tool][case["name"]] = record
@@ -400,6 +439,9 @@ def main(argv=None) -> int:
     parser.add_argument("--only", nargs="*", help="names of the cases to run, such as xuantie_c906_memcpy")
     parser.add_argument("--exe", action="append", type=RUN_SESSION.parse_exe, default=[])
     parser.add_argument("--cache", type=Path, default=ROOT / ".cache/w4")
+    parser.add_argument("--dpi-include", action="append", type=RUN_SESSION.parse_exe, default=[],
+                        metavar="NAME=FOLDER",
+                        help="the folder of a simulator's svdpi.h, for C++ files that the runner compiles (kirimasim)")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--record", action="store_true", help="print each line and cycle count without comparing")
     mode.add_argument("--check", action="store_true", help="run each test once and compare its line and cycles")
@@ -433,14 +475,18 @@ def main(argv=None) -> int:
     if not cases:
         parser.error("no case matches --only")
     executables = {name: (str(Path(path).resolve()) if "/" in path else path) for name, path in args.exe}
+    headers = {name: str(Path(path).resolve()) for name, path in args.dpi_include}
+    if set(headers) - set(names):
+        parser.error("--dpi-include names a simulator without --exe")
     cache = args.cache.resolve()
     if args.measure:
-        return measure_session(configs, cases, executables, cache, args.runs, timeout, args.out.resolve())
+        return measure_session(configs, cases, executables, cache, args.runs, timeout, args.out.resolve(),
+                               headers)
     if args.check:
         unrecorded = [c["name"] for c in cases if c["count"] and not c["test"].get("cycles_small")]
         if unrecorded:
             raise SystemExit(f"cycles_small is not recorded for {', '.join(unrecorded)}; run --record first")
-    return check_or_record(configs, cases, executables, cache, timeout, args.check, args.full)
+    return check_or_record(configs, cases, executables, cache, timeout, args.check, args.full, headers)
 
 
 if __name__ == "__main__":

@@ -122,3 +122,5 @@ Each one is approved by the maintainer before it is used.
 ## Decision of 2026-12-12
 
 The maintainer approved every recommendation on 2026-12-12: XiangShan `mini-chisel6` and Vortex `mini` (S1 A); XiangShan under Mulan PSL v2 and Vortex with its SHL-0.51 files, with XiangShan `dhry` and Vortex `sgemm` and `saxpy` measured, `hello` of both checked, no `cmark`, `microbench` or `linux`, and only the simulators' seconds and memory for `dhry` (S2 A); the C++ files given to each simulator in the way its documents describe, a skip for Icarus, and no copy of `svdpi.h` (S3 A); the list keys and `VERILATOR` for Vortex (S4); a leg of its own for stage 3 in the Ubuntu job, and stage 3 in the Xezim job (S5 A); and S6 as written.
+
+Stage 3 was implemented on 2026-12-12: the lists `xiangshan_mini_chisel6.toml` and `vortex_mini.toml`, the keys `cpp_sources`, `cpp_includes` and `cpp_defines`, the runner's handling of C++ files with the option `--dpi-include`, and a leg of its own in the Ubuntu CI. The pinned Icarus 13.0, built on the macOS machine, reports the same syntax error at `import "DPI-C"`. The [W4 README](../../workloads/w4/README.md) has the results of the check.

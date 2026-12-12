@@ -11,7 +11,8 @@ pins. It keeps the settings of kirimasim-bench that the list already has:
 its name, the design and configuration, the tests it uses, the licence that
 was read, the pass lines, a notice, the defines and the options for each
 simulator with their reasons, the skips and the recorded cycle counts. It writes everything else from the
-descriptor, with the SHA-256 of every file a run needs.
+descriptor, with the SHA-256 of every file a run needs, the C++ files that a
+testbench calls through DPI-C among them (docs/notes/rtlmeter-stage3-proposal.md, S4).
 
     python3 tools/w4_list.py --rtlmeter <checkout> workloads/w4/xuantie_c906.toml
 
@@ -38,7 +39,8 @@ SETTINGS = ("schema", "kind", "name", "design", "configuration", "repository", "
 # Settings that a list may have.
 OPTIONAL = ("notice",)
 ITERATIONS = re.compile(r"^\+iterations=(\d+)$")
-KEY = re.compile(r"^(\w[\w.+-]*):(?:\s+(.*))?$")
+# A key may have blanks before its colon, as XiangShan's "NO_XS_ASSERT_BEFORE : 5".
+KEY = re.compile(r"^(\w[\w.+-]*)[ \t]*:(?:\s+(.*))?$")
 
 
 # A reader for the YAML of the descriptors.
@@ -251,8 +253,6 @@ def describe(settings: dict, checkout: Path) -> dict:
     descriptor_path = folder / "descriptor.yaml"
     descriptor = parse_yaml(descriptor_path.read_text(encoding="utf-8"))
     compile, tests = case_descriptors(descriptor, settings["configuration"])
-    if compile.get("cppSourceFiles"):
-        raise SystemExit(f"{settings['design']} has C++ source files, which W4 does not run yet (P8)")
     data = {"descriptor_sha256": digest(descriptor_path), "top": compile["topModule"],
             "main_clock": compile["mainClock"],
             "verilog_defines": [name if value is None else f"{name}={value}"
@@ -261,7 +261,11 @@ def describe(settings: dict, checkout: Path) -> dict:
             "origin": [{"repository": entry["repository"], "commit": entry["revision"],
                         "licences": list(entry.get("licenses") or [])} for entry in descriptor["origin"]],
             "sources": [files_entry(folder, p) for p in compile.get("verilogSourceFiles") or []],
-            "includes": [files_entry(folder, p) for p in compile.get("verilogIncludeFiles") or []]}
+            "includes": [files_entry(folder, p) for p in compile.get("verilogIncludeFiles") or []],
+            "cpp_defines": [name if value is None else f"{name}={value}"
+                            for name, value in (compile.get("cppDefines") or {}).items()],
+            "cpp_sources": [files_entry(folder, p) for p in compile.get("cppSourceFiles") or []],
+            "cpp_includes": [files_entry(folder, p) for p in compile.get("cppIncludeFiles") or []]}
     data["licence_files"] = [files_entry(folder, name) for entry in data["origin"] for name in entry["licences"]]
     hooks = {test.get("postHook") for test in tests.values()}
     if len(hooks) != 1 or None in hooks:
@@ -317,6 +321,8 @@ def render(settings: dict, data: dict) -> str:
     out.append(f"verilog_defines = {strings(data['verilog_defines'])}")
     out.append("# The descriptor's options of Verilator, kept to show what they were; W4 does not use them (P7).")
     out.append(f"verilator_arguments = {strings(data['verilator_arguments'])}")
+    if data["cpp_defines"]:
+        out.append(f"cpp_defines = {strings(data['cpp_defines'])}")
     for define in settings.get("defines", []):
         out += ["", "[[defines]]", f"name = {string(define['name'])}", f"reason = {string(define['reason'])}"]
     for option in settings.get("options", []):
@@ -341,8 +347,8 @@ def render(settings: dict, data: dict) -> str:
         out.append("files = [")
         out += [f"  {{ path = {string(f['path'])}, sha256 = {string(f['sha256'])} }}," for f in test["files"]]
         out.append("]")
-    for table, entries in (("includes", data["includes"]), ("sources", data["sources"])):
-        for entry in entries:
+    for table in ("includes", "sources", "cpp_includes", "cpp_sources"):
+        for entry in data[table]:
             out += ["", f"[[{table}]]", f"path = {string(entry['path'])}", f"sha256 = {string(entry['sha256'])}"]
     return "\n".join(out) + "\n"
 
@@ -368,7 +374,8 @@ def main(argv=None) -> int:
         raise SystemExit(f"{args.rtlmeter} is at {commit}, and the list pins {settings['commit']}")
     data = describe(settings, args.rtlmeter)
     args.list.write_text(render(settings, data), encoding="utf-8")
-    files = len(data["sources"]) + len(data["includes"]) + sum(len(t["files"]) for t in data["tests"])
+    files = sum(len(data[key]) for key in ("sources", "includes", "cpp_sources", "cpp_includes")) \
+        + sum(len(t["files"]) for t in data["tests"])
     print(f"{args.list}: {len(data['tests'])} tests, {files} files")
     return 0
 

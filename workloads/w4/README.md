@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md) · This English text is the main version; the Japanese version follows it, and where they differ, this text holds.
 
-This directory holds the design lists of W4 and the cycle counter that its runs use ([proposal](../../docs/notes/rtlmeter-proposal.md), approved on 2026-12-12). The designs, their testbenches and their prebuilt programs come from Verilator's RTLMeter, <https://github.com/verilator/rtlmeter>, at `426a12ccd3bd78dbdfe6ea2785a0f1c301eca2c0`. They are fetched from that commit and checked by SHA-256; no file of them is copied here.
+This directory holds the design lists of W4 and the cycle counter that its runs use ([proposal](../../docs/notes/rtlmeter-proposal.md), approved on 2026-12-12; [stage 3 proposal](../../docs/notes/rtlmeter-stage3-proposal.md), approved on 2026-12-12). The designs, their testbenches and their prebuilt programs come from Verilator's RTLMeter, <https://github.com/verilator/rtlmeter>, at `426a12ccd3bd78dbdfe6ea2785a0f1c301eca2c0`. They are fetched from that commit and checked by SHA-256; no file of them is copied here.
 
 ## The designs
 
@@ -16,16 +16,19 @@ This directory holds the design lists of W4 and the cycle counter that its runs 
 | `veer_eh2.toml` | VeeR-EH2, configuration `default` | 2 | Apache-2.0 | `dhry`; `dhry_mt` | 7,700; 6,300 | 1,945,683; 1,872,247 |
 | `xuantie_e902.toml` | XuanTie-E902 | 2 | Apache-2.0 | `memcpy` | 60,000 | 54,683,189 |
 | `xuantie_e906.toml` | XuanTie-E906 | 2 | Apache-2.0 | `memcpy` | 21,000 | 15,445,464 |
+| `xiangshan_mini_chisel6.toml` | XiangShan, configuration `mini-chisel6` | 3 | MulanPSL-2.0 | `dhry` | 975 | 341,981 |
+| `vortex_mini.toml` | Vortex, configuration `mini` | 3 | Apache-2.0 and SHL-0.51 | `sgemm`; `saxpy` | 3 each | 4,186,488; 3,846,786 |
 
 - The count and the expected cycles are RTLMeter's own, from each descriptor.
 - Each list also has the test `hello`, which takes no count and is only checked, never measured.
-- The licence files that each descriptor names were read at the pinned commit on 2026-12-12: each is the Apache License 2.0. A search of the eight design folders found no text of the GPL, the LGPL or the EUPL. Each list names the design's origin repository and commit.
-- Ten files of OpenTitan's debug module (`dm_*.sv`, `dmi_*.sv` and `debug_rom*.sv`) carry the Solderpad Hardware License 0.51 in their headers. That licence was read on 2026-12-12: it is based on the Apache License 2.0, does not take effect by an agreement, and lets a licensee treat the work as licensed under the Apache License 2.0. No other design folder names it.
-- The descriptors of stage 2 list no C++ files, and a search of their folders found no `import "DPI-C"`.
+- The licence files that each descriptor names were read at the pinned commit on 2026-12-12: each is the Apache License 2.0, except XiangShan's. A search of the folders of the designs of stages 1 and 2 and of Vortex, and of the files of XiangShan that W4 uses, found no text of the GPL, the LGPL or the EUPL. Each list names the design's origin repository and commit.
+- XiangShan's `LICENSE-XiangShan` is the Mulan Permissive Software License, Version 2, in Chinese and in English. Its English text was read on 2026-12-12: it grants copyright and patent licences, asks a distributor to give the licence and keep the notices, has no copyleft term, and does not take effect by an agreement. It says that the Chinese text holds where the two differ, and that text was not read.
+- Ten files of OpenTitan's debug module (`dm_*.sv`, `dmi_*.sv` and `debug_rom*.sv`) carry the Solderpad Hardware License 0.51 in their headers. That licence was read on 2026-12-12: it is based on the Apache License 2.0, does not take effect by an agreement, and lets a licensee treat the work as licensed under the Apache License 2.0. Twenty-one files of Vortex's floating-point unit, under `src/fpnew/`, carry it too. No other design folder names it.
+- The descriptors of stages 1 and 2 list no C++ files, and a search of the folders of stage 2 found no `import "DPI-C"`. Those of stage 3 list C++ files; see "C++ and DPI-C".
 
 ## The simulators
 
-Checked on 2026-12-12 on a macOS arm64 machine, with `+iterations=1`, with kirimasim 0.6.1, a local Icarus Verilog 14.0 (devel) build, Verilator 5.054 and Xezim 0.11.7. On 2026-12-12 the Ubuntu CI passed the same check of stage 1 with the pinned Icarus 13.0, Verilator 5.054, kirimasim 0.6.1 and Xezim 0.11.7, with the same cycle counts, within the job's limit of 120 minutes. W4 then got a leg of its own in the Ubuntu CI, so that it has that limit to itself. On 2026-12-12 that leg passed stages 1 and 2 in about 40 minutes with the same cycle counts, and the pinned Icarus 13.0 passed XuanTie-E902 and XuanTie-E906.
+Checked on 2026-12-12 on a macOS arm64 machine, with `+iterations=1`, with kirimasim 0.6.1, a local Icarus Verilog 14.0 (devel) build, Verilator 5.054 and Xezim 0.11.7. On 2026-12-12 the Ubuntu CI passed the same check of stage 1 with the pinned Icarus 13.0, Verilator 5.054, kirimasim 0.6.1 and Xezim 0.11.7, with the same cycle counts, within the job's limit of 120 minutes. W4 then got a leg of its own in the Ubuntu CI, so that it has that limit to itself. On 2026-12-12 that leg passed stages 1 and 2 in about 40 minutes with the same cycle counts, and the pinned Icarus 13.0 passed XuanTie-E902 and XuanTie-E906. Stage 3 was checked on 2026-12-12 on the same macOS machine, with the pinned Icarus 13.0 built there, and has a leg of its own in the Ubuntu CI.
 
 | Design | kirimasim 0.6.1 | Icarus Verilog | Verilator | Xezim 0.11.7 |
 | --- | --- | --- | --- | --- |
@@ -37,6 +40,8 @@ Checked on 2026-12-12 on a macOS arm64 machine, with `+iterations=1`, with kirim
 | VeeR-EH2 | Skipped | Skipped | Runs | Skipped |
 | XuanTie-E902 | Runs | Runs | Runs | Runs |
 | XuanTie-E906 | Runs | Runs | Runs | Runs |
+| XiangShan `mini-chisel6` | Runs | Skipped | Runs | Runs |
+| Vortex `mini` | Skipped | Skipped | Runs | Skipped |
 
 - C910: only `tb.v` has a `` `timescale ``, and kirimasim stops when some design elements have one and others do not. The option gives the others the time scale of `tb.v`.
 - VeeR-EL2, VeeR-EH1 and VeeR-EH2 on kirimasim: the testbenches read the program with `$readmemh` into an associative array, which kirimasim 0.6.1 does not implement.
@@ -46,16 +51,19 @@ Checked on 2026-12-12 on a macOS arm64 machine, with `+iterations=1`, with kirim
 - OpenTitan on Icarus: Icarus reports a syntax error at an assignment pattern with member names in a `localparam` of a struct type (`ibex_pkg.sv`), and a malformed `` `define `` at a macro argument whose default is a string (`dv_macros.svh`).
 - OpenTitan on Xezim: Xezim stops before the first cycle, and reports an array dimension of size zero from an indexed part-select of zero width.
 - VeeR-EH2 on Xezim: with `hello`, Xezim prints nothing after its banner for more than ten minutes. A sample of the process shows it in its event loop.
+- XiangShan and Vortex on Icarus: their testbenches call C++ files through `import "DPI-C"`, at which the pinned Icarus 13.0 reports a syntax error. This was checked with a small example of our own.
+- Vortex on kirimasim: kirimasim stops at `Vortex.sv` and `VX_cache_wrap.sv`, where the macro `UNUSED_VAR` applies `$bits` to a name through an element of an array of interfaces, and reports that hierarchical references are not allowed in calls to `$bits`.
+- Vortex on Xezim: from time 5, Xezim prints the design's own messages "missed mshr replay" and "invalid write enable mask", and `hello` had not ended after more than ten minutes, at 103,516 cycles, where Verilator ends it at 40,897.
 - Lyra: the runner has a model of it since 2026-12-12. At the pinned commit, Lyra's `src/lyra/cli/main.cpp` registers the standard options of slang's driver, as kirimasim does, so Lyra gets the same `-I`, `-D` and `--single-unit`, and C910 gets `--timescale=1ns/100ps` on it too. Lyra runs only on x86-64 Linux, so it has not run W4 yet; its first check runs on the maintainer's Linux machine, as for W2.
-- The cycle counts with `+iterations=1` agree within one cycle: C906 `memcpy` 19,222 on Verilator and Icarus and 19,221 on kirimasim and Xezim; C910 `memcpy` 10,197 and 10,196; VeeR-EL2 `dhry` 16,751 on both. In stage 2, XuanTie-E902 `memcpy` 24,100 on Verilator and Icarus and 24,099 on kirimasim and Xezim; XuanTie-E906 `memcpy` 32,170 and 32,169; VeeR-EH1 `dhry` 13,990 on Verilator and Xezim. OpenTitan (`sha` 433,515, `aes` 428,316, `rsa` 440,313) and VeeR-EH2 (`dhry` 12,820, `dhry_mt` 13,662) ran on Verilator alone. At RTLMeter's counts Verilator gives `expectedCycles` exactly for all eleven measured tests.
-- OpenTitan and VeeR-EH2 run on Verilator alone, so a session has only a two-state table for them.
+- The cycle counts with `+iterations=1` agree within one cycle: C906 `memcpy` 19,222 on Verilator and Icarus and 19,221 on kirimasim and Xezim; C910 `memcpy` 10,197 and 10,196; VeeR-EL2 `dhry` 16,751 on both. In stage 2, XuanTie-E902 `memcpy` 24,100 on Verilator and Icarus and 24,099 on kirimasim and Xezim; XuanTie-E906 `memcpy` 32,170 and 32,169; VeeR-EH1 `dhry` 13,990 on Verilator and Xezim. OpenTitan (`sha` 433,515, `aes` 428,316, `rsa` 440,313) and VeeR-EH2 (`dhry` 12,820, `dhry_mt` 13,662) ran on Verilator alone. At RTLMeter's counts Verilator gives `expectedCycles` exactly for all eleven measured tests. In stage 3, XiangShan `dhry` 39,337 on Verilator and kirimasim and 39,336 on Xezim, and `hello` 4,804 and 4,803; Vortex (`sgemm` 1,395,496, `saxpy` 1,282,262) ran on Verilator alone. At RTLMeter's counts Verilator gives `expectedCycles` exactly for the three measured tests of stage 3 too.
+- OpenTitan, VeeR-EH2 and Vortex run on Verilator alone, so a session has only a two-state table for them.
 
 ## The lists
 
 Each list holds the settings of kirimasim-bench and what RTLMeter's `descriptor.yaml` says, written into TOML so that no YAML package is needed (P4 A).
 
 - Ours: the name, the design and its configuration, the pinned commit, the licence that was read, the pass lines of RTLMeter's `tests/post.bash`, a notice, the defines and options for each simulator with their reasons, the skips with theirs, the tests that are used, and the cycle counts recorded with `+iterations=1` (`cycles_small`).
-- From the descriptor: its SHA-256, the top module and the main clock, the source and include files in order with their SHA-256, the defines, the licence files, the origin repositories, and for each test its count, its expected cycles and its program files.
+- From the descriptor: its SHA-256, the top module and the main clock, the source and include files in order with their SHA-256, the defines, the licence files, the origin repositories, and for each test its count, its expected cycles and its program files. A design of stage 3 also has its C++ files, `cpp_sources` and `cpp_includes`, with their SHA-256, and their defines, `cpp_defines`.
 
 `tools/w4_list.py` writes a list from a checkout of RTLMeter at the pinned commit, and keeps our settings. To move the pin, check out the new commit, change `commit` in the list, write it again and compare:
 
@@ -88,7 +96,19 @@ The runner gives each simulator the same files, include folders and defines, wit
 - Xezim: `--no-cache --max-time 1000s -s <top>`, as in W1 and W2.
 - Lyra: `build --top <top> --single-unit`, then the program that it writes, as in W2.
 
-No simulator gets an option that changes initial values, such as `XEZIM_INIT_ZERO=1` (P7). VeeR-EL2, VeeR-EH1, VeeR-EH2 and OpenTitan get the define `VERILATOR` on every simulator: RTLMeter's copies run on Verilator, which defines it, and the code then leaves out parts that Verilator does not run, such as a class with constraints, `std::randomize` and some assertions. So every simulator runs the code that Verilator runs (P7 A). Each list gives the reason for its design.
+No simulator gets an option that changes initial values, such as `XEZIM_INIT_ZERO=1` (P7). VeeR-EL2, VeeR-EH1, VeeR-EH2, OpenTitan and Vortex get the define `VERILATOR` on every simulator: RTLMeter's copies run on Verilator, which defines it, and the code then leaves out parts that Verilator does not run, such as a class with constraints, `std::randomize` and some assertions. Vortex defines its macros, such as `UNUSED_VAR`, only when it is defined. So every simulator runs the code that Verilator runs (P7 A). Each list gives the reason for its design.
+
+## C++ and DPI-C
+
+The testbenches of XiangShan and Vortex call C++ files through DPI-C: XiangShan's model its memory, flash and SD card, and Vortex's its memory. Each simulator gets the same C++ files, include folders and defines of the list, in the way its documents describe ([stage 3 proposal](../../docs/notes/rtlmeter-stage3-proposal.md), S3 A):
+
+- Verilator: the C++ files on its command line, and each flag with `-CFLAGS`; it compiles them into its model, as RTLMeter does.
+- kirimasim: the runner builds the C++ files into one shared library with `c++ -shared -fPIC -std=c++17 -O2` (`$CXX` in place of `c++` when it is set), as a build step, and passes it with `-sv_lib`.
+- Xezim: the C++ files in its file list, and the flags in one `-CFLAGS`; it compiles them with its own `svdpi.h` (its `docs/dpi-guide.md`).
+- Lyra: each C++ file with `--dpi-link`. Lyra has no option for their flags.
+- Icarus Verilog: skipped, as above.
+
+Vortex's `memory.cpp` includes `svdpi.h`. That header comes from IEEE 1800 (Annex I), so this repository keeps no copy of it. Verilator and Xezim use their own. For the library that the runner builds for kirimasim, `--dpi-include kirimasim=<folder>` names the folder of kirimasim's own copy, which is `src/kernel/include/` in kirimasim's source at 0.6.1. Vortex is skipped on kirimasim, and XiangShan's C++ files include no `svdpi.h`, so the CI does not use the option.
 
 ## Run
 
@@ -97,14 +117,18 @@ python3 tools/run_w4.py --exe verilator=/path/to/verilator --record
 python3 tools/run_w4.py --exe lyra=/path/to/lyra --check
 python3 tools/run_w4.py --exe kirimasim=/path/to/kirimasim --exe icarus=/path/to/iverilog \
   --exe verilator=/path/to/verilator --exe xezim=/path/to/xezim --check
-python3 tools/run_w4.py --exe ... --measure --runs 5 --out results/<date>-linux-x86_64-w4
+python3 tools/run_w4.py --exe kirimasim=/path/to/kirimasim --dpi-include kirimasim=/path/to/kirimasim/src/kernel/include \
+  --list workloads/w4/vortex_mini.toml --check
+python3 tools/run_w4.py --exe ... --measure --runs 5 --timeout 10800 --out results/<date>-linux-x86_64-w4
 ```
 
 The runner writes `results.json` and `summary.md` after each case. Each run's cycle count is in `results.json`. The summary has the four-state simulators (kirimasim, Icarus, Xezim) and the two-state one (Verilator) in separate tables (principle 4).
 
+One run of XiangShan `dhry` at RTLMeter's count would take kirimasim about two hours, an estimate from its speed with `+iterations=1`, so a session that measures it needs a `--timeout` above the default of 3600 seconds, as above.
+
 ## Dhrystone
 
-The `dhry` tests of VeeR-EL2, VeeR-EH1 and VeeR-EH2, and `dhry_mt` of VeeR-EH2, run program images of Dhrystone 2.1 that RTLMeter provides. Only the simulators' seconds and memory are reported, never DMIPS or another Dhrystone figure, and a W4 summary starts with that notice. The Dhrystone sources in the repositories of the three cores have no licence line (P5 A); for VeeR-EH1 and VeeR-EH2 this was checked on 2026-12-12 at the commits that `origin` names.
+The `dhry` tests of VeeR-EL2, VeeR-EH1 and VeeR-EH2, and `dhry_mt` of VeeR-EH2, run program images of Dhrystone 2.1 that RTLMeter provides. Only the simulators' seconds and memory are reported, never DMIPS or another Dhrystone figure, and a W4 summary starts with that notice. The Dhrystone sources in the repositories of the three cores have no licence line (P5 A); for VeeR-EH1 and VeeR-EH2 this was checked on 2026-12-12 at the commits that `origin` names. XiangShan's `dhry` runs a program image of Dhrystone 2.2 with the same notice; the licence of its source is not confirmed.
 
 ## Not confirmed
 
@@ -112,3 +136,8 @@ The `dhry` tests of VeeR-EL2, VeeR-EH1 and VeeR-EH2, and `dhry_mt` of VeeR-EH2, 
 - Whether Lyra runs the designs with these options, and whether C910 needs `--timescale` on it: a `--check` on the maintainer's Linux machine shows it.
 - The licence of each prebuilt program, and of Dhrystone 2.1 (see the proposal).
 - Where Xezim 0.11.7 stops with VeeR-EH2, and which array its error with OpenTitan names: a run with more of Xezim's diagnostics shows it.
+- Whether Lyra runs XiangShan and Vortex with `--dpi-link`: a `--check` on the maintainer's Linux machine shows it.
+- Whether the stage 3 leg of the Ubuntu CI fits 120 minutes, with Verilator's build of XiangShan on a runner of 4 cores and 16 GB: its first run shows it.
+- How long kirimasim and Xezim take for XiangShan `dhry` at RTLMeter's count, and whether a timed run of Xezim includes the compile of the C++ files or loads them from its cache: the first measured session shows it.
+- Why Xezim reports errors with Vortex: a later version or more of its diagnostics shows it.
+- The licences of XiangShan's Dhrystone 2.2 and of Vortex's programs: their sources at the commits that `origin` names show them.

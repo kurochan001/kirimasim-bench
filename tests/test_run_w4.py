@@ -8,10 +8,13 @@ result line and cycle count, and a session with a fake simulator.
 """
 
 import contextlib
+import ctypes
 import hashlib
 import importlib.util
 import io
 import json
+import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -109,6 +112,53 @@ class ModelTests(unittest.TestCase):
             self.assertEqual(start, [str(work / "program")])
             with self.assertRaises(SystemExit):
                 run_w4.model("other", "x", config, given, work)
+
+    def test_cpp_files_reach_each_simulator_as_its_documents_describe(self):
+        """Stage 3 (docs/notes/rtlmeter-stage3-proposal.md, S3 A)."""
+        with tempfile.TemporaryDirectory() as directory:
+            config, cache, _ = design(Path(directory))
+            folder = cache / "Core" / COMMIT
+            config.update(cpp_sources=[entry(folder, "src/dpi/a.cpp"), entry(folder, "src/dpi/b.cpp")],
+                          cpp_includes=[entry(folder, "src/dpi/a.h")], cpp_defines=["FAST=1"])
+            given = run_w4.inputs(config, folder)
+            sources = [str(folder / "src/dpi/a.cpp"), str(folder / "src/dpi/b.cpp")]
+            flags = [f"-I{folder / 'src/dpi'}", "-DFAST=1"]
+            self.assertEqual((given.cpp_sources, given.cpp_flags), (sources, flags))
+            self.assertIn(config["cpp_sources"][0], run_w4.entries_of(config))
+            work = Path(directory) / "work"
+            steps, start = run_w4.model("kirimasim", "/k/kirimasim", config, given, work, "/k/include")
+            stem = str(work / "libdpi")
+            self.assertEqual(start[-2:], ["-sv_lib", stem])
+            self.assertEqual(steps[0][1:5], ["-shared", "-fPIC", "-std=c++17", "-O2"])
+            self.assertEqual(steps[0][-len(sources):], sources)
+            self.assertIn("-I/k/include", steps[0])
+            self.assertTrue(set(flags) <= set(steps[0]))
+            steps, _ = run_w4.model("verilator", "verilator", config, given, work)
+            self.assertEqual(steps[0][-2:], sources)
+            self.assertIn(["-CFLAGS", "-DFAST=1"], [steps[0][i:i + 2] for i in range(len(steps[0]))])
+            _, start = run_w4.model("xezim", "xezim", config, given, work)
+            self.assertEqual(start[-2:], sources)
+            self.assertIn(" ".join(flags), start)
+            steps, _ = run_w4.model("lyra", "/l/lyra", config, given, work)
+            self.assertIn(["--dpi-link", sources[1]], [steps[0][i:i + 2] for i in range(len(steps[0]))])
+
+    @unittest.skipIf(shutil.which(os.environ.get("CXX") or "c++") is None, "no C++ compiler")
+    def test_the_dpi_library_is_built_and_can_be_called(self):
+        """A small C++ file of our own, built by the step that kirimasim's runs use."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "inc").mkdir()
+            (root / "inc/offset.h").write_text("#define OFFSET (BASE + 1)\n", encoding="utf-8")
+            (root / "add.cpp").write_text('#include "offset.h"\nextern "C" int add(int a, int b) '
+                                          "{ return a + b + OFFSET; }\n", encoding="utf-8")
+            given = run_w4.inputs({"top": "t", "main_clock": "t.clk", "sources": [],
+                                   "cpp_sources": [{"path": "add.cpp"}], "cpp_includes": [{"path": "inc/offset.h"}],
+                                   "cpp_defines": ["BASE=10"]}, root)
+            step, stem = run_w4.dpi_library(given, root, None)
+            result = run_w4.RUN_SESSION.run_command(step, root, 120)
+            self.assertEqual(result["exit_code"], 0, result["stderr"])
+            library = ctypes.CDLL(stem + (".dylib" if sys.platform == "darwin" else ".so"))
+            self.assertEqual(library.add(2, 3), 16)
 
     def test_plusargs_put_the_count_first(self):
         self.assertEqual(run_w4.plusargs({"count": 5, "arguments": ["+quiet"]}, 1), ["+iterations=1", "+quiet"])

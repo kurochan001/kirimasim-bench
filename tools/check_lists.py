@@ -16,7 +16,9 @@ given, if a file at its pinned commit has a different SHA-256. A case's skip
 names a simulator of the lock file, and why it is skipped.
 
 The design lists of W4 under workloads/w4/ (docs/notes/rtlmeter-proposal.md)
-are checked too. Their fields are checked always; with fetching, the
+are checked too, with the C++ files of a design whose testbench calls them
+through DPI-C (docs/notes/rtlmeter-stage3-proposal.md, S4). Their fields are
+checked always; with fetching, the
 descriptor, the licence files and the pass check of each design are fetched
 at the pinned commit and compared with their SHA-256. tools/run_w4.py checks
 every other file of a design when it fetches it.
@@ -264,9 +266,16 @@ def check_w4_list(path, data, tools, problems):
         check_commit(path, f"origin[{index}].commit", origin.get("commit"), problems)
         if not text(origin.get("repository")) or not text(origin.get("commit")):
             problems.append((path, f"origin[{index}] needs a repository and a commit"))
-    for key in ("licence_files", "sources", "includes"):
-        for index, entry in enumerate(table_list(path, data, key, problems, required=key != "includes"), 1):
+    for key in ("licence_files", "sources", "includes", "cpp_sources", "cpp_includes"):
+        required = key in ("licence_files", "sources")
+        for index, entry in enumerate(table_list(path, data, key, problems, required=required), 1):
             check_entry(path, f"{key}[{index}]", entry, problems)
+    for key in ("verilog_defines", "cpp_defines"):
+        value = data.get(key, [])
+        if not isinstance(value, list) or not all(text(item) for item in value):
+            problems.append((path, f"{key} is not a list of defines"))
+    if data.get("cpp_includes") and not data.get("cpp_sources"):
+        problems.append((path, "cpp_includes is given without cpp_sources"))
     tests = table_list(path, data, "tests", problems, required=True)
     names = set()
     for index, test in enumerate(tests, 1):

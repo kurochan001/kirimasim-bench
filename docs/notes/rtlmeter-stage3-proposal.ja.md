@@ -122,3 +122,5 @@
 ## 2026-12-12 の決定
 
 メンテナーは 2026-12-12 に、おすすめの案をすべて承認しました。XiangShan `mini-chisel6` と Vortex `mini`（S1 の A）。Mulan PSL v2 のもとでの XiangShan と、SHL-0.51 のファイルを含む Vortex。XiangShan の `dhry` と Vortex の `sgemm` と `saxpy` を計測し、両方の `hello` を確かめ、`cmark`、`microbench`、`linux` は使わず、`dhry` ではシミュレータの秒数とメモリだけを示すこと（S2 の A）。各シミュレータに、その文書が書くやり方で C++ のファイルを渡し、Icarus は skip し、`svdpi.h` の写しを置かないこと（S3 の A）。一覧のキーと、Vortex での `VERILATOR`（S4）。Ubuntu のジョブの第 3 段の専用の脚と、Xezim のジョブでの第 3 段（S5 の A）。S6 は書いたとおりです。
+
+第 3 段は 2026-12-12 に実装しました。一覧 `xiangshan_mini_chisel6.toml` と `vortex_mini.toml`、キー `cpp_sources`、`cpp_includes`、`cpp_defines`、オプション `--dpi-include` を持つ実行ツールの C++ のファイルの扱い、Ubuntu の CI の専用の脚です。macOS のマシンでビルドした固定した版の Icarus 13.0 も、`import "DPI-C"` で同じ構文エラーを報告します。確認の結果は [W4 の README](../../workloads/w4/README.ja.md) にあります。

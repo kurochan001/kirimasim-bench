@@ -209,6 +209,24 @@ class CheckListsTests(unittest.TestCase):
         problems = self.w4_problems(valid[:valid.index("[[tests]]")] + valid[valid.index("[[sources]]"):])[0]
         self.assertTrue(any("tests is missing or empty" in m for _, m in problems), problems)
 
+    def test_7b_the_cpp_files_of_a_w4_list(self):
+        """Stage 3 (docs/notes/rtlmeter-stage3-proposal.md, S4): C++ files are checked as the others are."""
+        valid = W4.format(commit=COMMIT, sha=SHA)
+        cpp = (f'\n[[cpp_includes]]\npath = "src/model.h"\nsha256 = "{SHA}"\n'
+               f'\n[[cpp_sources]]\npath = "src/model.cpp"\nsha256 = "{SHA}"\n')
+        with_cpp = valid.replace("verilator_arguments = []\n", 'verilator_arguments = []\ncpp_defines = ["FAST=1"]\n') + cpp
+        self.assertEqual(self.w4_problems(with_cpp)[0], [])
+        head, tail = with_cpp.split("[[cpp_sources]]")
+        for changed, expected in (
+                (head + "[[cpp_sources]]" + tail.replace("src/model.cpp", "/src/model.cpp"),
+                 "cpp_sources[1].path is not a path inside"),
+                (head + "[[cpp_sources]]" + tail.replace(SHA, "x"), "cpp_sources[1].sha256 is not 64"),
+                (with_cpp.replace('cpp_defines = ["FAST=1"]', "cpp_defines = [1]"), "cpp_defines is not a list of defines"),
+                (head.rstrip("\n") + "\n", "cpp_includes is given without cpp_sources")):
+            with self.subTest(expected=expected):
+                problems = self.w4_problems(changed)[0]
+                self.assertTrue(any(expected in message for _, message in problems), (expected, problems))
+
     def test_8_two_w4_lists_cannot_share_a_name(self):
         valid = W4.format(commit=COMMIT, sha=SHA)
         problems = self.w4_problems(valid, valid)[0]

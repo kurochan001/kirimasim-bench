@@ -1,0 +1,125 @@
+# A design of W4 (docs/notes/rtlmeter-proposal.md), from RTLMeter at the
+# pinned commit. tools/w4_list.py writes this file from the design's
+# descriptor.yaml; it keeps the settings above [[origin]] that are ours
+# (the keys before descriptor_sha256, [[defines]], [[options]], [[skip]],
+# and the names and cycles_small of [[tests]]), and tools/check_lists.py
+# checks it.
+
+schema = 1
+kind = "rtlmeter"
+name = "xiangshan_mini_chisel6"
+design = "XiangShan"
+configuration = "mini-chisel6"
+repository = "https://github.com/verilator/rtlmeter.git"
+commit = "426a12ccd3bd78dbdfe6ea2785a0f1c301eca2c0"
+licence = "MulanPSL-2.0"
+pass_lines = ["Hit Good Trap"]
+notice = "The dhry test of XiangShan runs a program image of Dhrystone 2.2 that RTLMeter provides. Only the simulators' seconds and memory are reported, never DMIPS or another Dhrystone figure. The licence of the source of this image is not confirmed (docs/notes/rtlmeter-stage3-proposal.md, S2 A)."
+descriptor_sha256 = "62c8f3ce0e5a6f8921f803028a7157cf06aaef4351e22ef4133db15afdbaaa48"
+post_hook = { path = "tests/post.bash", sha256 = "4ba0c0f9206c735d6be336fed4492e99f91f1c7f8a707e1a7bd9a8f90af49d00" }
+top = "tb"
+main_clock = "tb.clock"
+verilog_defines = ["PRINTF_COND=0", "VERILATOR_5=1"]
+# The descriptor's options of Verilator, kept to show what they were; W4 does not use them (P7).
+verilator_arguments = []
+
+[[skip]]
+simulator = "icarus"
+reason = "The testbench calls its C++ files through import \"DPI-C\", at which Icarus Verilog reports a syntax error (docs/notes/rtlmeter-stage3-proposal.md, S3 A)."
+
+[[origin]]
+repository = "https://github.com/OpenXiangShan/XiangShan.git"
+commit = "8fae59bba57fd80fcd1d85aadbf87895b97d167a"
+licences = ["LICENSE-XiangShan"]
+
+[[licence_files]]
+path = "LICENSE-XiangShan"
+sha256 = "dde9c094144dabf139105d8af29cd0a8581506fdbd3777c6f8e232d35fac673c"
+
+[[tests]]
+name = "hello"
+expected_cycles = 4804
+files = [
+  { path = "tests/hello/program.bin", sha256 = "2e30ca3c2a57cd5b2c8535f0b34406614eb68533c5448b0318dfa72e405580b3" },
+]
+
+[[tests]]
+name = "dhry"
+count = 975
+expected_cycles = 341981
+cycles_small = 39337
+files = [
+  { path = "tests/dhry/program.bin", sha256 = "37c8964dc5dcb1c34237abe266ba87934f524b177b70da3463c3f8122eb099e6" },
+]
+
+[[sources]]
+path = "src/common/tb.v"
+sha256 = "9b81850965ef615d05b29fe3283ee31c86fe409785350db66c2a5336b19ee2a6"
+
+[[sources]]
+path = "src/common/assert.v"
+sha256 = "a713f3ff87e8112db85a35673d98539284df641068c50b606a2a199731441798"
+
+[[sources]]
+path = "src/common/SimJTAG.v"
+sha256 = "efadb59883ba0ce92b9899b00f66d9f0b7ba81a4e3a01e51dfb5d2612dba633b"
+
+[[sources]]
+path = "src/common/FlashHelper.v"
+sha256 = "210fd277cb950c15d1e8dc24cacb7d8f3334b435667b69794e6328e92e476369"
+
+[[sources]]
+path = "src/common/LogPerfHelper.v"
+sha256 = "d8b70a7718dc69e9a5929ada002517a869176eeb84138832917cf54a02e1744a"
+
+[[sources]]
+path = "src/common/MemRWHelper.v"
+sha256 = "65d61245b65860fcea3608609978ff81093de77e15f512f3aa73424e682e7d74"
+
+[[sources]]
+path = "src/common/SDCardHelper.v"
+sha256 = "e3f0d01a623ad9436a9c5bc8f9af800a2f1523b7d301dac90828b3e1f20a9fb8"
+
+[[sources]]
+path = "src/common/STD_CLKGT_func.v"
+sha256 = "8d60582201df1ae5a61613c992305e5a1cbae3f551ec4c3fe74708149898e9ac"
+
+[[sources]]
+path = "src/mini-chisel6/arrays.v"
+sha256 = "17bb4b558ad6f7bc5cf04c51681c29158ae2fa5b6c0ab801051eef83c9988eee"
+
+[[sources]]
+path = "src/mini-chisel6/constantin.v"
+sha256 = "5f81a8ad235b9579c66a52a94ffde5435e12ee18d0e90adfa160db565f0cdcc8"
+
+[[sources]]
+path = "src/mini-chisel6/Difftest.v"
+sha256 = "4faef4b8cf7ebcedbd8b52e4c0cc4a196760e231955822fb2dd25b7cc0d60465"
+
+[[sources]]
+path = "src/mini-chisel6/SimTop.v"
+sha256 = "d7d652dcf591c34f899ead79ebde0233721e5fe7f59341496b597d4bddff8678"
+
+[[cpp_includes]]
+path = "src/common/common.h"
+sha256 = "7b23283df4cd5bd516e6ebb5221fcace7ca305fe2698daf66815a12f72c76f0c"
+
+[[cpp_sources]]
+path = "src/common/assert.cpp"
+sha256 = "ed0542faf531105af86190c9d23f4c8a132823fe25c848e22901fc8e48200df3"
+
+[[cpp_sources]]
+path = "src/common/flash.cpp"
+sha256 = "c70bf9f2f177c7f6b73c2e6ae63bfaf22d4a7e174f52bea79517d009bbdb2bf6"
+
+[[cpp_sources]]
+path = "src/common/ram.cpp"
+sha256 = "74d1e31f430ac59feac35630baef4bbf92251d8242765ec906f1962c2060349d"
+
+[[cpp_sources]]
+path = "src/common/sdcard.cpp"
+sha256 = "c40fc812d8c1be66c7746595e5fcd48ddeb4fe774b1f5093db27dd679489c862"
+
+[[cpp_sources]]
+path = "src/mini-chisel6/constantin.cpp"
+sha256 = "056b684fd19b3867b17b1724fe3992274b7a1e14e669cef900e1b02af5276609"

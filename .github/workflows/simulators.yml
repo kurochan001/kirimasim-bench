@@ -28,19 +28,22 @@ permissions:
   contents: read
 jobs:
   check:
-    name: ${{ matrix.os }}${{ matrix.part == 'w4' && ' (W4)' || '' }}
+    name: ${{ matrix.os }}${{ matrix.part == 'w4' && ' (W4)' || matrix.part == 'w4-cpp' && ' (W4 stage 3)' || '' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        # W4 has a leg of its own on Ubuntu, so that W1 and W2 and the W4
-        # designs each fit the limit of 120 minutes.
+        # W4 has two legs of their own on Ubuntu, so that W1 and W2, the W4
+        # designs of stages 1 and 2, and those of stage 3, whose testbenches
+        # call C++ files, each fit the limit of 120 minutes.
         include:
           - os: ubuntu-24.04
             part: w1-w2
           - os: ubuntu-24.04
             part: w4
+          - os: ubuntu-24.04
+            part: w4-cpp
           - os: macos-26
             part: w1-w2
     steps:
@@ -157,19 +160,30 @@ jobs:
       # The files of the W4 designs, fetched from RTLMeter and checked by SHA-256
       # (docs/notes/rtlmeter-proposal.md); the runner checks them again from the cache.
       - name: Cache the W4 designs
-        if: matrix.part == 'w4'
+        if: startsWith(matrix.part, 'w4')
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/w4
-          key: w4-designs-${{ hashFiles('workloads/w4/*.toml') }}
+          key: w4-designs-${{ matrix.part }}-${{ hashFiles('workloads/w4/*.toml') }}
+      # A list with [[cpp_sources]] is a design of stage 3
+      # (docs/notes/rtlmeter-stage3-proposal.md); the runner builds its C++
+      # files for kirimasim with the system's c++.
       - name: Check W4 once
-        if: matrix.part == 'w4'
+        if: startsWith(matrix.part, 'w4')
+        env:
+          PART: ${{ matrix.part }}
         run: |
-          python tools/run_w4.py \
+          set -euo pipefail
+          lists=()
+          for list in workloads/w4/*.toml; do
+            if grep -q '^\[\[cpp_sources\]\]' "$list"; then part=w4-cpp; else part=w4; fi
+            if [ "$part" = "$PART" ]; then lists+=(--list "$list"); fi
+          done
+          python tools/run_w4.py "${lists[@]}" \
             --exe "kirimasim=$RUNNER_TEMP/tools/bin/kirimasim" \
             --exe "icarus=$RUNNER_TEMP/tools/iverilog/bin/iverilog" \
             --exe "verilator=$RUNNER_TEMP/tools/verilator/bin/verilator" \
-            --timeout 1800 --check
+            --timeout 3600 --check
 
   # Lyra builds a design into a native program and runs only on x86-64 Linux,
   # so it has a job of its own (docs/notes/m2-proposal.md, M2a).
@@ -295,7 +309,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/w4
-          key: w4-designs-${{ hashFiles('workloads/w4/*.toml') }}
+          key: w4-designs-xezim-${{ hashFiles('workloads/w4/*.toml') }}
       - name: Check W4 once
         if: runner.os == 'Linux'
         run: |
