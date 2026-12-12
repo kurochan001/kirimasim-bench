@@ -15,7 +15,7 @@ kirimasim keeps the measurements that judge its own work: the counts of PerfCoun
 ## Principles
 
 1. Open-source simulators only. Commercial simulators are never run, and their output is never published: this is the policy of the whole series, and the licences of commercial simulators often forbid publishing benchmark results.
-2. Clean room. Simulators under the GPL, the LGPL or the EUPL are run as programs and are never read or copied. Their sources are fetched at a pinned commit and built by a script, or a packaged version is used, and the version is recorded either way.
+2. Clean room. Simulators under the GPL, the LGPL or the EUPL are run as programs and are never read or copied. Their sources are fetched at a pinned commit and built by a script, or a packaged version is used, and the version is recorded either way. Designs follow the same rule: a design with any part under the GPL, the LGPL or the EUPL is not used, and its sources are not fetched ([RTLMeter proposal](notes/rtlmeter-proposal.md), P3, approved on 2026-12-12).
 3. The same work for every simulator. Each design checks its own result and prints one result line; a run counts only if every simulator printed the same line.
 4. Like is compared with like. Four-state and two-state engines go in separate tables. Build time is reported apart from run time, and one thread apart from several.
 5. A written method. Each design takes a work count; the measured time is the difference between a run with the count and a run with a count of 1, so that start-up and reading the design drop out. Each tool runs once before it is timed, then several times, with the order of tools rotated; the medians are reported. This is the method of kirimasim's `tools/bench.py`, which M0 takes over.
@@ -45,16 +45,18 @@ Other open-source simulators may be added by a proposal; which others run enough
 | W1 | Small designs, one mechanism each | 28: 25 common and 3 four-state, 12 from kirimasim and 16 from kirimasim-tests | In place |
 | W2 | Ibex with a program of our own, and with CoreMark | 2: `ibex_sort` and `ibex_coremark` | In place |
 | W3 | UVM testbenches | Not counted | Later |
+| W4 | Processors from RTLMeter | Stage 1: 3, `memcpy` of XuanTie-C906 and XuanTie-C910 and `dhry` of VeeR-EL2 | Approved; stage 1 next |
 
 - W1, small designs: each exercises one mechanism (non-blocking assignment, wide arithmetic, dynamic queues, strings and so on). They start from the designs under kirimasim's `bench/` and the 28 cases listed in kirimasim-tests' `bench/daily.json` (12 of them are kirimasim's). The designs are fetched at pinned commits of those two repositories and checked by SHA-256, so that each has one copy (M0, P5).
 - W2, a processor: Ibex running a program. Published results use a program of our own, for example sorting and CRC, so that no trademark is involved (M0, P8). Since 2026-12-12 they may also include CoreMark, a trademark of EEMBC, with its core files unchanged, a port of our own, EEMBC's trademark notice and only simulator seconds, never a CoreMark score ([CoreMark proposal](notes/coremark-proposal.md)). kirimasim's BENCHMARKS.md keeps its figure with CoreMark as kirimasim's own until M4; that figure reports the simulator's wall time, never a CoreMark score, because CoreMark's `LICENSE.md` adds an acceptable use agreement for the COREMARK trademark that among other things does not allow the trademark to be used with a modified copy of the software. Ibex is fetched at a pinned commit; its licence is to be read before use (not confirmed here).
 - W3, later: UVM testbenches, from kirimasim-uvm-tests or lsi-verification-handbook, once enough of the simulators run UVM.
+- W4, larger processors: designs, testbenches and prebuilt programs from Verilator's RTLMeter at a pinned commit, each file checked by SHA-256, with the licences of each design read and recorded before it is used ([RTLMeter proposal](notes/rtlmeter-proposal.md)). Stage 1 is XuanTie-C906, XuanTie-C910 and VeeR-EL2; stage 2 adds OpenTitan, VeeR-EH1, VeeR-EH2, XuanTie-E902 and XuanTie-E906; stage 3, XiangShan and Vortex, waits for a proposal of its own. W4 runs no CoreMark and reports no Dhrystone figure, only the simulators' seconds and memory.
 
 ## Layout
 
 | Path | Content |
 | --- | --- |
-| `workloads/` | The designs of W1, and the recipes that fetch W2 and W3 at pinned commits |
+| `workloads/` | The designs of W1, and the recipes that fetch W2, W3 and W4 at pinned commits |
 | `simulators/` | One adapter per simulator, and a lock file of the pinned versions |
 | `tools/` | Running a session, making the reports, and the checks of CI |
 | `results/<date>-<platform>/` | One session: every run, the environment, and the summary |
@@ -67,6 +69,7 @@ Other open-source simulators may be added by a proposal; which others run enough
 - M2, the processor: W2 once Ibex's licence is read, and Lyra on Linux; M2c adds Xezim on W1 and W2 ([proposal](notes/xezim-proposal.md), approved on 2026-12-12).
 - M3, the reports: figures in English and Japanese, and the trend over kirimasim's releases.
 - M4, the move: kirimasim's README and BENCHMARKS.md link here for comparisons with other simulators, and kirimasim's table of revisions run together gets the row of this repository.
+- M5, the larger processors: W4 from RTLMeter, stage by stage ([proposal](notes/rtlmeter-proposal.md), approved on 2026-12-12). It does not wait for M3 or M4.
 
 ![Milestones. M0 is approved. M1 is in progress: the implementation is in place, and the first CI run and the first session are next. M2 is the processor, which waits for Ibex's licence and runs Lyra on Linux. M3 is the reports, and M4 is the move of the comparisons from kirimasim.](diagrams/milestones.svg)
 

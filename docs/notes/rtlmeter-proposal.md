@@ -199,3 +199,7 @@ Each one is approved by the maintainer before it is used.
 - Which time scale and parameter options Icarus, kirimasim and Xezim accept. Their documents and a first run show it.
 - What the cited blog post and Celox's pull requests say; they were not found.
 - Which later XuanTie cores have public RTL.
+
+## Decision of 2026-12-12
+
+The maintainer approved every recommendation on 2026-12-12: W4 in a new milestone M5 (P1 A); stage 1 with `memcpy` of XuanTie-C906 and XuanTie-C910 and `dhry` of VeeR-EL2, then stages 2 and 3 in the order of P2 A; no design with a part under the GPL, the LGPL or the EUPL, and no licence that takes effect by agreement before the maintainer has read it (P3 A), which extends principle 2 to designs; RTLMeter at a pinned commit, with each file's SHA-256 and the descriptors written into TOML (P4 A); no `cmark`, and `dhry` with simulator seconds only (P5 A); `+iterations`, a line made by the runner, and a cycle counter of our own (P6 A); `VERILATOR` defined where a design needs it, no option that changes initial values, and separate tables (P7 A); a proposal of its own for stage 3 (P8); and P9 to P11 as written.
