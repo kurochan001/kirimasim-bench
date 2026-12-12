@@ -6,7 +6,8 @@ The first measured W2 session was lost to a restart of this machine ([status](m2
 
 ## What main has now
 
-- `main` is at `632a427` or later. With `--measure`, `tools/run_w2.py` writes `results.json` and `summary.md` after each simulator, with the status `incomplete` until the last one has finished, so a restart keeps the simulators that finished.
+- `main` is at `6d5cec8` or later. With `--measure`, `tools/run_w2.py` writes `results.json` and `summary.md` after each simulator, with the status `incomplete` until the last one has finished, so a restart keeps the simulators that finished.
+- `048abfd` fixed the W2 testbench, which answered only every other memory request, so the core lost instructions. The expected lines changed to `crc=008ea04f`: a W2 image, check or session from before that commit is not used. `6d5cec8` added the CoreMark case `ibex_coremark`, which is not part of this rerun.
 - The approved order: Verilator, Lyra and kirimasim first; Icarus only as one `--record` run, after the session. Xezim is not part of this rerun.
 
 ## Work, in order
@@ -32,12 +33,13 @@ cmake --build --preset release
 build/release/src/driver/kirimasim --version
 ```
 
-3. Check kirimasim on W2 once. If it fails, keep its output and leave kirimasim out of step 4.
+3. Check kirimasim and Lyra on W2 once, with the fixed testbench. If one fails, keep its output and leave it out of step 4.
 
 ```sh
 cd <bench>
 .venv/bin/python tools/run_w2.py --gcc riscv64-unknown-elf-gcc \
-  --exe kirimasim=<kirimasim>/build/release/src/driver/kirimasim --check
+  --exe kirimasim=<kirimasim>/build/release/src/driver/kirimasim \
+  --exe lyra=<lyra>/bazel-bin/lyra --check
 ```
 
 4. Start the measured session inside `tmux`, with Verilator, Lyra and kirimasim in this order. `<date>` is the day the session starts, for example `2026-12-13`. Detach with Ctrl-b d, and run nothing heavy on the machine until the session ends.
@@ -68,7 +70,7 @@ git commit -m "Record the W2 rerun on the WSL2 machine" \
 git push origin handoff/m2a-wsl2
 ```
 
-6. After the session, not during it, run Icarus once with count=1000 and `--record`, which keeps no timing. Report its result line, whether it is `ibex_sort n=1000 crc=23b144e7 sum=ec2f8c18`, and the `real` time that `time` prints, in `docs/notes/m2b-wsl2-icarus-record.md` with its Japanese version. That time plans the Icarus session; it is not a result.
+6. After the session, not during it, run Icarus once with count=1000 and `--record`, which keeps no timing. Report its result line, whether it is `ibex_sort n=1000 crc=008ea04f sum=940a1720`, and the `real` time that `time` prints, in `docs/notes/m2b-wsl2-icarus-record.md` with its Japanese version. That time plans the Icarus session; it is not a result.
 
 ```sh
 cd <bench>

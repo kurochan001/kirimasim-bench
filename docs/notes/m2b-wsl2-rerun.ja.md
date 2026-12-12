@@ -6,7 +6,8 @@
 
 ## main にいまあるもの
 
-- `main` は `632a427` 以降です。`--measure` の `tools/run_w2.py` は、シミュレータが一つ終わるごとに `results.json` と `summary.md` を書き、最後のシミュレータが終わるまで status を `incomplete` にします。このため再起動のあとも、終わったシミュレータは残ります。
+- `main` は `6d5cec8` 以降です。`--measure` の `tools/run_w2.py` は、シミュレータが一つ終わるごとに `results.json` と `summary.md` を書き、最後のシミュレータが終わるまで status を `incomplete` にします。このため再起動のあとも、終わったシミュレータは残ります。
+- `048abfd` で W2 のテストベンチを直しました。メモリの要求に 1 回おきにしか答えていなかったため、コアが命令を取りこぼしていました。期待する行は `crc=008ea04f` に変わったので、そのコミットより前の W2 のイメージ、検査、計測は使いません。`6d5cec8` で CoreMark のケース `ibex_coremark` を加えましたが、このやり直しには入りません。
 - 承認された順序：Verilator、Lyra、kirimasim を先に動かします。Icarus は計測の後に `--record` を一度だけ動かします。Xezim はこのやり直しには入りません。
 
 ## 作業の順序
@@ -32,12 +33,13 @@ cmake --build --preset release
 build/release/src/driver/kirimasim --version
 ```
 
-3. kirimasim で W2 を一度検査します。失敗したら出力を残し、手順 4 から kirimasim を外します。
+3. 直したテストベンチで、kirimasim と Lyra の W2 を一度検査します。失敗したものは出力を残し、手順 4 から外します。
 
 ```sh
 cd <bench>
 .venv/bin/python tools/run_w2.py --gcc riscv64-unknown-elf-gcc \
-  --exe kirimasim=<kirimasim>/build/release/src/driver/kirimasim --check
+  --exe kirimasim=<kirimasim>/build/release/src/driver/kirimasim \
+  --exe lyra=<lyra>/bazel-bin/lyra --check
 ```
 
 4. `tmux` の中で、Verilator、Lyra、kirimasim をこの順に計測します。`<date>` は計測を始めた日で、たとえば `2026-12-13` です。Ctrl-b d で切り離し、計測が終わるまでマシンで重い作業をしないでください。
@@ -68,7 +70,7 @@ git commit -m "Record the W2 rerun on the WSL2 machine" \
 git push origin handoff/m2a-wsl2
 ```
 
-6. 計測の後に（計測の最中ではなく）、Icarus を count=1000 と `--record` で一度動かします。時間は記録されません。結果の行、それが `ibex_sort n=1000 crc=23b144e7 sum=ec2f8c18` かどうか、`time` が表示する `real` の時間を、`docs/notes/m2b-wsl2-icarus-record.md` とその日本語版に書きます。この時間は Icarus の計測の計画に使うもので、結果ではありません。
+6. 計測の後に（計測の最中ではなく）、Icarus を count=1000 と `--record` で一度動かします。時間は記録されません。結果の行、それが `ibex_sort n=1000 crc=008ea04f sum=940a1720` かどうか、`time` が表示する `real` の時間を、`docs/notes/m2b-wsl2-icarus-record.md` とその日本語版に書きます。この時間は Icarus の計測の計画に使うもので、結果ではありません。
 
 ```sh
 cd <bench>
