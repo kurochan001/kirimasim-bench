@@ -40,9 +40,16 @@ python3 tools/run_w2.py --exe icarus=/path/to/iverilog \
   --out results/<date>-linux-x86_64
 ```
 
-`--record` prints the firmware's result line without comparing it. `--check` runs with `+n=1` and compares the line with `expected_small`. The Ubuntu CI passes this check with GCC 13.2.0, Icarus, Verilator and kirimasim. The count=1000 expected line is also confirmed with Verilator and with Xezim 0.11.7, without keeping a timing. Xezim passes the `+n=1` check on macOS arm64, and Lyra on the maintainer's x86-64 Linux machine. `--measure` runs a warm-up and `--runs` pairs with the count and 1, and writes `results.json` and `summary.md`; it uses the W1 measurement method, and no CI timing is kept.
+`--record` prints the firmware's result line without comparing it. `--check` runs with `+n=1` and compares the line with `expected_small`. The expected lines were recorded again on 2026-12-12, after the testbench fix below, with Verilator 5.054 and GCC 16.2.0 on macOS arm64. Xezim 0.11.7 printed the same lines for 1 and for 1000, and a local Icarus 14.0 (devel) build the same `+n=1` line; no timing was kept. The Ubuntu CI checks the new lines with GCC 13.2.0, Icarus, Verilator, kirimasim and Xezim. `--measure` runs a warm-up and `--runs` pairs with the count and 1, and writes `results.json` and `summary.md`; it uses the W1 measurement method, and no CI timing is kept.
+
+## The testbench fix of 2026-12-12
+
+Until 2026-12-12 both memory ports of the testbench granted every request at once but answered only every other clock. The core expects one answer for each granted request, so it lost instructions from the start: it skipped `addi sp,sp,-128`, so the stack lay above the RAM and the stores to it were dropped. Every simulator printed the same line, because each ran the same RTL and testbench, but that line was not the program's. The CoreMark port found the fault: CoreMark built its list at address 0 and stopped in a trap.
+
+Now each request is answered on the next clock. The expected lines changed from `crc=23b144e7` to `crc=008ea04f`, with the new sums. The lines in [m2b-wsl2-run-result.md](../../docs/notes/m2b-wsl2-run-result.md) and [m2b-wsl2-lyra-result.md](../../docs/notes/m2b-wsl2-lyra-result.md) come from the old testbench and are marked. No W2 timing had been committed.
 
 ## Not confirmed
 
-- Lyra and Xezim pass the `+n=1` check outside CI; whether Xezim passes it in the Ubuntu CI is shown by its first run.
-- The count=1000 Icarus run exceeded the 600 s limit. Its expected line follows from the verified count=1 and count=10 runs and the linear sum, and needs a longer run to confirm.
+- Whether Lyra prints the new lines. It is checked on the maintainer's x86-64 Linux machine, before the measured session.
+- Whether the Ubuntu CI passes the new lines; its next run shows it.
+- The count=1000 Icarus run took longer than the 600 s limit before the fix, and was not run again after it.

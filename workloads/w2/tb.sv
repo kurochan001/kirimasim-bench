@@ -6,6 +6,12 @@
 // fetch is 0x00100080. It passes +n to the firmware at 0x0002000c, prints
 // the firmware's bytes from 0x00020000, and ends on the exit write to
 // 0x00020004.
+//
+// Both memory ports grant each request at once and answer it on the next
+// clock: one answer for each request, so that the core gets back every word
+// it asked for. (Before 2026-12-12 the ports answered only every other clock
+// while granting every request, and the core lost instructions: see
+// workloads/w2/README.md.)
 
 `timescale 1ns/1ps
 
@@ -24,8 +30,6 @@ module top;
   reg [1023:0] image_file;
 
   reg [31:0] mem [0:65535];
-  reg instr_pending = 1'b0;
-  reg data_pending = 1'b0;
   reg instr_rvalid_i = 1'b0;
   reg [31:0] instr_rdata_i = 32'b0;
   reg data_rvalid_i = 1'b0;
@@ -107,29 +111,21 @@ module top;
 
   always @(posedge clk) begin
     if (!rst_ni) begin
-      instr_pending <= 1'b0;
       instr_rvalid_i <= 1'b0;
-    end else if (instr_pending) begin
-      instr_pending <= 1'b0;
-      instr_rvalid_i <= 1'b0;
-    end else if (instr_req_o) begin
-      instr_rdata_i <= mem[(instr_addr_o - 32'h00100000) >> 2];
-      instr_rvalid_i <= 1'b1;
-      instr_pending <= 1'b1;
+    end else begin
+      instr_rvalid_i <= instr_req_o;
+      if (instr_req_o) begin
+        instr_rdata_i <= mem[(instr_addr_o - 32'h00100000) >> 2];
+      end
     end
   end
 
   always @(posedge clk) begin
     if (!rst_ni) begin
-      data_pending <= 1'b0;
       data_rvalid_i <= 1'b0;
-    end else if (data_pending) begin
-      data_pending <= 1'b0;
-      data_rvalid_i <= 1'b0;
-    end else if (data_req_o) begin
-      data_pending <= 1'b1;
-      data_rvalid_i <= 1'b1;
-      if (data_we_o) begin
+    end else begin
+      data_rvalid_i <= data_req_o;
+      if (data_req_o && data_we_o) begin
         if (data_addr_o == 32'h00020000) begin
           $write("%c", data_wdata_o[7:0]);
         end else if (data_addr_o == 32'h00020004) begin
@@ -142,7 +138,7 @@ module top;
             end
           end
         end
-      end else begin
+      end else if (data_req_o) begin
         if (data_addr_o == 32'h00020008) begin
           data_rdata_i <= cycle;
         end else if (data_addr_o == 32'h0002000c) begin

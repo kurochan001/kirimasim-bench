@@ -2,6 +2,8 @@
 
 [日本語](m2b-wsl2-run-result.ja.md) · The English text is the main version; the Japanese version follows it, and where they differ, this text holds.
 
+Marked on 2026-12-12: the W2 testbench of this check lost instructions, so its result line is not that of the firmware. It still shows that the simulators agreed on the same RTL and testbench. See "The testbench fix of 2026-12-12" in [the W2 README](../../workloads/w2/README.md).
+
 ## Environment
 
 - `main` at `3538874`.

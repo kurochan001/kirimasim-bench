@@ -11,13 +11,13 @@ source_repository = "https://github.com/The-OpenROAD-Project/OpenROAD-flow-scrip
 source_commit = "404977691e8496126a607dba4398b91b5a770326"
 source_prefix = "flow/designs/src/ibex"
 testbench = "workloads/w2/tb.sv"
-testbench_sha256 = "9a18a518a69355fab9920d6f88beb8e89dbf7a227001682692ee748669ec3eb7"
+testbench_sha256 = "dc62342b38c222e3fb8fd024cbb9a7200a0b7216a5a9576f44c764c852d52b74"
 count = 1000
 cycles = 100000000
 image_base = 1048576
 image_origin = 1048704
-expected = "ibex_sort n=1000 crc=23b144e7 sum=ec2f8c18"
-expected_small = "ibex_sort n=1 crc=23b144e7 sum=bbe259ff"
+expected = "ibex_sort n=1000 crc=008ea04f sum=940a1720"
+expected_small = "ibex_sort n=1 crc=008ea04f sum=d66b87b4"
 
 [firmware]
 source = "workloads/w2/firmware"

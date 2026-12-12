@@ -40,9 +40,16 @@ python3 tools/run_w2.py --exe icarus=/path/to/iverilog \
   --out results/<date>-linux-x86_64
 ```
 
-`--record` はファームウェアの結果の行を、比較せずに出力します。`--check` は `+n=1` で実行し、`expected_small` の行と比べます。Ubuntu の CI は GCC 13.2.0、Icarus、Verilator、kirimasim でこの確認を通っています。count=1000 の期待行も Verilator と Xezim 0.11.7 で確認済みで、時間は残していません。Xezim は macOS arm64 で、Lyra はメンテナーの x86-64 Linux のマシンで `+n=1` の確認を通っています。`--measure` はウォームアップと、その量と 1 の `--runs` 組を実行し、`results.json` と `summary.md` を書きます。W1 と同じ計測方法を使い、CI の時間は残しません。
+`--record` はファームウェアの結果の行を、比較せずに出力します。`--check` は `+n=1` で実行し、`expected_small` の行と比べます。期待する行は、下に書いたテストベンチの修正のあと、2026-12-12 に macOS arm64 の Verilator 5.054 と GCC 16.2.0 で記録し直しました。Xezim 0.11.7 は 1 と 1000 で同じ行を出し、手元でビルドした Icarus 14.0（devel）も同じ `+n=1` の行を出しました。時間は残していません。Ubuntu の CI は、GCC 13.2.0、Icarus、Verilator、kirimasim、Xezim で新しい行を確かめます。`--measure` はウォームアップと、その量と 1 の `--runs` 組を実行し、`results.json` と `summary.md` を書きます。W1 と同じ計測方法を使い、CI の時間は残しません。
+
+## 2026-12-12 のテストベンチの修正
+
+2026-12-12 まで、テストベンチの二つのメモリのポートは、どの要求もすぐ受け付けていましたが、答えは 2 クロックに 1 回しか返していませんでした。コアは受け付けられた要求ごとに 1 回の答えを待つため、最初から命令を取りこぼしていました。`addi sp,sp,-128` が飛ばされ、スタックは RAM の外に置かれ、そこへの書き込みは捨てられていました。どのシミュレータも同じ RTL とテストベンチを動かしたので同じ行を出していましたが、その行はプログラム本来の行ではありませんでした。この不具合は CoreMark の移植で見つかりました。CoreMark はリストを 0 番地に作り、トラップで止まりました。
+
+今は、どの要求にも次のクロックで答えます。期待する行は `crc=23b144e7` から `crc=008ea04f` に変わり、合計も新しい値になりました。[m2b-wsl2-run-result.ja.md](../../docs/notes/m2b-wsl2-run-result.ja.md) と [m2b-wsl2-lyra-result.ja.md](../../docs/notes/m2b-wsl2-lyra-result.ja.md) の行は古いテストベンチのもので、印を付けました。W2 の時間はまだコミットしていませんでした。
 
 ## 未確認
 
-- Lyra と Xezim は CI の外で `+n=1` の確認を通っています。Ubuntu の CI で Xezim が通るかは、最初の実行で分かります。
-- count=1000 の Icarus 実行は 600 秒の上限を超えました。期待する行は、確認できた count=1 と count=10 の実行と線形な合計から求めています。長い実行で確認する必要があります。
+- Lyra が新しい行を出すか。計測の前に、メンテナーの x86-64 Linux のマシンで確かめます。
+- Ubuntu の CI が新しい行で通るか。次の実行で分かります。
+- count=1000 の Icarus 実行は、修正の前に 600 秒の上限を超えました。修正のあとは実行していません。

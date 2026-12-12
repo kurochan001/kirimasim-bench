@@ -2,6 +2,8 @@
 
 [英語](m2b-wsl2-lyra-result.md) · この日本語は英語の複製です。異なる場合は英語が本体です。
 
+2026-12-12 に印を付けました：この確認で使った W2 のテストベンチは命令を取りこぼしていたため、この結果の行はファームウェアの本来の行ではありません。同じ RTL とテストベンチでシミュレータの結果が一致したことは、今も示しています。[W2 の README](../../workloads/w2/README.ja.md) の「2026-12-12 のテストベンチの修正」を見てください。
+
 `handoff/m2a-wsl2` ブランチの [m2b-wsl2-lyra.md](https://github.com/kurochan001/kirimasim-bench/blob/handoff/m2a-wsl2/docs/notes/m2b-wsl2-lyra.md) で依頼されたチェックは成功しました。
 
 ## 実行したもの
