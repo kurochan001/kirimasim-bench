@@ -27,6 +27,11 @@ simulator = "kirimasim"
 arguments = ["--timescale=1ns/100ps"]
 reason = "Only tb.v has a `timescale, and kirimasim stops when some design elements have one and others do not. The option gives the others the time scale of tb.v."
 
+[[options]]
+simulator = "lyra"
+arguments = ["--timescale=1ns/100ps"]
+reason = "Lyra reads the sources with slang's driver, as kirimasim does, and that front end stops when some design elements have a `timescale and others do not. The option gives the others the time scale of tb.v. Not confirmed on Lyra yet."
+
 [[origin]]
 repository = "https://github.com/XUANTIE-RV/openc910.git"
 commit = "b91c90914c19f114d35c8f6b73408eb241ed847c"

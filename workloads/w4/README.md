@@ -46,7 +46,7 @@ Checked on 2026-12-12 on a macOS arm64 machine, with `+iterations=1`, with kirim
 - OpenTitan on Icarus: Icarus reports a syntax error at an assignment pattern with member names in a `localparam` of a struct type (`ibex_pkg.sv`), and a malformed `` `define `` at a macro argument whose default is a string (`dv_macros.svh`).
 - OpenTitan on Xezim: Xezim stops before the first cycle, and reports an array dimension of size zero from an indexed part-select of zero width.
 - VeeR-EH2 on Xezim: with `hello`, Xezim prints nothing after its banner for more than ten minutes. A sample of the process shows it in its event loop.
-- Lyra has no W4 model yet: which options it takes for include folders and defines is not confirmed.
+- Lyra: the runner has a model of it since 2026-12-12. At the pinned commit, Lyra's `src/lyra/cli/main.cpp` registers the standard options of slang's driver, as kirimasim does, so Lyra gets the same `-I`, `-D` and `--single-unit`, and C910 gets `--timescale=1ns/100ps` on it too. Lyra runs only on x86-64 Linux, so it has not run W4 yet; its first check runs on the maintainer's Linux machine, as for W2.
 - The cycle counts with `+iterations=1` agree within one cycle: C906 `memcpy` 19,222 on Verilator and Icarus and 19,221 on kirimasim and Xezim; C910 `memcpy` 10,197 and 10,196; VeeR-EL2 `dhry` 16,751 on both. In stage 2, XuanTie-E902 `memcpy` 24,100 on Verilator and Icarus and 24,099 on kirimasim and Xezim; XuanTie-E906 `memcpy` 32,170 and 32,169; VeeR-EH1 `dhry` 13,990 on Verilator and Xezim. OpenTitan (`sha` 433,515, `aes` 428,316, `rsa` 440,313) and VeeR-EH2 (`dhry` 12,820, `dhry_mt` 13,662) ran on Verilator alone. At RTLMeter's counts Verilator gives `expectedCycles` exactly for all eleven measured tests.
 - OpenTitan and VeeR-EH2 run on Verilator alone, so a session has only a two-state table for them.
 
@@ -86,6 +86,7 @@ The runner gives each simulator the same files, include folders and defines, wit
 - Icarus Verilog: `iverilog -g2012 -s <top>`, then `vvp -n`.
 - Verilator: `--binary --timing --threads 1 -Wno-fatal`, as in W1 and W2. The descriptor's own options of Verilator, `--autoflush` and lint options, are not used (P7).
 - Xezim: `--no-cache --max-time 1000s -s <top>`, as in W1 and W2.
+- Lyra: `build --top <top> --single-unit`, then the program that it writes, as in W2.
 
 No simulator gets an option that changes initial values, such as `XEZIM_INIT_ZERO=1` (P7). VeeR-EL2, VeeR-EH1, VeeR-EH2 and OpenTitan get the define `VERILATOR` on every simulator: RTLMeter's copies run on Verilator, which defines it, and the code then leaves out parts that Verilator does not run, such as a class with constraints, `std::randomize` and some assertions. So every simulator runs the code that Verilator runs (P7 A). Each list gives the reason for its design.
 
@@ -93,6 +94,7 @@ No simulator gets an option that changes initial values, such as `XEZIM_INIT_ZER
 
 ```sh
 python3 tools/run_w4.py --exe verilator=/path/to/verilator --record
+python3 tools/run_w4.py --exe lyra=/path/to/lyra --check
 python3 tools/run_w4.py --exe kirimasim=/path/to/kirimasim --exe icarus=/path/to/iverilog \
   --exe verilator=/path/to/verilator --exe xezim=/path/to/xezim --check
 python3 tools/run_w4.py --exe ... --measure --runs 5 --out results/<date>-linux-x86_64-w4
@@ -107,7 +109,7 @@ The `dhry` tests of VeeR-EL2, VeeR-EH1 and VeeR-EH2, and `dhry_mt` of VeeR-EH2, 
 ## Not confirmed
 
 - Whether every simulator gives the expected cycles at RTLMeter's counts, and how long that takes: the trials ran `+iterations=1`, and Verilator alone ran the full counts. The first measured session shows it.
-- Whether Lyra runs the designs, and with which options: its documentation and a run on the maintainer's Linux machine show it.
+- Whether Lyra runs the designs with these options, and whether C910 needs `--timescale` on it: a `--check` on the maintainer's Linux machine shows it.
 - The licence of each prebuilt program, and of Dhrystone 2.1 (see the proposal).
 - Where Xezim 0.11.7 stops with VeeR-EH2, and which array its error with OpenTitan names: a run with more of Xezim's diagnostics shows it.
 - Whether the pinned Icarus 13.0 passes XuanTie-E902 and XuanTie-E906, and whether the W4 leg of the Ubuntu CI fits its limit of 120 minutes: the first run of that leg shows it.

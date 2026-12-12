@@ -46,7 +46,7 @@
 - Icarus での OpenTitan：Icarus は、構造体の型の `localparam` にあるメンバーの名前を使う代入パターン（`ibex_pkg.sv`）で構文エラーを、文字列を既定値に持つマクロの引数（`dv_macros.svh`）で不正な `` `define `` を報告します。
 - Xezim での OpenTitan：Xezim は最初のサイクルの前に止まり、幅 0 のインデックス付き部分選択から、大きさ 0 の配列の次元ができたと報告します。
 - Xezim での VeeR-EH2：`hello` で、Xezim は版の表示のあと 10 分を超えて何も出しません。プロセスのサンプルでは、イベントループの中にいます。
-- Lyra にはまだ W4 のモデルがありません。include のフォルダと define にどのオプションを取るかが未確認です。
+- Lyra：2026-12-12 から、実行ツールに Lyra のモデルがあります。固定したコミットの Lyra の `src/lyra/cli/main.cpp` は、kirimasim と同じく slang のドライバーの標準のオプションを登録しています。そこで Lyra にも同じ `-I`、`-D`、`--single-unit` を渡し、C910 には `--timescale=1ns/100ps` も渡します。Lyra は x86-64 の Linux でしか動かないので、まだ W4 を動かしていません。最初の確認は、W2 と同じくメンテナーの Linux マシンで行います。
 - `+iterations=1` のサイクル数は 1 サイクルの違いの中で一致します。C906 の `memcpy` は Verilator と Icarus で 19,222、kirimasim と Xezim で 19,221。C910 の `memcpy` は 10,197 と 10,196。VeeR-EL2 の `dhry` は両方で 16,751 です。第 2 段では、XuanTie-E902 の `memcpy` は Verilator と Icarus で 24,100、kirimasim と Xezim で 24,099。XuanTie-E906 の `memcpy` は 32,170 と 32,169。VeeR-EH1 の `dhry` は Verilator と Xezim で 13,990 です。OpenTitan（`sha` 433,515、`aes` 428,316、`rsa` 440,313）と VeeR-EH2（`dhry` 12,820、`dhry_mt` 13,662）は Verilator だけで動きました。RTLMeter の量では、Verilator は計測する 11 のテストすべてで `expectedCycles` とちょうど同じ数を出します。
 - OpenTitan と VeeR-EH2 は Verilator だけで動くので、計測ではこの 2 つには 2 値の表しかありません。
 
@@ -86,6 +86,7 @@ RTLMeter のトップのモジュールはすべて `__rtlmeter_top_include.vh` 
 - Icarus Verilog：`iverilog -g2012 -s <top>` のあと `vvp -n`。
 - Verilator：W1 と W2 と同じく `--binary --timing --threads 1 -Wno-fatal`。descriptor にある Verilator 自身のオプション（`--autoflush` と lint のオプション）は使いません（P7）。
 - Xezim：W1 と W2 と同じく `--no-cache --max-time 1000s -s <top>`。
+- Lyra：W2 と同じく `build --top <top> --single-unit` のあと、それが書いたプログラム。
 
 `XEZIM_INIT_ZERO=1` のような、初期値を変えるオプションは、どのシミュレータにも渡しません（P7）。VeeR-EL2、VeeR-EH1、VeeR-EH2、OpenTitan には、すべてのシミュレータで define の `VERILATOR` を渡します。RTLMeter の写しは Verilator で動き、Verilator はこれを定義します。そのときコードは、制約を持つクラス、`std::randomize`、一部のアサーションなど、Verilator が動かさない部分を外します。こうして、どのシミュレータも Verilator が動かすコードを動かします（P7 の A）。各一覧に、その設計での理由を書いてあります。
 
@@ -93,6 +94,7 @@ RTLMeter のトップのモジュールはすべて `__rtlmeter_top_include.vh` 
 
 ```sh
 python3 tools/run_w4.py --exe verilator=/path/to/verilator --record
+python3 tools/run_w4.py --exe lyra=/path/to/lyra --check
 python3 tools/run_w4.py --exe kirimasim=/path/to/kirimasim --exe icarus=/path/to/iverilog \
   --exe verilator=/path/to/verilator --exe xezim=/path/to/xezim --check
 python3 tools/run_w4.py --exe ... --measure --runs 5 --out results/<date>-linux-x86_64-w4
@@ -107,7 +109,7 @@ VeeR-EL2、VeeR-EH1、VeeR-EH2 の `dhry` と、VeeR-EH2 の `dhry_mt` のテス
 ## 未確認
 
 - RTLMeter の量で、すべてのシミュレータが期待するサイクル数を出すか、それにどれだけかかるか。試行は `+iterations=1` で動かし、全部の量を動かしたのは Verilator だけです。最初の計測で分かります。
-- Lyra が設計を動かせるか、どのオプションでか。その文書と、メンテナーの Linux マシンでの実行で分かります。
+- Lyra がこのオプションで設計を動かせるか、C910 に `--timescale` が要るか。メンテナーの Linux マシンでの `--check` で分かります。
 - ビルド済みの各プログラムと、Dhrystone 2.1 のライセンス（提案を見てください）。
 - Xezim 0.11.7 が VeeR-EH2 でどこで止まるか、OpenTitan でのエラーがどの配列のものか。Xezim の診断をもっと出して動かせば分かります。
 - 固定した版の Icarus 13.0 が XuanTie-E902 と XuanTie-E906 を通るか、Ubuntu の CI の W4 の脚が上限の 120 分に収まるか。その脚の最初の実行で分かります。

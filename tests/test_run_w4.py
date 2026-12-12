@@ -100,6 +100,12 @@ class ModelTests(unittest.TestCase):
             steps, start = run_w4.model("xezim", "xezim", config, given, work)
             self.assertIsNone(steps)
             self.assertEqual(start[-1], str(run_w4.COUNTER))
+            steps, start = run_w4.model("lyra", "/l/lyra", config, given, work)
+            self.assertEqual(steps[0][:5], ["/l/lyra", "build", "--top", "tb", "--single-unit"])
+            self.assertIn(f"-I{run_w4.RTL}", steps[0])
+            self.assertIn("-D__RTLMETER_MAIN_CLOCK=tb.clk", steps[0])
+            self.assertEqual(steps[0][-1], str(run_w4.COUNTER))
+            self.assertEqual(start, [str(work / "program")])
             with self.assertRaises(SystemExit):
                 run_w4.model("other", "x", config, given, work)
 

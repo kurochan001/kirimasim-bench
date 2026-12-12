@@ -157,6 +157,12 @@ def model(tool: str, exe: str, config: dict, given: SimpleNamespace, work: Path)
     if tool == "xezim":
         xezim = RUN_SESSION.adapter("xezim")
         return None, [exe, *xezim.OPTIONS, "-s", given.top, *common]
+    if tool == "lyra":
+        # Lyra reads its sources with slang's driver, as kirimasim does, so it
+        # takes the same -I, -D and --single-unit; as in W2, it builds a program.
+        program = work / "program"
+        return [[exe, "build", "--top", given.top, "--single-unit", "--cache-dir", str(work / "cache"),
+                 "-o", str(program), *common]], [str(program)]
     raise SystemExit(f"no W4 model for {tool}")
 
 
