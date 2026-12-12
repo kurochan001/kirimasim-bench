@@ -82,7 +82,7 @@ python3 tools/run_w4.py \
 - `--check` runs the same and compares the line and the cycle count; CI uses this.
 - `--measure` times the tests that have a count, at RTLMeter's count, and writes `results.json` and `summary.md`, with the four-state and the two-state simulators in separate tables.
 - `--list workloads/w4/<design>.toml` chooses designs, and `--only <case>` cases, such as `xuantie_c906_memcpy`.
-- The `dhry` test of VeeR-EL2 runs Dhrystone 2.1; only the simulators' seconds and memory are reported, never DMIPS or another Dhrystone figure.
+- The `dhry` tests of the VeeR cores and `dhry_mt` of VeeR-EH2 run Dhrystone 2.1; only the simulators' seconds and memory are reported, never DMIPS or another Dhrystone figure.
 
 ## What the runner records
 

@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md) · This English text is the main version; the Japanese version follows it, and where they differ, this text holds.
 
-Each folder named `<date>-<platform>` is one measured session. The date is the day of the run, and the platform is the operating system and architecture, for example `2026-12-08-linux-x86_64`. A W2 session of the CoreMark case adds `-coremark`, and its summary starts with EEMBC's trademark notice. A W4 session adds `-w4`; its summary starts with the notice of the Dhrystone test.
+Each folder named `<date>-<platform>` is one measured session. The date is the day of the run, and the platform is the operating system and architecture, for example `2026-12-08-linux-x86_64`. A W2 session of the CoreMark case adds `-coremark`, and its summary starts with EEMBC's trademark notice. A W4 session adds `-w4`; its summary starts with the notices of the design lists that it measured, such as the one on Dhrystone.
 
 ## Files
 

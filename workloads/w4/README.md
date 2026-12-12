@@ -4,33 +4,51 @@
 
 This directory holds the design lists of W4 and the cycle counter that its runs use ([proposal](../../docs/notes/rtlmeter-proposal.md), approved on 2026-12-12). The designs, their testbenches and their prebuilt programs come from Verilator's RTLMeter, <https://github.com/verilator/rtlmeter>, at `426a12ccd3bd78dbdfe6ea2785a0f1c301eca2c0`. They are fetched from that commit and checked by SHA-256; no file of them is copied here.
 
-## The designs of stage 1
+## The designs
 
-| List | Design | Licence | Measured test | Count | Expected cycles |
-| --- | --- | --- | --- | --- | --- |
-| `xuantie_c906.toml` | XuanTie-C906 | Apache-2.0 | `memcpy` | 7,000 | 2,694,375 |
-| `xuantie_c910.toml` | XuanTie-C910 | Apache-2.0 | `memcpy` | 900 | 232,771 |
-| `veer_el2.toml` | VeeR-EL2, configuration `default` | Apache-2.0 | `dhry` | 17,500 | 5,984,259 |
+| List | Design | Stage | Licence | Measured tests | Count | Expected cycles |
+| --- | --- | --- | --- | --- | --- | --- |
+| `xuantie_c906.toml` | XuanTie-C906 | 1 | Apache-2.0 | `memcpy` | 7,000 | 2,694,375 |
+| `xuantie_c910.toml` | XuanTie-C910 | 1 | Apache-2.0 | `memcpy` | 900 | 232,771 |
+| `veer_el2.toml` | VeeR-EL2, configuration `default` | 1 | Apache-2.0 | `dhry` | 17,500 | 5,984,259 |
+| `opentitan.toml` | OpenTitan | 2 | Apache-2.0 and SHL-0.51 | `sha`; `aes`; `rsa` | 3 each | 679,627; 665,044; 700,037 |
+| `veer_eh1.toml` | VeeR-EH1, configuration `default` | 2 | Apache-2.0 | `dhry` | 38,000 | 11,338,857 |
+| `veer_eh2.toml` | VeeR-EH2, configuration `default` | 2 | Apache-2.0 | `dhry`; `dhry_mt` | 7,700; 6,300 | 1,945,683; 1,872,247 |
+| `xuantie_e902.toml` | XuanTie-E902 | 2 | Apache-2.0 | `memcpy` | 60,000 | 54,683,189 |
+| `xuantie_e906.toml` | XuanTie-E906 | 2 | Apache-2.0 | `memcpy` | 21,000 | 15,445,464 |
 
 - The count and the expected cycles are RTLMeter's own, from each descriptor.
 - Each list also has the test `hello`, which takes no count and is only checked, never measured.
-- The licence files that each descriptor names were read at the pinned commit on 2026-12-12: each is the Apache License 2.0. A search of the three design folders found no text of the GPL, the LGPL, the EUPL or the Solderpad licence. Each list names the design's origin repository and commit.
+- The licence files that each descriptor names were read at the pinned commit on 2026-12-12: each is the Apache License 2.0. A search of the eight design folders found no text of the GPL, the LGPL or the EUPL. Each list names the design's origin repository and commit.
+- Ten files of OpenTitan's debug module (`dm_*.sv`, `dmi_*.sv` and `debug_rom*.sv`) carry the Solderpad Hardware License 0.51 in their headers. That licence was read on 2026-12-12: it is based on the Apache License 2.0, does not take effect by an agreement, and lets a licensee treat the work as licensed under the Apache License 2.0. No other design folder names it.
+- The descriptors of stage 2 list no C++ files, and a search of their folders found no `import "DPI-C"`.
 
 ## The simulators
 
-Checked on 2026-12-12 on a macOS arm64 machine, with `+iterations=1`, with kirimasim 0.6.1, a local Icarus Verilog 14.0 (devel) build, Verilator 5.054 and Xezim 0.11.7. On 2026-12-12 the Ubuntu CI passed the same check with the pinned Icarus 13.0, Verilator 5.054, kirimasim 0.6.1 and Xezim 0.11.7, with the same cycle counts, within the job's limit of 120 minutes.
+Checked on 2026-12-12 on a macOS arm64 machine, with `+iterations=1`, with kirimasim 0.6.1, a local Icarus Verilog 14.0 (devel) build, Verilator 5.054 and Xezim 0.11.7. On 2026-12-12 the Ubuntu CI passed the same check of stage 1 with the pinned Icarus 13.0, Verilator 5.054, kirimasim 0.6.1 and Xezim 0.11.7, with the same cycle counts, within the job's limit of 120 minutes. W4 now has a leg of its own in the Ubuntu CI, so that it has that limit to itself.
 
 | Design | kirimasim 0.6.1 | Icarus Verilog | Verilator | Xezim 0.11.7 |
 | --- | --- | --- | --- | --- |
 | XuanTie-C906 | Runs | Runs | Runs | Runs |
 | XuanTie-C910 | Runs, with `--timescale=1ns/100ps` | Runs | Runs | Runs |
 | VeeR-EL2 | Skipped | Skipped | Runs | Runs |
+| OpenTitan | Skipped | Skipped | Runs | Skipped |
+| VeeR-EH1 | Skipped | Skipped | Runs | Runs |
+| VeeR-EH2 | Skipped | Skipped | Runs | Skipped |
+| XuanTie-E902 | Runs | Runs | Runs | Runs |
+| XuanTie-E906 | Runs | Runs | Runs | Runs |
 
 - C910: only `tb.v` has a `` `timescale ``, and kirimasim stops when some design elements have one and others do not. The option gives the others the time scale of `tb.v`.
-- VeeR-EL2 on kirimasim: the testbench reads the program with `$readmemh` into an associative array, which kirimasim 0.6.1 does not implement.
-- VeeR-EL2 on Icarus: Icarus reports syntax errors at assignment patterns with `default:`, in a `localparam int` array of `el2_pic_ctrl.sv` and in the testbench.
+- VeeR-EL2, VeeR-EH1 and VeeR-EH2 on kirimasim: the testbenches read the program with `$readmemh` into an associative array, which kirimasim 0.6.1 does not implement.
+- VeeR-EL2 and VeeR-EH1 on Icarus: Icarus reports syntax errors at assignment patterns with `default:`, in a `localparam int` array of `el2_pic_ctrl.sv` and of `pic_ctrl.sv`, and in the testbench of VeeR-EL2.
+- VeeR-EH2 on Icarus: Icarus reports a syntax error at the parameter `pt` of a struct type, which an assignment pattern with member names sets (`eh2_param.vh`).
+- OpenTitan on kirimasim: kirimasim stops where `scanmode`, an implicit net of one bit, is connected to the port `scanmode_i` of the enum type `mubi4_t` without a cast. With `--compat=vcs`, which W4 does not use, it stops instead at a part-select whose lower bound calls the function `prim_util_pkg::vbits`, which it reports as not implemented.
+- OpenTitan on Icarus: Icarus reports a syntax error at an assignment pattern with member names in a `localparam` of a struct type (`ibex_pkg.sv`), and a malformed `` `define `` at a macro argument whose default is a string (`dv_macros.svh`).
+- OpenTitan on Xezim: Xezim stops before the first cycle, and reports an array dimension of size zero from an indexed part-select of zero width.
+- VeeR-EH2 on Xezim: with `hello`, Xezim prints nothing after its banner for more than ten minutes. A sample of the process shows it in its event loop.
 - Lyra has no W4 model yet: which options it takes for include folders and defines is not confirmed.
-- The cycle counts with `+iterations=1` agree within one cycle: C906 `memcpy` 19,222 on Verilator and Icarus and 19,221 on kirimasim and Xezim; C910 `memcpy` 10,197 and 10,196; VeeR-EL2 `dhry` 16,751 on both. At RTLMeter's counts Verilator gives `expectedCycles` exactly for all three.
+- The cycle counts with `+iterations=1` agree within one cycle: C906 `memcpy` 19,222 on Verilator and Icarus and 19,221 on kirimasim and Xezim; C910 `memcpy` 10,197 and 10,196; VeeR-EL2 `dhry` 16,751 on both. In stage 2, XuanTie-E902 `memcpy` 24,100 on Verilator and Icarus and 24,099 on kirimasim and Xezim; XuanTie-E906 `memcpy` 32,170 and 32,169; VeeR-EH1 `dhry` 13,990 on Verilator and Xezim. OpenTitan (`sha` 433,515, `aes` 428,316, `rsa` 440,313) and VeeR-EH2 (`dhry` 12,820, `dhry_mt` 13,662) ran on Verilator alone. At RTLMeter's counts Verilator gives `expectedCycles` exactly for all eleven measured tests.
+- OpenTitan and VeeR-EH2 run on Verilator alone, so a session has only a two-state table for them.
 
 ## The lists
 
@@ -69,7 +87,7 @@ The runner gives each simulator the same files, include folders and defines, wit
 - Verilator: `--binary --timing --threads 1 -Wno-fatal`, as in W1 and W2. The descriptor's own options of Verilator, `--autoflush` and lint options, are not used (P7).
 - Xezim: `--no-cache --max-time 1000s -s <top>`, as in W1 and W2.
 
-No simulator gets an option that changes initial values, such as `XEZIM_INIT_ZERO=1` (P7). VeeR-EL2 gets the define `VERILATOR` on every simulator: RTLMeter's copy runs on Verilator, which defines it, and the testbench then leaves out a class with constraints and the task `init_iccm`, so every simulator runs the code that Verilator runs (P7 A).
+No simulator gets an option that changes initial values, such as `XEZIM_INIT_ZERO=1` (P7). VeeR-EL2, VeeR-EH1, VeeR-EH2 and OpenTitan get the define `VERILATOR` on every simulator: RTLMeter's copies run on Verilator, which defines it, and the code then leaves out parts that Verilator does not run, such as a class with constraints, `std::randomize` and some assertions. So every simulator runs the code that Verilator runs (P7 A). Each list gives the reason for its design.
 
 ## Run
 
@@ -84,10 +102,12 @@ The runner writes `results.json` and `summary.md` after each case. Each run's cy
 
 ## Dhrystone
 
-The `dhry` test of VeeR-EL2 runs a program image of Dhrystone 2.1 that RTLMeter provides. Only the simulators' seconds and memory are reported, never DMIPS or another Dhrystone figure, and a W4 summary starts with that notice. The Dhrystone source in VeeR-EL2's own repository has no licence line (P5 A).
+The `dhry` tests of VeeR-EL2, VeeR-EH1 and VeeR-EH2, and `dhry_mt` of VeeR-EH2, run program images of Dhrystone 2.1 that RTLMeter provides. Only the simulators' seconds and memory are reported, never DMIPS or another Dhrystone figure, and a W4 summary starts with that notice. The Dhrystone sources in the repositories of the three cores have no licence line (P5 A); for VeeR-EH1 and VeeR-EH2 this was checked on 2026-12-12 at the commits that `origin` names.
 
 ## Not confirmed
 
 - Whether every simulator gives the expected cycles at RTLMeter's counts, and how long that takes: the trials ran `+iterations=1`, and Verilator alone ran the full counts. The first measured session shows it.
 - Whether Lyra runs the designs, and with which options: its documentation and a run on the maintainer's Linux machine show it.
 - The licence of each prebuilt program, and of Dhrystone 2.1 (see the proposal).
+- Where Xezim 0.11.7 stops with VeeR-EH2, and which array its error with OpenTitan names: a run with more of Xezim's diagnostics shows it.
+- Whether the pinned Icarus 13.0 passes XuanTie-E902 and XuanTie-E906, and whether the W4 leg of the Ubuntu CI fits its limit of 120 minutes: the first run of that leg shows it.

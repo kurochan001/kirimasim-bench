@@ -1,0 +1,2691 @@
+# A design of W4 (docs/notes/rtlmeter-proposal.md), from RTLMeter at the
+# pinned commit. tools/w4_list.py writes this file from the design's
+# descriptor.yaml; it keeps the settings above [[origin]] that are ours
+# (the keys before descriptor_sha256, [[defines]], [[options]], [[skip]],
+# and the names and cycles_small of [[tests]]), and tools/check_lists.py
+# checks it.
+
+schema = 1
+kind = "rtlmeter"
+name = "opentitan"
+design = "OpenTitan"
+configuration = "default"
+repository = "https://github.com/verilator/rtlmeter.git"
+commit = "426a12ccd3bd78dbdfe6ea2785a0f1c301eca2c0"
+licence = "Apache-2.0 AND SHL-0.51"
+pass_lines = ["SW TEST PASSED", "TEST PASSED CHECKS"]
+notice = "Ten files of the debug module (dm_*.sv, dmi_*.sv and debug_rom*.sv) carry the Solderpad Hardware License 0.51 in their headers; the other files carry the Apache License 2.0. The Solderpad Hardware License 0.51 is based on the Apache License 2.0, and lets a licensee treat the work as licensed under it."
+descriptor_sha256 = "cb22ab3ea48379de227515b722b3621046a233d9f57972a72d782d8cb405972f"
+post_hook = { path = "tests/post.bash", sha256 = "dc8c6eb77e25f6cb595db7ed78d745319a6f746861329bd3e8098bdad324816b" }
+top = "chip_sim_tb"
+main_clock = "chip_sim_tb.clk_i"
+verilog_defines = ["AST_BYPASS_CLK=1", "PRIM_DEFAULT_IMPL=prim_pkg::ImplGeneric", "RVFI=1", "VERILATOR_TEST_STATUS_ADDR=1092550784", "RV_CORE_IBEX_SIM_SRAM=1", "DISABLE_PRIM_CDC_RAND_DELAY=1"]
+# The descriptor's options of Verilator, kept to show what they were; W4 does not use them (P7).
+verilator_arguments = ["--unroll-count", "512", "--autoflush", "-Wno-COMBDLY", "-Wno-ENUMVALUE"]
+
+[[defines]]
+name = "VERILATOR"
+reason = "RTLMeter's copy runs on Verilator, which defines VERILATOR. prim_assert.sv then takes dummy macros for the assertions, and some files leave out their properties. Defined for every simulator, so that each runs the code that Verilator runs (P7 A)."
+
+[[skip]]
+simulator = "kirimasim"
+reason = "kirimasim 0.6.1 stops at chip_earlgrey_verilator.sv, line 596, where scanmode, an implicit net of one bit, is connected to the port scanmode_i of the enum type mubi4_t without a cast. With --compat=vcs, which W4 does not use, it stops instead at tlul_adapter_sram.sv, line 414, at a part-select whose lower bound calls the function prim_util_pkg::vbits, which it reports as not implemented."
+
+[[skip]]
+simulator = "icarus"
+reason = "Icarus Verilog reports a syntax error at an assignment pattern with member names, in a localparam of a struct type (ibex_pkg.sv, line 326), and a malformed `define at a macro argument whose default is a string (dv_macros.svh, line 505)."
+
+[[skip]]
+simulator = "xezim"
+reason = "Xezim 0.11.7 stops before the first cycle with \"array 'mem' dimension size must be greater than zero\", from an indexed part-select of zero width. Which instance it comes from is not confirmed."
+
+[[origin]]
+repository = "https://github.com/lowRISC/opentitan.git"
+commit = "a9e85dc63159e780b3640ecbfd965578deeb39b6"
+licences = ["LICENSE-OpenTitan"]
+
+[[licence_files]]
+path = "LICENSE-OpenTitan"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+
+[[tests]]
+name = "hello"
+expected_cycles = 102709
+files = [
+  { path = "tests/rom.vmem", sha256 = "791ed196c3ce7addc70bb90af131ecbd7208337cd6c40cdeb385400267776553" },
+  { path = "tests/otp.vmem", sha256 = "8faf81be004461fb41ae61aff650c244116eadd9f2c871c3259ab08138ee579d" },
+  { path = "tests/hello/flash0.vmem", sha256 = "d37cf93bed3919a35db5552c966794c8b706839d081c30af4af8b958cbf23cef" },
+]
+
+[[tests]]
+name = "sha"
+count = 3
+expected_cycles = 679627
+cycles_small = 433515
+files = [
+  { path = "tests/rom.vmem", sha256 = "791ed196c3ce7addc70bb90af131ecbd7208337cd6c40cdeb385400267776553" },
+  { path = "tests/otp.vmem", sha256 = "8faf81be004461fb41ae61aff650c244116eadd9f2c871c3259ab08138ee579d" },
+  { path = "tests/sha/flash0.vmem", sha256 = "79e90b37f138d3fd22767afec2e2d16e062dfd97f954674d05920f0e61490ae0" },
+]
+
+[[tests]]
+name = "aes"
+count = 3
+expected_cycles = 665044
+cycles_small = 428316
+files = [
+  { path = "tests/rom.vmem", sha256 = "791ed196c3ce7addc70bb90af131ecbd7208337cd6c40cdeb385400267776553" },
+  { path = "tests/otp.vmem", sha256 = "8faf81be004461fb41ae61aff650c244116eadd9f2c871c3259ab08138ee579d" },
+  { path = "tests/aes/flash0.vmem", sha256 = "46898fa1d5d8d7dc44d967dee51e6e8c733592b266eba66d8458a2cb4f14db56" },
+]
+
+[[tests]]
+name = "rsa"
+count = 3
+expected_cycles = 700037
+cycles_small = 440313
+files = [
+  { path = "tests/rom.vmem", sha256 = "791ed196c3ce7addc70bb90af131ecbd7208337cd6c40cdeb385400267776553" },
+  { path = "tests/otp.vmem", sha256 = "8faf81be004461fb41ae61aff650c244116eadd9f2c871c3259ab08138ee579d" },
+  { path = "tests/rsa/flash0.vmem", sha256 = "db4cc7a7dbbe03cfdb67d57462a92100f589b5d1a7c467cfcb84b4379c057375" },
+]
+
+[[includes]]
+path = "src/dv_fcov_macros.svh"
+sha256 = "a0e35b9a40a333ef166d9006f18666ed287be0e63aa65def697cfee840383cee"
+
+[[includes]]
+path = "src/dv_macros.svh"
+sha256 = "3eccad23f641790a84ea335a479068d26424bd2c771f42793535cac354bc39eb"
+
+[[includes]]
+path = "src/prim_assert_dummy_macros.svh"
+sha256 = "cac4a930105da662547de873f0b80246074fb22df9a398663e1c8ac3e7998218"
+
+[[includes]]
+path = "src/prim_assert_sec_cm.svh"
+sha256 = "333d58da2e871e629937011952007edc964d964383be8c9bfe0828df36b354ac"
+
+[[includes]]
+path = "src/prim_assert.sv"
+sha256 = "85ffe1065559b4810bd1e6107360f503bafb26febbdaba78b4e9ab8ed951a4f7"
+
+[[includes]]
+path = "src/prim_fifo_assert.svh"
+sha256 = "9cd4f9edd759567ff6941618477117765e44e810627480b89f41211ea8ba8517"
+
+[[includes]]
+path = "src/prim_flop_macros.sv"
+sha256 = "2e8e6c2ee484899ae5d0020eaf0c9732c31537c60c30cb2a0a0acd2e92baee03"
+
+[[includes]]
+path = "src/prim_util_get_scramble_params.svh"
+sha256 = "827cfe69062e975e9acc9c15c306c92c41e1d0d487cd197b1350d8bcdb62cca1"
+
+[[includes]]
+path = "src/prim_util_memload.svh"
+sha256 = "9484798c23f4f441e9e454677429af14bcefcad2d10f74d099acbe4b39475da3"
+
+[[sources]]
+path = "src/jtag_id_pkg.sv"
+sha256 = "bae993860f634e4242584747e9f37c48502051dbea62c77857d69e349f08f47d"
+
+[[sources]]
+path = "src/top_pkg.sv"
+sha256 = "b960af10bc958e7f106fb9192bbb5d0c37eddf0159882acf92ca32a228624107"
+
+[[sources]]
+path = "src/ibex_pkg.sv"
+sha256 = "4f957bacc96457409dfa084d07d9321853b606cd67dd7946966d30a3aea53133"
+
+[[sources]]
+path = "src/entropy_src_ack_sm_pkg.sv"
+sha256 = "3511a336374d3348942f77ff27332987ff10ea19d6e50d5c6f5ff98b16a4f344"
+
+[[sources]]
+path = "src/entropy_src_main_sm_pkg.sv"
+sha256 = "b61b7244c9d414c4bd9c0f0be497ca3b2c505efc9734ee70145d3e9039133f67"
+
+[[sources]]
+path = "src/entropy_src_pkg.sv"
+sha256 = "c2b88d9eefa3674a9f97d2e7d57f0f5eb8527cc5bab1f8564aceac48ffc6348e"
+
+[[sources]]
+path = "src/i2c_pkg.sv"
+sha256 = "5dee776e2d3aa96c8f9b53509103f12b3050818f948b04a2145d0fea26bc3035"
+
+[[sources]]
+path = "src/jtag_pkg.sv"
+sha256 = "5706a040cc94e01c3b91105e98fc025825f50f5c9a4a5216ad4cab2e4cba17b6"
+
+[[sources]]
+path = "src/spi_device_reg_pkg.sv"
+sha256 = "8f7d517a480baa3738902207b53dba94273926f60a58a26d851d52bb7e0fea68"
+
+[[sources]]
+path = "src/spi_device_pkg.sv"
+sha256 = "85b193d11f905412e59b616757a3c604235fc9df6305570a96e99ab827b07898"
+
+[[sources]]
+path = "src/usbdev_pkg.sv"
+sha256 = "1cd4e0d300607cfa5fbcd1059b42d8081279c34e778a5cbf88a247bef9e87d11"
+
+[[sources]]
+path = "src/prim_pkg.sv"
+sha256 = "3ab59213ab4be26c94591bf24055486dfb0c37fb990d38e71ac85ee9b2893b41"
+
+[[sources]]
+path = "src/prim_otp_cfg_pkg.sv"
+sha256 = "dc1e55e7b627f61cf45b88308f5fac3f4a61dbe452b187893ac549a671f55c3c"
+
+[[sources]]
+path = "src/prim_ram_1p_pkg.sv"
+sha256 = "c19507a6d8f38a0a8db0a01ed1bf26dd56eb03dc0e2638eba0cdbc8ce68b1bd8"
+
+[[sources]]
+path = "src/prim_ram_2p_pkg.sv"
+sha256 = "1f12798008c2467b755b17f694aeec38c4d9a44006f396f28d027baa29462946"
+
+[[sources]]
+path = "src/prim_rom_pkg.sv"
+sha256 = "262a631ab5dc148945a0cda36ed4aa6b4f9bd9957ad984c12bd9979644378384"
+
+[[sources]]
+path = "src/prim_xilinx_pkg.sv"
+sha256 = "1ebdd27f0bffbf06f28bbcfe2c057e49db812cb96010532097d840cceda657ea"
+
+[[sources]]
+path = "src/top_earlgrey_pkg.sv"
+sha256 = "4465bc8a03d052157d11ad54bfd97ad7edda9115d072f512fa7e13d0ef8955e9"
+
+[[sources]]
+path = "src/sw_test_status_pkg.sv"
+sha256 = "da10c2e828cb5d67fc2c3f24c7a736d1d0fa0e84f7ec9c04ce0320fde856c1eb"
+
+[[sources]]
+path = "src/sw_test_status_if.sv"
+sha256 = "9a7e75e055b969683b588a55d558fa0d3668902a895fed43d2974eeee6b9d397"
+
+[[sources]]
+path = "src/rv_core_ibex_pkg.sv"
+sha256 = "f133ae5b59ef4d10f2cf9ba67bcb62c7c56defde7aa57c26e143d289cbabef73"
+
+[[sources]]
+path = "src/ibex_pmp_reset_pkg.sv"
+sha256 = "138d94588a38f7e59c76f88d59e56a24beab7493f67152e9cd6fa84a79c74211"
+
+[[sources]]
+path = "src/prim_cipher_pkg.sv"
+sha256 = "9cd66bdbc64020e3fe1f14a5baee30a93609b7887a9d21df7991929087b0973f"
+
+[[sources]]
+path = "src/prim_crc32.sv"
+sha256 = "3b5cda9e6b2622320f88cc2b84077e6d38e3cb5af44bc71c211a99273eb9fd9f"
+
+[[sources]]
+path = "src/prim_generic_and2.sv"
+sha256 = "c2825e97af1ac81ed22015b652f8bb3ce23e11cb3d75fe901302b656a6dba7d6"
+
+[[sources]]
+path = "src/prim_generic_buf.sv"
+sha256 = "967898256f54c4d92f07c34f8e4d86587259aa7f20bd47898f1d70e3d144c50e"
+
+[[sources]]
+path = "src/prim_generic_clock_buf.sv"
+sha256 = "789633e700184b9d2f2d44e56bbe4418babb005806c712ea26d789a604510b87"
+
+[[sources]]
+path = "src/prim_generic_clock_gating.sv"
+sha256 = "c6983ffe4235d9a8a024972ce267e764a8873de3887fea4eeb80d5110bf204c0"
+
+[[sources]]
+path = "src/prim_generic_flop.sv"
+sha256 = "aee23ae22d314f2e9ef672f1d2da4555d29e9a0e0dc2d2b5f8b81f6396a39951"
+
+[[sources]]
+path = "src/prim_generic_xnor2.sv"
+sha256 = "76a4b6abdedc5ab3b31942fbab6cd8459bc71e43149f399ceeeb2c58fc94bfaf"
+
+[[sources]]
+path = "src/prim_generic_xor2.sv"
+sha256 = "eafc1cbd036c893b94dd2730d656e133ea309179138554ace1cd00d835a19fc6"
+
+[[sources]]
+path = "src/prim_otp_pkg.sv"
+sha256 = "18aa38d72f7dd2e66f685745b9dd96695776f196872b11fd7bf28c9fd74e9a33"
+
+[[sources]]
+path = "src/prim_pad_wrapper_pkg.sv"
+sha256 = "af14a8b1331d9c7d46a7d4b3784768868c113407179a6e4db0db5245e2301de6"
+
+[[sources]]
+path = "src/prim_secded_pkg.sv"
+sha256 = "7ad86eb447a32f5c3f650dd6958e7d24497bce4d9848a3795b6b37786f4db4e1"
+
+[[sources]]
+path = "src/prim_secded_hamming_22_16_dec.sv"
+sha256 = "ed611f2143cf73b7ff540807e41ba45cdc03c4c9b94c005c930ed08a4466a3b0"
+
+[[sources]]
+path = "src/prim_secded_hamming_22_16_enc.sv"
+sha256 = "4a6a3bdd2d466a3fbf9b2d389f0203972291f2b6b9eac089f73b0302bd7fd1a9"
+
+[[sources]]
+path = "src/prim_secded_hamming_72_64_enc.sv"
+sha256 = "2f8732b489b9c00993a189348c25766c519269b7bc58a56e4b800a93b8771f02"
+
+[[sources]]
+path = "src/prim_secded_hamming_76_68_dec.sv"
+sha256 = "98b4a274d14b0f1877308f7fc62f0191ec48350a9376c77622ff12ce2c3f4c63"
+
+[[sources]]
+path = "src/prim_secded_hamming_76_68_enc.sv"
+sha256 = "8b524f2e3ea9f481177ac729d8f38ff8bf063b2a4b467551b1a62aac9c1f0a6e"
+
+[[sources]]
+path = "src/prim_secded_inv_22_16_dec.sv"
+sha256 = "2620fc37a5acfde0d54f0a638d13d3150b3c08acc840ce45a9ae4a24833711ef"
+
+[[sources]]
+path = "src/prim_secded_inv_22_16_enc.sv"
+sha256 = "b6df81ecfb12826002fa979c1beae2b8b47e8fa33bd465ad7c6e4784657e8ca9"
+
+[[sources]]
+path = "src/prim_secded_inv_28_22_dec.sv"
+sha256 = "06c0dfdf59f2dbfffa7c73e609ae6361c94927a298f13ac6815c9543633b35a4"
+
+[[sources]]
+path = "src/prim_secded_inv_28_22_enc.sv"
+sha256 = "15b373e491fba6d6251c241229bd78d2766214771942e3fac0bdbe4cbff720fd"
+
+[[sources]]
+path = "src/prim_secded_inv_39_32_dec.sv"
+sha256 = "f07f26fd2375952e4ec7cfc1641cebcea373a8030d82dd5977a76f81c430cb12"
+
+[[sources]]
+path = "src/prim_secded_inv_39_32_enc.sv"
+sha256 = "4588fda3fd5ebdd711c98f6900caaaaddddf1257337c5b931ca86de7fb0ef8ff"
+
+[[sources]]
+path = "src/prim_secded_inv_64_57_dec.sv"
+sha256 = "e598eef60254ac4a0e6899f6d1e4af5ae5bbd2ac22395ac53ee925296bc8a826"
+
+[[sources]]
+path = "src/prim_secded_inv_64_57_enc.sv"
+sha256 = "74b3b327047b90682468614708bb4b1104b1f069c0dc3189e2b078622ac566b8"
+
+[[sources]]
+path = "src/prim_secded_inv_72_64_dec.sv"
+sha256 = "3763fa9e291c0e33217b18cf74b7dd3830f232065a6a62ad21582d6e2bdcfd9d"
+
+[[sources]]
+path = "src/prim_secded_inv_72_64_enc.sv"
+sha256 = "d7c176fffecdf629db3c2e3958a4ca603e99a995b4aaeab9a2f73ad55e0e2d51"
+
+[[sources]]
+path = "src/prim_secded_inv_hamming_22_16_dec.sv"
+sha256 = "4fedd80e34009d4e54881ef2358ca3a7fd971acaa8f1621b1832aea6d0aaac3c"
+
+[[sources]]
+path = "src/prim_secded_inv_hamming_22_16_enc.sv"
+sha256 = "74fc5522c24f1f3505a2dc7f3c34adaac07fdb54dce055268a4e2b3df3d6f416"
+
+[[sources]]
+path = "src/prim_secded_inv_hamming_39_32_dec.sv"
+sha256 = "975eda8d8623f617f9d4e89b948c44e2d657b000596cdeeb9ed62910f6d1e8f7"
+
+[[sources]]
+path = "src/prim_secded_inv_hamming_39_32_enc.sv"
+sha256 = "b63ddfd743b51476dea494af1665433747ce021e0933d6e1e6b7a1b2ca5f9d3a"
+
+[[sources]]
+path = "src/prim_sha2_pkg.sv"
+sha256 = "7dc41a96fb1638bbb88982abfae26d91949f39d0217d300787c1fb71dda2cf65"
+
+[[sources]]
+path = "src/prim_xilinx_and2.sv"
+sha256 = "27d7313c8c67110e4c517d327b912adfd2146d23a3d62b75e3658b13eb672010"
+
+[[sources]]
+path = "src/prim_xilinx_buf.sv"
+sha256 = "65097596322e69ad5fade2a4fde37cac8af3349ce1fd1977f105f6807d5461ca"
+
+[[sources]]
+path = "src/prim_xilinx_clock_buf.sv"
+sha256 = "192000b08d8896f3493c947eeabcd2fdf4d23b209fe3c1f381666af0455d5e54"
+
+[[sources]]
+path = "src/prim_xilinx_clock_gating.sv"
+sha256 = "c9b7c07288e0caced75347b9b2ba08025167fa356cb7b97a44fbd35c09f225a6"
+
+[[sources]]
+path = "src/prim_xilinx_clock_mux2.sv"
+sha256 = "d782b693d90e27cd06f9c590e18eb8dcc78dfe0e0c5b964799683badb7c07b3f"
+
+[[sources]]
+path = "src/prim_xilinx_flop.sv"
+sha256 = "866b8da931b5a53f07022b99a9b41fa6f258df7edea176093f632d8c06543c70"
+
+[[sources]]
+path = "src/prim_xilinx_flop_en.sv"
+sha256 = "4d361439f65279795d9e0249573bf0a614f45996feeccd4238abe212dbb36bbf"
+
+[[sources]]
+path = "src/prim_xilinx_ultrascale_and2.sv"
+sha256 = "888a6ec0e44a8eb46cd958b1099d6640f38c804e8eb58cc44ab7abec292e57d3"
+
+[[sources]]
+path = "src/prim_xilinx_ultrascale_buf.sv"
+sha256 = "544d3caddc1cbd16b3d3b446c9a16425147d3e3d0f8d52e656f23d089ca9c72b"
+
+[[sources]]
+path = "src/prim_xilinx_ultrascale_clock_buf.sv"
+sha256 = "3185cbda58b5229712a1fbc4933b284b385bf014f7cbf9bcf8075dc42c1d0e63"
+
+[[sources]]
+path = "src/prim_xilinx_ultrascale_clock_gating.sv"
+sha256 = "aeccbce7443f772a9a78a674341876a6524cf551af90e10a7c288998017af1ed"
+
+[[sources]]
+path = "src/prim_xilinx_ultrascale_clock_inv.sv"
+sha256 = "511b58bd69d5e63120cd75bc20936024ea5f251772a8b43d646bcbcb9f2c1ae9"
+
+[[sources]]
+path = "src/prim_xilinx_ultrascale_clock_mux2.sv"
+sha256 = "d89eb5e7a1880475a517ee40a548f4a549f8471320b14a04439a6279c8309f31"
+
+[[sources]]
+path = "src/prim_xilinx_ultrascale_flop.sv"
+sha256 = "e098ff89676ba9338449d7f9f778b54a33bc13f73bd3afbaccf8972ae0645ab4"
+
+[[sources]]
+path = "src/prim_xilinx_ultrascale_flop_en.sv"
+sha256 = "d2281aa3af133e15912389b1b84c0c01dde678eafc6a244c7c97de63f11fc59b"
+
+[[sources]]
+path = "src/prim_xilinx_ultrascale_xnor2.sv"
+sha256 = "4ebe43f44b72c80a9db2e25d65da5c900ba1e52c84dbad3f8a06a5893af34a52"
+
+[[sources]]
+path = "src/prim_xilinx_ultrascale_xor2.sv"
+sha256 = "e4d0ebe14f1605f2b8f81112f217fd8d936c11ee54909553c61150532a24c1ed"
+
+[[sources]]
+path = "src/prim_xilinx_xnor2.sv"
+sha256 = "fc4c1a90918ff95b2bb33cdb4ce24f1a6ee5b5b757b654f4e9d97b76fb7c5471"
+
+[[sources]]
+path = "src/prim_xilinx_xor2.sv"
+sha256 = "5ef00d86ea8e3fdbf201227f4cb1d3984601f7af439a38c9d84f98ef166e0fc8"
+
+[[sources]]
+path = "src/ibex_icache.sv"
+sha256 = "b9a6e549f19402082bc0781419988913a4ced3eefc6d41f419e376955404022a"
+
+[[sources]]
+path = "src/prim_and2.sv"
+sha256 = "10305d3566930d475d9b805ddcc6d092d3090dbf904c3085db43e00de7fe4e23"
+
+[[sources]]
+path = "src/prim_buf.sv"
+sha256 = "be0b54139d84e1fe95986f7bcd6e4b0adf2b9fc83623939d49c3928c909be15e"
+
+[[sources]]
+path = "src/prim_clock_buf.sv"
+sha256 = "2877094d4d01073132d97c78518b9b9e9e5b27008eb258c3c54e516adb5a5dcc"
+
+[[sources]]
+path = "src/prim_clock_gating.sv"
+sha256 = "113ebd85e73f621427404b089427845494167a63e800f005ccf6e1c807feafe2"
+
+[[sources]]
+path = "src/prim_flop.sv"
+sha256 = "f51f3392bd5dd6f28ca554bb1afae66983b71c7708ea2f923d61dad3501a8099"
+
+[[sources]]
+path = "src/prim_xnor2.sv"
+sha256 = "3f4fcc4ea6e0bdd6f97f458d09bc194e03f130c307c4de2e0268877324f199e0"
+
+[[sources]]
+path = "src/prim_xor2.sv"
+sha256 = "7621db273cc8c314ab2a5f8433c9c19255b4476a37a8141a833e3bc7099a6fa8"
+
+[[sources]]
+path = "src/prim_arbiter_fixed.sv"
+sha256 = "fe6cc2797aa0be117ad016dd7494dd452920bd0bc1a8346bffdf3170588dce8d"
+
+[[sources]]
+path = "src/prim_arbiter_ppc.sv"
+sha256 = "1ad0372cdb4acb12b7d8e1859388d109cc127fd4e9b2203b6e68e7cbb9238721"
+
+[[sources]]
+path = "src/prim_arbiter_tree.sv"
+sha256 = "1c882b2439f50110e74919824b840281f514d60d60a1ea3680c20e0573c4b69d"
+
+[[sources]]
+path = "src/prim_arbiter_tree_dup.sv"
+sha256 = "6bc08dc541b6682c2976af4c7ef5e4367f92528c604d912ddf8e2202ffa792dd"
+
+[[sources]]
+path = "src/prim_subst_perm.sv"
+sha256 = "6cae23ff8a3c6d1dc775c2a55280f532cef98a9a6c787a2d717c50b5854ee3a6"
+
+[[sources]]
+path = "src/prim_present.sv"
+sha256 = "7a6ae0e88160d93b5f70460e41806ef2b7b5b5726e2aa8038cf7cfab281d890c"
+
+[[sources]]
+path = "src/prim_prince.sv"
+sha256 = "a31016a1f2d91a9d1a56d57003d5c0b2cc7a6888252974b0dc74018524a3c4c0"
+
+[[sources]]
+path = "src/prim_count_pkg.sv"
+sha256 = "8e465ed25b7d59f29faf0f315243a774cf0e50d178ec2068d8c71983cb2f18df"
+
+[[sources]]
+path = "src/prim_count.sv"
+sha256 = "ca250480197b9558b8159072138eece290f1a678bcfe6be32e601c44931c898d"
+
+[[sources]]
+path = "src/prim_generic_clock_mux2.sv"
+sha256 = "0d1128ddb70f62f997d26fcc881ec2b32776a7555dc467956811656c93b44ea5"
+
+[[sources]]
+path = "src/prim_generic_pad_attr.sv"
+sha256 = "aa9cb5db220a1d4a37a9bb0002efa3ae0e5e706df73e853bb49cb712d3e1589d"
+
+[[sources]]
+path = "src/prim_generic_ram_1p.sv"
+sha256 = "6ef3ccc6d2635f293e81235f77bdb21bdc09f72a8eeda0b0178efb46d0ba5af3"
+
+[[sources]]
+path = "src/prim_generic_ram_1r1w.sv"
+sha256 = "be0da506fd41b06cd35060fea4cb5bdb7652bfa0c299029e2583f6bf4fae7b13"
+
+[[sources]]
+path = "src/prim_generic_ram_2p.sv"
+sha256 = "53999089007ca983633b2c9349885645094edacc608a66c6d0bf545b03330a96"
+
+[[sources]]
+path = "src/prim_generic_rom.sv"
+sha256 = "c0f4baf649da852615edc7ae94d6f0f729a3af78f7c8602ba8f5c43a971c5451"
+
+[[sources]]
+path = "src/prim_gf_mult.sv"
+sha256 = "533a309bbe41188dc5879c9a84b50699d4f367b380e7837dfae54263989a8305"
+
+[[sources]]
+path = "src/prim_lfsr.sv"
+sha256 = "c61632878728613ba0403f2d068c03a5103165663b58d8dd50892ef032dec916"
+
+[[sources]]
+path = "src/prim_max_tree.sv"
+sha256 = "4a53784c66d03b8ab9f9fba5c36a11391783e1809002bca8be323617e4064562"
+
+[[sources]]
+path = "src/prim_msb_extend.sv"
+sha256 = "64bdd05aabd4d7fa5cb2f2fb2d59f66b74455e93f37c956f00fc65fc20713df9"
+
+[[sources]]
+path = "src/prim_mubi_pkg.sv"
+sha256 = "df5dad9f7800155fc13ada6ea76c68edc89238222a42e66521021c67eaf8a4cf"
+
+[[sources]]
+path = "src/prim_dom_and_2share.sv"
+sha256 = "31d20ed656e7f79976cbd688d94123edd0c60dd816d98d979d027e981529323c"
+
+[[sources]]
+path = "src/prim_sec_anchor_buf.sv"
+sha256 = "073be7f3daa8a738add627e1055704cc94d82cfb8ff11f6952c644abde20c702"
+
+[[sources]]
+path = "src/prim_sec_anchor_flop.sv"
+sha256 = "7bb3cb240164715f3956831e35e95f1a3e7e901deae02cc1297669318986d7bf"
+
+[[sources]]
+path = "src/prim_sha2_pad.sv"
+sha256 = "bb915fa003913af6b570a724896c8f877d1640cb32fdbc673a13360a07dbeaa7"
+
+[[sources]]
+path = "src/prim_sha2.sv"
+sha256 = "5a729733ae9174ebfb24ba63f0634ce1867ccf0df99c18b4db3d9a9db85d5773"
+
+[[sources]]
+path = "src/prim_sha2_32.sv"
+sha256 = "1d850f8f9b6b9415b56b4411bc95c096eea5c7d8daf6202e5276a87233071507"
+
+[[sources]]
+path = "src/prim_sparse_fsm_flop.sv"
+sha256 = "7c9fdf97523bb5eac16f0d219668811a790c2b5bc591660340e75b1cf429d11f"
+
+[[sources]]
+path = "src/prim_sum_tree.sv"
+sha256 = "c3cc8c1865aa081268b4bcdac0962b6adfdbdd88b0d9a1f2f7b32029804af64b"
+
+[[sources]]
+path = "src/prim_util_pkg.sv"
+sha256 = "597766461dbb9d1b122cdb116b091cbec2d8250a497e549157c3e9b2c177314f"
+
+[[sources]]
+path = "src/prim_xilinx_pad_attr.sv"
+sha256 = "73ee6407ccede9ad710e3fc69c9406677318772f3ab759f4f603bd659d96f88c"
+
+[[sources]]
+path = "src/prim_xilinx_rom.sv"
+sha256 = "cdc5f51dd9200735f200b0fb009d096be50f00d483fda41a970892e9cce0206a"
+
+[[sources]]
+path = "src/prim_xilinx_ultrascale_pad_attr.sv"
+sha256 = "23bc0fc820204e9266eb5b502235f3474d1d2cfc692833dd05f06b06c86191ff"
+
+[[sources]]
+path = "src/prim_xoshiro256pp.sv"
+sha256 = "18a3aec6641f8b91711669b6fe84fb9cd944d4f43d87554a91e08b64cb157fab"
+
+[[sources]]
+path = "src/scan_role_pkg.sv"
+sha256 = "8eeaaac9d5781673937e5b025c4bed8831e47a4fc4bbeed5d52ef15a3ede7243"
+
+[[sources]]
+path = "src/dv_test_status_pkg.sv"
+sha256 = "3c4b8504aff3d40f9c382306c4e792f239178ae0e0d03a8b5ac30559be768929"
+
+[[sources]]
+path = "src/lc_ctrl_state_pkg.sv"
+sha256 = "8413a71922115b5d057d4c5e54533551d7ccc8bdaa5f34954cddc83277499392"
+
+[[sources]]
+path = "src/prim_clock_mux2.sv"
+sha256 = "25ec08aff0d24e5dc53cab87d24a8d0a66c5f1ea3fcd70d2194db70a2eeeabd2"
+
+[[sources]]
+path = "src/prim_pad_attr.sv"
+sha256 = "1ee2378c4001d2f537be4eb2b9862378f6733df43668bb2bf9390d9d11e1bf7d"
+
+[[sources]]
+path = "src/prim_ram_1r1w.sv"
+sha256 = "ec8e96b064c27f7793cf332179b4e6220215c2f764cb793296f086e59865e092"
+
+[[sources]]
+path = "src/prim_ram_2p.sv"
+sha256 = "c26a52b9584c36a0af25005df7edf4708ac564872018e00c8f0f524cb36019c0"
+
+[[sources]]
+path = "src/prim_rom.sv"
+sha256 = "d8729187a79598f66a408aa24da1da0c6d75ed16af3d841733fb24e8ad15cb1b"
+
+[[sources]]
+path = "src/prim_generic_flop_en.sv"
+sha256 = "9ba57902ad760afa01753696a271cda7aa96f87ee4c423e00adb2d861f55d879"
+
+[[sources]]
+path = "src/prim_onehot_enc.sv"
+sha256 = "e9a65c74e4478063ea00fc3d80eaff214fdbacfe07e91f13f28ceb725e5ad362"
+
+[[sources]]
+path = "src/prim_onehot_mux.sv"
+sha256 = "adf35f6708fd04cf2a01138033de3f5b23674685c213bcfc39fc3819d04cfa7c"
+
+[[sources]]
+path = "src/prim_onehot_check.sv"
+sha256 = "97aefa2e7ebd26e12ea9fc691908a62315e2135bdbb127f3c3d640eeb15096ca"
+
+[[sources]]
+path = "src/prim_trivium_pkg.sv"
+sha256 = "6bed629b25a3ac753ecfc910461fe9960b9211723322dc84e63743365b95f37a"
+
+[[sources]]
+path = "src/prim_trivium.sv"
+sha256 = "05a6e248587c303816565bb51171e24f07b70ebd0abac29a3b2246b78ab81fb2"
+
+[[sources]]
+path = "src/prim_xilinx_ram_1p.sv"
+sha256 = "d453237705b23326b74122803b60155c5a7a9b617e6a4a742c7445b1cae4c39b"
+
+[[sources]]
+path = "src/tlul_pkg.sv"
+sha256 = "c8b95a4457bc594031d6b28dec6ba58af44c94ba74580bcdc3ebe5549797040a"
+
+[[sources]]
+path = "src/lc_ctrl_reg_pkg.sv"
+sha256 = "4fff07df7ba1b29db38ffee0f4ee043427a4914753f89273dce68d4f2290ccc4"
+
+[[sources]]
+path = "src/lc_ctrl_pkg.sv"
+sha256 = "69b4c75902c1e4d14da3186135bbd509643f56e30793a0bf7c005f0119ade7bb"
+
+[[sources]]
+path = "src/alert_handler_reg_pkg.sv"
+sha256 = "89ec8a23e04622d0d50589e75b462d03ec55ac761f5c172d81ba2dd12abc8767"
+
+[[sources]]
+path = "src/alert_handler_pkg.sv"
+sha256 = "5b22c3ee4a93c38fac03ac0fbffa492293e1dac5bc6c35d2de9f4fc875bf1475"
+
+[[sources]]
+path = "src/pinmux_reg_pkg.sv"
+sha256 = "73fdc14d95cbb3c554de967769660d952481ea5a6326bd44af32ab98b8553df6"
+
+[[sources]]
+path = "src/pinmux_pkg.sv"
+sha256 = "39e3f467ce385c4ed09f65162788edec0b5f1e37cffd265fd1a2f6796e40d6a7"
+
+[[sources]]
+path = "src/pwrmgr_reg_pkg.sv"
+sha256 = "6b920d35f73611a8144e8f83980a79d698971c3ec55abd6bcc9d16995f11c115"
+
+[[sources]]
+path = "src/pwrmgr_pkg.sv"
+sha256 = "3a00dd5d1c7e0182018ca964a6f12c2d36140453eca2128a860d4ab15e375ab3"
+
+[[sources]]
+path = "src/prim_flop_en.sv"
+sha256 = "fba1c183aa92705a3af2ab23a9fbb1038af2552be0c539ac2d81c1c2a37cf875"
+
+[[sources]]
+path = "src/prim_blanker.sv"
+sha256 = "14792d96db2f0ea69d14aa89bebc53c3f822d2c6e6f7ab5cfbdadae531775a00"
+
+[[sources]]
+path = "src/prim_double_lfsr.sv"
+sha256 = "437a24dacff2360c4392dd9d38650030b2122c35fbe207a4aba44b277a11fa97"
+
+[[sources]]
+path = "src/prim_generic_flop_2sync.sv"
+sha256 = "46b68f95ba583157cf2468364fc5bb579d01feaccf642ad5936dc0f9fcd29c0e"
+
+[[sources]]
+path = "src/prim_mubi4_sender.sv"
+sha256 = "ae8fba9c29ee2b2cac6dbac8c468c8d448bd19460e69c74d11960db4d1d9e449"
+
+[[sources]]
+path = "src/prim_mubi4_sync.sv"
+sha256 = "c9f7a24ffcc21192e1d281266ffee31c38156d7416b0d57a1d106f21595a333e"
+
+[[sources]]
+path = "src/prim_mubi4_dec.sv"
+sha256 = "b33530adf41b05849d06424a40db5536dfb5ffd441752bf49af03ad3d7b5f48e"
+
+[[sources]]
+path = "src/prim_mubi8_sender.sv"
+sha256 = "dbe2f6baa56dd1885b246e4e5b77c8c421209e5fc9c0d321fbd1b7be3d73bbfa"
+
+[[sources]]
+path = "src/prim_mubi8_sync.sv"
+sha256 = "80f9d0d41936c89525b4f69d4a0ccd380c195743a863dce3a3892212c36da1c5"
+
+[[sources]]
+path = "src/prim_mubi32_sync.sv"
+sha256 = "2109920a3b13990690685caaba63bed208a170985c1da481a3eedc9fbefdf021"
+
+[[sources]]
+path = "src/prim_reg_we_check.sv"
+sha256 = "0f38519d831f24bb9a1afc1041f6840eb42187a958788a5256aa0c698819af4a"
+
+[[sources]]
+path = "src/prim_xilinx_ultrascale_ram_1p.sv"
+sha256 = "ce0e865fa3bd23bd32c758452cb6ebc79bd03fa4e9b4fbfb38c775c21ad7dbb2"
+
+[[sources]]
+path = "src/top_racl_pkg.sv"
+sha256 = "6d68519acc51c181760cd0d8d3f2b2dcaab35bd736037981d1b96dd64b07d30d"
+
+[[sources]]
+path = "src/tlul_data_integ_enc.sv"
+sha256 = "28567bc5483eddcf20b51890bc82497f32728b6a46b134a43c01f7180a14c7a9"
+
+[[sources]]
+path = "src/tlul_data_integ_dec.sv"
+sha256 = "0df25d94c03bef617e6ef309375c2d40cbc27719a0696fb1119ca53c3a68d2cb"
+
+[[sources]]
+path = "src/tlul_cmd_intg_gen.sv"
+sha256 = "1b212e8f085ccc89d16b38e4731762165c11bad51cc275c356bd08f097e42518"
+
+[[sources]]
+path = "src/tlul_cmd_intg_chk.sv"
+sha256 = "1b56b9fca7e0b8643110622f6e9d5e6d8bb263bec923a5836748ba3b6f7f76ad"
+
+[[sources]]
+path = "src/tlul_rsp_intg_gen.sv"
+sha256 = "068bf15af91265643d15a25852a3aeb168b6e4515394886627faee5295108920"
+
+[[sources]]
+path = "src/tlul_rsp_intg_chk.sv"
+sha256 = "2159ecd5b1c89222c8dd6b7e807ed5e05d2e052fa5c4b7feb5747180f39064b6"
+
+[[sources]]
+path = "src/ibex_alu.sv"
+sha256 = "fbcf44daee77f76445ffd5ecab40a100a4a5ea946f19ab5d7b511e44bca66cfb"
+
+[[sources]]
+path = "src/ibex_branch_predict.sv"
+sha256 = "78d4120eac2606e34b9338581eac55e3ba3b48c718799a46a887ac9efab2240e"
+
+[[sources]]
+path = "src/ibex_compressed_decoder.sv"
+sha256 = "5c1ce8bb24a118d583ffaf70ca07fde6dcbcfb69d6710d401fa0b5b833a7fba2"
+
+[[sources]]
+path = "src/ibex_controller.sv"
+sha256 = "b75e767736494ff68b07cd1bdf480f283e203fb542f861f1a4ede3ea16ae3946"
+
+[[sources]]
+path = "src/ibex_cs_registers.sv"
+sha256 = "645244661b0a188c7cd6258b33c1d8fbeff63141596480f34c702e79e6a046d0"
+
+[[sources]]
+path = "src/ibex_csr.sv"
+sha256 = "6533fffc57e233b3961ebd94722a14a1a4320771ce4a76e69481bf2deb1d8514"
+
+[[sources]]
+path = "src/ibex_counter.sv"
+sha256 = "0e953e2e05b5070833029d0f6fed6d3a48fbd3c02dc05785962fb0d451425d8e"
+
+[[sources]]
+path = "src/ibex_decoder.sv"
+sha256 = "fe157cce2c43764c2b4d486e1bebd15a9bd288b04a9fc377a57549ae13c9972b"
+
+[[sources]]
+path = "src/ibex_ex_block.sv"
+sha256 = "9a4a1e0ab11c1f6375589e11cd17ea50ff31993a368357b1bce87501caf4c6ab"
+
+[[sources]]
+path = "src/ibex_fetch_fifo.sv"
+sha256 = "b4e811b6dd8f6659dc3a2b56a9ddedf0700210652762f1e0dff63e91abbd6068"
+
+[[sources]]
+path = "src/ibex_id_stage.sv"
+sha256 = "64c3f64cfac728be4fc8ad5e431bc9c2124bfac2bd985434f97b31248a219488"
+
+[[sources]]
+path = "src/ibex_if_stage.sv"
+sha256 = "7ec62afef215ecefd9c808a6cbf67f63e421105c671429a06d70ed4682eaa671"
+
+[[sources]]
+path = "src/ibex_load_store_unit.sv"
+sha256 = "b5f4845b1e6e7934efa34211974df0707ccac9af98ac20ef223690dc0b1bbd00"
+
+[[sources]]
+path = "src/ibex_multdiv_fast.sv"
+sha256 = "1a4e662e3fa2f6320c5dd32bbca0a181de5da11a7c41d24b10ab2bf1131ac110"
+
+[[sources]]
+path = "src/ibex_multdiv_slow.sv"
+sha256 = "3bd1577466e57ee7cdf97cd3174f4b5459cad4916b712b475a753aa7c93d26ac"
+
+[[sources]]
+path = "src/ibex_prefetch_buffer.sv"
+sha256 = "ad87b3f5200fb50ec883fdba1148d6ded2c44cc3a4f16c9f414447e3a59f0401"
+
+[[sources]]
+path = "src/ibex_pmp.sv"
+sha256 = "a88116b4a89b71ae0d160b9ec9e96865e56d305de26e839dcbb6c882503d6503"
+
+[[sources]]
+path = "src/ibex_wb_stage.sv"
+sha256 = "065f43ac0c6ec08255e4b1fa82334a25eb49d841dd06e16c3630abfebf3fb444"
+
+[[sources]]
+path = "src/ibex_dummy_instr.sv"
+sha256 = "2536c476eebabacc50bf40846d35ebefdd5828f64364452e1a5aa8cf754f285c"
+
+[[sources]]
+path = "src/ibex_core.sv"
+sha256 = "d92e370e7992014996331a2adf30801fef12749dbb6b50791c91e1831d465dc1"
+
+[[sources]]
+path = "src/csrng_reg_pkg.sv"
+sha256 = "73289ea034e52ce552e0df4b99407c3f27403726ac11834243648de02984a3a1"
+
+[[sources]]
+path = "src/csrng_pkg.sv"
+sha256 = "736fc664df0258a4d29078ed5b3e6bb6db63df7ea98d6ab3ccc8925d18c6c3f8"
+
+[[sources]]
+path = "src/otp_ctrl_pkg.sv"
+sha256 = "eb99eee36638a96d4e88458ddd3cce8ddf3e669a3bc54012db6b83c53af82874"
+
+[[sources]]
+path = "src/rom_ctrl_pkg.sv"
+sha256 = "d4b7fecdc234dd43e39f3eec08b70297b1b735fcde18a5872985e6a69e3f06d6"
+
+[[sources]]
+path = "src/rom_ctrl_reg_pkg.sv"
+sha256 = "c18d11af86d6579a318d6b04990cba07bbd0a88aad75e226bcf5d32058010560"
+
+[[sources]]
+path = "src/clkmgr_pkg.sv"
+sha256 = "56cec70f31e244b280b0bce7dfd9b46ba2fac9a11700cd11905e825a71e71bdc"
+
+[[sources]]
+path = "src/rstmgr_reg_pkg.sv"
+sha256 = "4fc5c3b4bab3c0d2129829f9494922333f4441df7dc211022c0641440df3cdcc"
+
+[[sources]]
+path = "src/rstmgr_pkg.sv"
+sha256 = "e86d920d9c7cfc39af13a73b546240a4097df4a027e421e6a577960935c44b84"
+
+[[sources]]
+path = "src/prim_flop_2sync.sv"
+sha256 = "a8f852af4765c8e96430a85fd00dbe057d3673da3d53d951b41fe049b9d10822"
+
+[[sources]]
+path = "src/prim_ram_1p.sv"
+sha256 = "5c0f74306ede809e7f6c64a3133972a9ff0313f5e05cabd5cbe95a5b4ff1e2c7"
+
+[[sources]]
+path = "src/prim_generic_clock_inv.sv"
+sha256 = "a51ff9d1f5ee0e31b2b13ffa12a09785681eb7f92874b398e15bdbd34c83ba2a"
+
+[[sources]]
+path = "src/prim_lc_sender.sv"
+sha256 = "30b14ae5049bb89835d5d056d5223d4f60b3cb6e8c229617b8d03f110c656a75"
+
+[[sources]]
+path = "src/prim_ram_1r1w_async_adv.sv"
+sha256 = "3328dbb9c58bcd694d2c32b8f04811d44ef4738a72810c6644ef172af5126a0d"
+
+[[sources]]
+path = "src/prim_ram_2p_async_adv.sv"
+sha256 = "e6947f24f9b73713177a663b5aa1ab195543fca69a8a46e5f9a83c7c98df814f"
+
+[[sources]]
+path = "src/prim_rom_adv.sv"
+sha256 = "d908df9d5ece1af03fdeff3908af8a5c12026868271b5441216838f2802c1519"
+
+[[sources]]
+path = "src/prim_subreg_pkg.sv"
+sha256 = "a38c3243535348fb4b0e5d233c0baa89eea3588b976d8bb050c7de4a2fd09bf0"
+
+[[sources]]
+path = "src/prim_reg_cdc.sv"
+sha256 = "32de94f2394d2eb27cae9cb75826540775f737526b8441155802c01d2aebba1e"
+
+[[sources]]
+path = "src/prim_reg_cdc_arb.sv"
+sha256 = "2b1bbf14c12459fdb9451c3cc997a04c2d16ede6949b36982d6fe8187d8f1b46"
+
+[[sources]]
+path = "src/prim_subreg.sv"
+sha256 = "8e370e0ca72081804b67ef53b88aad3174fd193a8acbc37ed9ee4dfecbb7cee7"
+
+[[sources]]
+path = "src/prim_subreg_arb.sv"
+sha256 = "cbd0c82f8c2009a1e1a5de606fda402882af1fdcc76b313b827ce2da90430b39"
+
+[[sources]]
+path = "src/prim_subreg_ext.sv"
+sha256 = "eae06b86178defd9aa7353e285f42194d654eb12088e6fa964ac132e25407111"
+
+[[sources]]
+path = "src/prim_subreg_shadow.sv"
+sha256 = "92b36bc99972b204413911457952ad2e7d51b13bdedb1c86d6c40701d06157b3"
+
+[[sources]]
+path = "src/ast_pkg.sv"
+sha256 = "a3a7501ab747aab6dd1436b1c81c7700b21ef71bb256fd30618e180140726fce"
+
+[[sources]]
+path = "src/edn_reg_pkg.sv"
+sha256 = "47496efc6fd2504a88c284891bb234e3822c8a0b998169e74aa319343f43f2c7"
+
+[[sources]]
+path = "src/edn_pkg.sv"
+sha256 = "06c6fdf4b850ca5c35b8cf35ebcd7c1baa30910bcff7b2b5903ec0691465f03d"
+
+[[sources]]
+path = "src/otbn_reg_pkg.sv"
+sha256 = "dfb363486361db5066b95c3a17b6121be53070de99fa384080e63ed4f35521c7"
+
+[[sources]]
+path = "src/otbn_pkg.sv"
+sha256 = "9a979e3a9bcd2380dc7e882fb7d7189713d406a88a0869e3508e45a78ef77660"
+
+[[sources]]
+path = "src/sram_ctrl_reg_pkg.sv"
+sha256 = "2affd0d6919c9dd0e433222909725209c2ab5e99da8bae871a7d8c1b281338e4"
+
+[[sources]]
+path = "src/sram_ctrl_pkg.sv"
+sha256 = "d8a21004e4227812d0af6870b2d00728a9810a7d85c70ed21df89f19048ab710"
+
+[[sources]]
+path = "src/clkmgr_reg_pkg.sv"
+sha256 = "073df6fb14a841964859ac8c7d4975e00cdc373df8a6fced61bc30b5918ce246"
+
+[[sources]]
+path = "src/clkmgr_reg_top.sv"
+sha256 = "b1b7a6729347dcc51b3bff80eabb248ae0e82542520f82a25c2cec0e568e16ea"
+
+[[sources]]
+path = "src/otp_ctrl_reg_pkg.sv"
+sha256 = "544fe33d5042e7415fc3ba58decfe5e880bbb3613c077a90182b34bb43b44981"
+
+[[sources]]
+path = "src/otp_ctrl_top_specific_pkg.sv"
+sha256 = "a69362a37f2acade95b3668160718a8d34fa842851eef9b92e1863e217daa498"
+
+[[sources]]
+path = "src/otp_ctrl_part_pkg.sv"
+sha256 = "0d43e2af1d6b3e095ebaf0c1c88eee5cabaa97d9f9a8ed8b30802c431db0f4e5"
+
+[[sources]]
+path = "src/rstmgr_reg_top.sv"
+sha256 = "bbb26988bfca4800ffba813287a3c48f579ff7ca022b0254f407dadc0d32bcff"
+
+[[sources]]
+path = "src/prim_clock_inv.sv"
+sha256 = "998bad3b497713d8d51fabae253bfb43ef28a6079ad2e5d1e18117f2163185bb"
+
+[[sources]]
+path = "src/keymgr_reg_pkg.sv"
+sha256 = "d8ebd8fe0e6e31cf4212a93b3483e9db428f2c26e1976f412047167019c46bd4"
+
+[[sources]]
+path = "src/keymgr_pkg.sv"
+sha256 = "b43803ccf2c527117d1934a84640db402bcef2751e1d289210f01a786436dc48"
+
+[[sources]]
+path = "src/otp_ctrl_prim_reg_top.sv"
+sha256 = "b7ea7d5818d25a843b697445b7755a9bc38cff4c67d2af056a2d757f1cd1daf0"
+
+[[sources]]
+path = "src/flash_ctrl_reg_pkg.sv"
+sha256 = "22647bf9166511cc5ecdf16da8d797c34211d9809a884e46c5cff53f7fe11b44"
+
+[[sources]]
+path = "src/flash_ctrl_pkg.sv"
+sha256 = "f56db4f0c0ad6a6ba3dfc41b7c44effa7a9de0308b8eee390c139318d0065ac2"
+
+[[sources]]
+path = "src/flash_phy_pkg.sv"
+sha256 = "e2d05bd9fe98320c854ef9e2b0940483da7d6468ea6836da34d607066d413423"
+
+[[sources]]
+path = "src/prim_diff_decode.sv"
+sha256 = "9632a879d63e44345dba4aad265acd8a7562c1f21293822c174035bc1bf96916"
+
+[[sources]]
+path = "src/prim_edge_detector.sv"
+sha256 = "a4df5485f3f07427990b672a3745a9d94581479371b98f60903bf9805907fb22"
+
+[[sources]]
+path = "src/prim_fifo_async_sram_adapter.sv"
+sha256 = "1aab6c6623b5569b39576c8d8e850812816c78100c364f628615501329f231ca"
+
+[[sources]]
+path = "src/prim_fifo_async_simple.sv"
+sha256 = "4a7e4c2543194473227cb93f7d6de71bdaa2136d0abafbd0fe40e980fd1cf21a"
+
+[[sources]]
+path = "src/prim_fifo_async.sv"
+sha256 = "0fde480a5f513a4273540e0d70c7502d0e179b759414e3020c8d4d3d349cf6c7"
+
+[[sources]]
+path = "src/prim_fifo_sync.sv"
+sha256 = "a3793f96d28b796a630a9cd73790e73d067a1c9ba7d1981c023cdd8ddd6e6dd1"
+
+[[sources]]
+path = "src/prim_fifo_sync_cnt.sv"
+sha256 = "fb312e711f1b3122474d5cd693376497828455b3feca978b65194968f71b5398"
+
+[[sources]]
+path = "src/prim_lc_sync.sv"
+sha256 = "56cc076b9e63877578374971a7126db365f8c0f26d46820ca8fe66fabedd944b"
+
+[[sources]]
+path = "src/prim_multibit_sync.sv"
+sha256 = "d5f66230a58865d4e5610365a13aea1d52f75eac0772f13075ceb41daf2a7f64"
+
+[[sources]]
+path = "src/prim_ram_1p_adv.sv"
+sha256 = "391d41bc7fba8104238cc098dcf6aab162b4d85786d875a9d06c3dd59c795cea"
+
+[[sources]]
+path = "src/prim_rst_sync.sv"
+sha256 = "5ea59afe93b02ba71f08f955704e46dd36c2266238f34430fc5bdd8bd5a46931"
+
+[[sources]]
+path = "src/flash_ctrl_prim_reg_top.sv"
+sha256 = "b5c80d6e904767d6fbc526628f0f38252956eae04f551335a9e49a67c35a32e2"
+
+[[sources]]
+path = "src/prim_alert_pkg.sv"
+sha256 = "32d9e1647d61bab570c41c5d61b7464c29925c9d38f03d0648b626e8ce42c1f4"
+
+[[sources]]
+path = "src/prim_alert_receiver.sv"
+sha256 = "25e80943f9a440ee96645b428f5ea15fa6c3e120020ecb58700b9a200a8918f6"
+
+[[sources]]
+path = "src/prim_alert_sender.sv"
+sha256 = "23d4d4ca9e6b13993f66292ddd50b05917b37935d1c201dcde6632cf44b6404f"
+
+[[sources]]
+path = "src/prim_esc_pkg.sv"
+sha256 = "113834e1cc58cc6d656c4e9ecbbd9b9bb8a37e39623d8ce2b26d1aa17c399704"
+
+[[sources]]
+path = "src/prim_esc_receiver.sv"
+sha256 = "c17cfad63f733ef729a271f39d60cb0e6aa45b7b80303319c945ee19bef41978"
+
+[[sources]]
+path = "src/prim_esc_sender.sv"
+sha256 = "16f2afe3dac2780183345fa5c98903108d8bc78544af0a53e8013ab15e7ddad3"
+
+[[sources]]
+path = "src/prim_generic_clock_div.sv"
+sha256 = "f07b7e97c87d8bcc17735cb7b9af7583d9a6ec208d327ae1b19e362f0146def3"
+
+[[sources]]
+path = "src/prim_lc_or_hardened.sv"
+sha256 = "a132bfaf28c7bf8398bebc84628665a69f0eac6e981f9df82cc95f7e84332d9f"
+
+[[sources]]
+path = "src/prim_ram_1p_scr.sv"
+sha256 = "d7683e0c17e7a787f52b768a1ab337e05c50a3d1a76607b854b25ee8214b409c"
+
+[[sources]]
+path = "src/prim_xilinx_ultrascale_clock_div.sv"
+sha256 = "d3b6aaedf18b3f064e4abf213a248801d5b697ff80e4d56369541d633712e28a"
+
+[[sources]]
+path = "src/tlul_fifo_sync.sv"
+sha256 = "410ea0b6ff6863aa25ed09e5e9499654e92d5e90f20b96470ce4fb261bd9272d"
+
+[[sources]]
+path = "src/tlul_fifo_async.sv"
+sha256 = "7120d7358838c1d071ec09ca2a24f0ceabccace08c7d473b0090b6ad52333ab5"
+
+[[sources]]
+path = "src/tlul_err.sv"
+sha256 = "26653ceb490112eb04acceefc5d0de4ef3f3f6ba26da15614bc71304dba25919"
+
+[[sources]]
+path = "src/ibex_register_file_ff.sv"
+sha256 = "e464289a9e3045ccd1de151c63acad020d6fe1082be223b41a683ce38b84af1d"
+
+[[sources]]
+path = "src/ibex_register_file_fpga.sv"
+sha256 = "c904851e1a13ca25b59e425336a5088cf720abc8092185c507bd128403c0ad9c"
+
+[[sources]]
+path = "src/ibex_register_file_latch.sv"
+sha256 = "2cdbd32bd6329c87936c494ec6517e6c52a5204d7d4122a4fea00f4ff990d9cf"
+
+[[sources]]
+path = "src/ibex_lockstep.sv"
+sha256 = "767f10d48f0eadb51412161fabddb511b69363ffaadddefa1d4e1dfa9b2ad7f9"
+
+[[sources]]
+path = "src/ibex_top.sv"
+sha256 = "b23713ef42a415cede6f817324460ed18aeed30ad66a6d864e9cbcf751ec3f20"
+
+[[sources]]
+path = "src/rv_plic_gateway.sv"
+sha256 = "3cab55e79420e1346012f64bfb9d6dcf950cb3db85c535ffe2d1cd9dbaba1bc7"
+
+[[sources]]
+path = "src/rv_plic_target.sv"
+sha256 = "b180ac08ba475d0e15ca52d050b80bca6fd3ff2bde7736a16532c9157b746335"
+
+[[sources]]
+path = "src/prim_clock_div.sv"
+sha256 = "05ed0c90cfce27f27661255865afd63debd3e72280b35707b0531920c3e79714"
+
+[[sources]]
+path = "src/prim_clock_gating_sync.sv"
+sha256 = "aa0783c5253ab607ea436193e520f82168bd926504f62eaaa68dd3f1c8e2edd7"
+
+[[sources]]
+path = "src/prim_sram_arbiter.sv"
+sha256 = "8d0aac7f5130544f81cce571116c1c2371e732bb99b08d12ddd22b2db5906fce"
+
+[[sources]]
+path = "src/prim_slicer.sv"
+sha256 = "c1e76c9b9d4f740c8de2f52cce3c982e660070b5cbbaa028ed30739ccf13f91c"
+
+[[sources]]
+path = "src/prim_sync_reqack.sv"
+sha256 = "0a90078dfaf93fd1faeda6a59a66e28c32d392f1acfa5a13e2a2f0815ff6b9a2"
+
+[[sources]]
+path = "src/prim_sync_reqack_data.sv"
+sha256 = "d1bb023c1ac5f89b63f61b573180add5f16c00db3c4c1ed0854e2408708ed867"
+
+[[sources]]
+path = "src/prim_packer.sv"
+sha256 = "20146569592fd79a3b8116510a8d04fce9601b1b46c4474d6966ae4f7d30d780"
+
+[[sources]]
+path = "src/prim_packer_fifo.sv"
+sha256 = "99aeb7564474111dc6662488c9f4ca6b788723e449b128d08ac54f8fc2da5cd2"
+
+[[sources]]
+path = "src/prim_pulse_sync.sv"
+sha256 = "1be70031ecf75195f5c4036727626d564e06584da5b510c95e3f295307e2cd6d"
+
+[[sources]]
+path = "src/prim_filter.sv"
+sha256 = "a93454041ca882103395f8b1ce418591368de67b6e60edd395a8a158494c554a"
+
+[[sources]]
+path = "src/prim_filter_ctr.sv"
+sha256 = "770a3ae13dc5fc389cb0ab513ab2becc9f1521ea83f55ce4eb517c77b1a7dfde"
+
+[[sources]]
+path = "src/prim_intr_hw.sv"
+sha256 = "e994b6f70798e0cc04fa1c9741cd5e9dc57098411efad3f39dd01f474de9a3f2"
+
+[[sources]]
+path = "src/tlul_adapter_reg.sv"
+sha256 = "ea1bc314575da23893f6f42bc5172b6fd0326b4d6036b20f1b35f63af8594379"
+
+[[sources]]
+path = "src/tlul_sram_byte.sv"
+sha256 = "fd2dbb0feb4adf9cf2116b177d9b2ce10a478310bd2b9fd17650d9404a2f74ef"
+
+[[sources]]
+path = "src/tlul_adapter_sram.sv"
+sha256 = "1cf18f674f2f780248dce151428309c5bc82a10b99c8c1b60875e4d19cbdfe9f"
+
+[[sources]]
+path = "src/tlul_lc_gate.sv"
+sha256 = "4c81fa79c868562d29637a2e1ea99ffa6500a520fadff5714eeb7124ab11594b"
+
+[[sources]]
+path = "src/tlul_request_loopback.sv"
+sha256 = "fea7574efd5b62486d999ddc89e816698eea1375cc58d0f71b3ec898d962c6a6"
+
+[[sources]]
+path = "src/tlul_err_resp.sv"
+sha256 = "5cff3d6a33502f36fb059cb6cf626cb154633afe0dc621bddd1c40e98544372a"
+
+[[sources]]
+path = "src/tlul_socket_1n.sv"
+sha256 = "90ea7a6abc1afc2f4d731ec6f450af92859f8fc8e94b2e58564dd1aae519d01b"
+
+[[sources]]
+path = "src/tlul_socket_m1.sv"
+sha256 = "02baf63c35dc271f17b6afa9baee5dcad632b656eaf4dbf1235df388a1832b75"
+
+[[sources]]
+path = "src/tlul_sink.sv"
+sha256 = "baccf8f8c0f285f844d2a0caae601da982877be908ce801dd4da7fbbf940f8bb"
+
+[[sources]]
+path = "src/sim_sram_if.sv"
+sha256 = "dd18c4c694814a136dd7d069a80aee7870340f23d22692b1688b7db051c9679b"
+
+[[sources]]
+path = "src/sim_sram.sv"
+sha256 = "f45e0fcd922c8f38d99b37d3e8a653fb29c68201352a2ed6af5c99402ee85f38"
+
+[[sources]]
+path = "src/usb_consts_pkg.sv"
+sha256 = "f0be1ec9336ae8359584c50a92ecdb4be487b76f59986344ec162b60ff89a6e6"
+
+[[sources]]
+path = "src/usb_fs_nb_in_pe.sv"
+sha256 = "b66680f0b56d213c3efc995ae350e10876b641cacb1b1f126f1cb305145ae235"
+
+[[sources]]
+path = "src/usb_fs_nb_out_pe.sv"
+sha256 = "2bebb84552a20af43bc6b370b8cdc3f552cd88d6aaf04bc3bf6a741af329da5a"
+
+[[sources]]
+path = "src/usb_fs_nb_pe.sv"
+sha256 = "164e4dd6338d58c63a1c1f06428b90df0aaabf926fb3d115bc6dd7590da3c794"
+
+[[sources]]
+path = "src/usb_fs_rx.sv"
+sha256 = "14bcf9efe05d322b1a65aea52cbe7a086a422a15b7052f8bdc1a14578b97c8de"
+
+[[sources]]
+path = "src/usb_fs_tx.sv"
+sha256 = "569160b4c6f3fc3e4e27d07b0687a93f4ecaab2a6f23ad6773b12f83129dafcc"
+
+[[sources]]
+path = "src/usb_fs_tx_mux.sv"
+sha256 = "d8e0bd593d7e27e0c0aa620587cf0866660480fe7454832f576f93ea0b377b96"
+
+[[sources]]
+path = "src/rstmgr_cnsty_chk.sv"
+sha256 = "c1e43ecce20dcaad6524abafdc811b2bc449ef8058e7ffcd69ccc931ab70ba17"
+
+[[sources]]
+path = "src/prim_edn_req.sv"
+sha256 = "2ee245e6c5469224ad35a2a53cd3a83ca2a5268277e9df5d7b819b8bbaec7fd1"
+
+[[sources]]
+path = "src/prim_generic_otp.sv"
+sha256 = "343107957f69c407978a8f2ea5a3d8fac921b458503e584ab9d9c6092fe1100a"
+
+[[sources]]
+path = "src/prim_clock_meas.sv"
+sha256 = "15456196273d65ce9f1d3654ce06ecf67799b04ef98f943c366894f993e5fded"
+
+[[sources]]
+path = "src/prim_clock_timeout.sv"
+sha256 = "a67b2adab3eeaa7893c4039b23371dff67245bc48a0391655449909e2c1527eb"
+
+[[sources]]
+path = "src/tlul_adapter_host.sv"
+sha256 = "cf6da0f1482e3e6804c53dca044a9cf538d24e722183ee000d3442b28b88eafe"
+
+[[sources]]
+path = "src/tlul_adapter_reg_racl.sv"
+sha256 = "3fe6d01d5b487bb6bf354179d53d12e3d20fec14b9409d604fb567efc1c6ad8b"
+
+[[sources]]
+path = "src/tlul_adapter_sram_racl.sv"
+sha256 = "6385ddfed2ebf247fec3e7ebc66506d9561a5a39e931ca7a0fe9c60d326b7f44"
+
+[[sources]]
+path = "src/debug_rom.sv"
+sha256 = "3dfc5bce1021e5fcc07c31cfe2fa087eb6801d31160d7f47692880d2637e6ce6"
+
+[[sources]]
+path = "src/debug_rom_one_scratch.sv"
+sha256 = "ae30ed4821f5b1bc08e05c3c44db8deda5fbb7d9ec5991227d1bbccfa94e8bff"
+
+[[sources]]
+path = "src/dm_pkg.sv"
+sha256 = "874fb81731852a34bc2cf884479d23af59c79a4679a5974defc5b06f39949bf1"
+
+[[sources]]
+path = "src/dm_sba.sv"
+sha256 = "4386f04de9145c6285948b72c404fb6a563830507ebc17c6e79620b35066cdd9"
+
+[[sources]]
+path = "src/dm_csrs.sv"
+sha256 = "5e4989c0ff6e8b067ffaa5bf0b6751ce65e2eed5be602b4aacc611f8a6e147b6"
+
+[[sources]]
+path = "src/dm_mem.sv"
+sha256 = "ca3caf0f24cdf3cd98024df010f0cd67713da3b53535e551a21f7dae5a1007ad"
+
+[[sources]]
+path = "src/dmi_cdc.sv"
+sha256 = "f7ae0b59fc4666994a637e5b0962a4a4587dc0cc4c41e9637f5011b0ab56a372"
+
+[[sources]]
+path = "src/dmi_jtag.sv"
+sha256 = "03dce9a930d7a2ee756ae955c4df331ed8fe7631cca4d87b81e02bd8facc746a"
+
+[[sources]]
+path = "src/dmi_jtag_tap.sv"
+sha256 = "5f92048ebfa2345d646bb92f672049647baec0f1c9c36134b754045501f2caba"
+
+[[sources]]
+path = "src/dm_top.sv"
+sha256 = "5ac82cac1c0f76714fe294d28722a986c92b6a38cebafc4a2fd245d4f2475fab"
+
+[[sources]]
+path = "src/prim_otp.sv"
+sha256 = "64e0ec8f3522aac87b0ae14f6c97d78ca389082dfd55975ab46c58a6b4fbf973"
+
+[[sources]]
+path = "src/tlul_adapter_dmi.sv"
+sha256 = "297367ab6b7acd06f7d973f7fe5aff05ae0e4d6d047d9565c9f40f8b72d55cf7"
+
+[[sources]]
+path = "src/adc_ctrl_pkg.sv"
+sha256 = "400dffec824fc211e76e6fa865b33f20d66d121aacf649e738d3b74edcdf8102"
+
+[[sources]]
+path = "src/adc_ctrl_reg_pkg.sv"
+sha256 = "959a1382fe7a843490ba4a5000da3585600829da5322743987232c79ef1efc79"
+
+[[sources]]
+path = "src/adc_ctrl_reg_top.sv"
+sha256 = "6b9c0cfc78f6fcb0735f6fe6da532dd6f6e9d48b40014ee6602c188442e9ab8d"
+
+[[sources]]
+path = "src/adc_ctrl_fsm.sv"
+sha256 = "16a34122676f03b28c1c81bb59bb2e5023af19eaec24a6bb1628115d54677aa7"
+
+[[sources]]
+path = "src/adc_ctrl_intr.sv"
+sha256 = "a8adffc47c8e8350abe8376b23a13401ed6b67f3eb851601a169a7e564f30634"
+
+[[sources]]
+path = "src/adc_ctrl_core.sv"
+sha256 = "2e22feaa41aaaff9b4c6e329a1f7898748ff30cb46c19ff8ad28b14f7f4b2595"
+
+[[sources]]
+path = "src/adc_ctrl.sv"
+sha256 = "ea0f291f88adf4a3171fbdb578933b6cd40bfe9cb7bc8985098ae47e62d3cead"
+
+[[sources]]
+path = "src/aes_reg_pkg.sv"
+sha256 = "b2b4d16a7c9189d8b4d738650695a2b9784205f688ac5126f1f286cb63ef9816"
+
+[[sources]]
+path = "src/aes_pkg.sv"
+sha256 = "97a5032be69a5b858580404afb272ff78c6da62899337ad6ee5b864c86b26b79"
+
+[[sources]]
+path = "src/aes_reg_top.sv"
+sha256 = "46cd38a742ef0f8f83b86ce6f4ccace79531801b37b98282f478fbc2e9425bc1"
+
+[[sources]]
+path = "src/aes_ctrl_reg_shadowed.sv"
+sha256 = "90ea0508b603ef775d061aeeee354359a3932e6a4708edfba5fa3d794523f84a"
+
+[[sources]]
+path = "src/aes_core.sv"
+sha256 = "91b53df0e5f3cdd92d60fba7f367e0ba49ea1e10a3717d25fd8a6aa53b8f28bb"
+
+[[sources]]
+path = "src/aes_ctr.sv"
+sha256 = "26c8789244beb19579eb14804f02d8bc09e63874749794916b7a32ef3c4db620"
+
+[[sources]]
+path = "src/aes_ctr_fsm.sv"
+sha256 = "46494858cc49635e2de486f64762a3f912495ffa0e442878e516788481e08878"
+
+[[sources]]
+path = "src/aes_ctr_fsm_p.sv"
+sha256 = "f237d5fcf59a7dbe749f69a3c52d147f25f2a2164c3b98180dd44039bb6697c9"
+
+[[sources]]
+path = "src/aes_ctr_fsm_n.sv"
+sha256 = "b64d175df7bcdce5b8cabc9a1ec626e00cf59d4830e855f3710024e54821c91a"
+
+[[sources]]
+path = "src/aes_control.sv"
+sha256 = "672dd8b3610c7d07ea872a6a79ea44299ddc3ee2d13019c8229f1f74ecd06e8f"
+
+[[sources]]
+path = "src/aes_control_fsm.sv"
+sha256 = "5fd137efbccce2b29e56f8c46d59b35e37593129b47a7fd0b574d69f32502d5f"
+
+[[sources]]
+path = "src/aes_control_fsm_p.sv"
+sha256 = "503088222f1bd0b483659f80123410a2ca5a348c55cdf01cb5cee1228e151635"
+
+[[sources]]
+path = "src/aes_control_fsm_n.sv"
+sha256 = "78a5be76e1f8880e9e0a9c15d9a4be48b2529bbf3fde10d9814ce4b36617396f"
+
+[[sources]]
+path = "src/aes_reg_status.sv"
+sha256 = "4a0570cd078be09436a1d30ac12c7021222080a63b49a205341fc17b3519b52c"
+
+[[sources]]
+path = "src/aes_sel_buf_chk.sv"
+sha256 = "95ae6b11d1c84aef45f7f5752758c9c2ee7e756f5db617c3aafcae7d37cbaaf5"
+
+[[sources]]
+path = "src/aes_cipher_core.sv"
+sha256 = "febc6a30c5ea0d1dddbd2971fc7c7299a4365c94b814fbbc9e71d4979c31a37f"
+
+[[sources]]
+path = "src/aes_cipher_control.sv"
+sha256 = "a239d8d6b4adc36aa8ccd2e54c1163d8e9d4d9ef671d6b0a03348f75d0b3f7ac"
+
+[[sources]]
+path = "src/aes_cipher_control_fsm.sv"
+sha256 = "1c5b7a972b1b14c47508dc9fd68b335a0dd0efeedf8c4ad65c2e9ab0e2decd6e"
+
+[[sources]]
+path = "src/aes_cipher_control_fsm_p.sv"
+sha256 = "b8421c0ff44e03d303ed3bb31372c318f47d4b313a6f81a8629ec057667c36d6"
+
+[[sources]]
+path = "src/aes_cipher_control_fsm_n.sv"
+sha256 = "a429f841969030653e71048c63e624c595eb80a9fd471f0d2e4c7dd3cee7922d"
+
+[[sources]]
+path = "src/aes_sub_bytes.sv"
+sha256 = "dcd2890ad6334935a623cb4a6343a6e6847bcab632ade67b0dda238636414930"
+
+[[sources]]
+path = "src/aes_sbox.sv"
+sha256 = "85faae595eb912d1833ed55cb09c43e4fbb66d5093f127ba02f4777616847f05"
+
+[[sources]]
+path = "src/aes_sbox_lut.sv"
+sha256 = "f13d9aee88a8bce94221a5efd9b8a4f08feaac6a674ba8ef97cba1f9fdecba81"
+
+[[sources]]
+path = "src/aes_sbox_canright_pkg.sv"
+sha256 = "d219ccc068f6b5082a08bd49e744e1ad7b0f0b6732226280afa325fdd051cd8e"
+
+[[sources]]
+path = "src/aes_sbox_canright.sv"
+sha256 = "547672776957389bed22fba0db2ae83fb5652080db05d7a12f030ef0570aa02c"
+
+[[sources]]
+path = "src/aes_sbox_canright_masked_noreuse.sv"
+sha256 = "4a52e6aa4b39a7191d9d2c19b24f648db4af6f64487420adffc294818f6728d9"
+
+[[sources]]
+path = "src/aes_sbox_canright_masked.sv"
+sha256 = "350199e4bb44588b3312c10bfb0f66b58168ff77b05159fcf04928a0a9ecfeee"
+
+[[sources]]
+path = "src/aes_sbox_dom.sv"
+sha256 = "65c4bd21bbbde3bd3cd99bbc0cafb070d92d86196365a8c6be500e36f7ab0fa9"
+
+[[sources]]
+path = "src/aes_shift_rows.sv"
+sha256 = "b8c2550b5fcef566159dd89ae65674e5994d1568e8ea7c5b0193d7f53521d9c3"
+
+[[sources]]
+path = "src/aes_mix_columns.sv"
+sha256 = "143498561818fcaf2c9eaa7a92a220c82440f2984a72a90efa8b4c6e44efd315"
+
+[[sources]]
+path = "src/aes_mix_single_column.sv"
+sha256 = "9e1b9304e2213e9ab3ed3dabbbb8556417da69ccc883c8b697fc8179d7d0108d"
+
+[[sources]]
+path = "src/aes_key_expand.sv"
+sha256 = "495b7318692eaad4eb5702e324f00975abda6149bdc4aae2d214467340d75166"
+
+[[sources]]
+path = "src/aes_prng_clearing.sv"
+sha256 = "55b9db1273ac0e1e35f165e4977433f72c6b0bbd948ad07f4b6e647dff684466"
+
+[[sources]]
+path = "src/aes_prng_masking.sv"
+sha256 = "07a9c2111c8001ee70a8f87edaa13280020a437492836a69bde7c72dce0278e9"
+
+[[sources]]
+path = "src/aes.sv"
+sha256 = "3e3f12fcca3d8e5e1849e3a87ab432adc0476db937fa96c3860f4d560f478ee5"
+
+[[sources]]
+path = "src/aon_timer_reg_pkg.sv"
+sha256 = "5e046ef58a29611cb26b8b94dfde05e79736160efcb93db85340f2696501b2a3"
+
+[[sources]]
+path = "src/aon_timer_reg_top.sv"
+sha256 = "51a38b61a0f279a4b5ecc1e18f77ee236efd5986e771c958aff162cc310d2ebb"
+
+[[sources]]
+path = "src/aon_timer_core.sv"
+sha256 = "8d8d72a6e8db72e4e65e9f32edb8b734179c2a382349e8a6b5b48893f68ed956"
+
+[[sources]]
+path = "src/aon_timer.sv"
+sha256 = "208da07ce9b420d4da1b8d3ba81b965dd517e2f37287fb5946b5a6672cc9676a"
+
+[[sources]]
+path = "src/edn_reg_top.sv"
+sha256 = "1d38ba2df49870e882102ece23b60222cfd8565e93912ef6a072d854e2ec7b27"
+
+[[sources]]
+path = "src/edn_ack_sm.sv"
+sha256 = "8b13ef2f54c57512eb1d9ab0f2b58975aa453b1b3247301532216a6eeab40315"
+
+[[sources]]
+path = "src/edn_main_sm.sv"
+sha256 = "1b11c9b6c02f0a1c48f17f5d2d17aafc4fcd80b0aa2602f6d6f70260f5798c0e"
+
+[[sources]]
+path = "src/edn_core.sv"
+sha256 = "3e4fe681a9512cec576e8bd60d7276a096281366e6542e505c0608270a4b2ad9"
+
+[[sources]]
+path = "src/edn.sv"
+sha256 = "cf06ca2ebef5769d9b3eda442aa188cd332b4e301df5b264d149b4eae0f30e50"
+
+[[sources]]
+path = "src/gpio_reg_pkg.sv"
+sha256 = "0abe924f16ce3762ea19e3182852bdc99209383d744e7a7714d371e39d4813db"
+
+[[sources]]
+path = "src/gpio_pkg.sv"
+sha256 = "d6f0de9c7a51ce4e9ad4f2a9c07f02b9a02325ef76c5526ff97afd599a622ccf"
+
+[[sources]]
+path = "src/gpio.sv"
+sha256 = "0ad9b06e10fc75ee9dbc2d6cd75172e4bd994f8319eb5df7fd06ecd2ba1d43ba"
+
+[[sources]]
+path = "src/gpio_reg_top.sv"
+sha256 = "6d015b7b5440834e3cb1a766e9677ed7709af671ab201f4e1974810007262dc3"
+
+[[sources]]
+path = "src/hmac_reg_pkg.sv"
+sha256 = "4846668d08b270bc49701143c28cbd88a49fc61ebd2cc0b718071dc65289aa7f"
+
+[[sources]]
+path = "src/hmac_reg_top.sv"
+sha256 = "289413ec5d706a937f5dd5bad8711b245dbed769ded6c08e1c8e1003fe0857d7"
+
+[[sources]]
+path = "src/hmac_core.sv"
+sha256 = "2a4786ec4c6e3c9a304d04fcac7d0dd1376c054453b0649cb6ff3572416be2b5"
+
+[[sources]]
+path = "src/hmac.sv"
+sha256 = "4a18683448324ed83a93e13682bda165eed94ff1d55ec63aafedadcae904db54"
+
+[[sources]]
+path = "src/i2c_reg_pkg.sv"
+sha256 = "2d48af245048e8fe8f80ef8937349a5bf0148767f2b2ee9fec947b58d4de45db"
+
+[[sources]]
+path = "src/i2c_reg_top.sv"
+sha256 = "974f8d3d158568c879c0c9b9533474187e0146075c6acb2c847a2082a48b84fb"
+
+[[sources]]
+path = "src/i2c_fifo_sync_sram_adapter.sv"
+sha256 = "d890ba744ee825065e201339b2874c1ae19246ddf37f6c92626215a654e15582"
+
+[[sources]]
+path = "src/i2c_fifos.sv"
+sha256 = "800f8d44618c9d37bc674b81fc1fd4e1b1df88d3557b77ad601c6b884b59e7ef"
+
+[[sources]]
+path = "src/i2c_core.sv"
+sha256 = "05996626f466203ac2a1b8ec6c415b264bfde5506e9a3b1b93ef47407d3e7ed8"
+
+[[sources]]
+path = "src/i2c_bus_monitor.sv"
+sha256 = "394286f0cdee7779b2570991cb1f7da972ab930c8d2e9e52bae5fbd0fd9128b4"
+
+[[sources]]
+path = "src/i2c_controller_fsm.sv"
+sha256 = "b9a8b16145bceeec5e1257ffd45cdd07f2479e21298b1f21acd374220571f80f"
+
+[[sources]]
+path = "src/i2c_target_fsm.sv"
+sha256 = "54e64e8db5ce2cdcc7906af0f2fdd3c460cff7007bc308a004a7d9307a7400c7"
+
+[[sources]]
+path = "src/i2c.sv"
+sha256 = "f6d15e637052bd668908a5d3e1484dee9df8e18c681fd208f92fa694d8842ad7"
+
+[[sources]]
+path = "src/otbn_controller.sv"
+sha256 = "cb11a0fd5dedb38e04b404028044ee6ef2e3cb05fd9bebecda9ea809046d5cb1"
+
+[[sources]]
+path = "src/otbn_decoder.sv"
+sha256 = "e24f06fd8d95f083f51a24f31d0978b4e90989fb8d1f921ed16f38be602fdeb7"
+
+[[sources]]
+path = "src/otbn_predecode.sv"
+sha256 = "2ca5b24f1aef5bf2215f90e902ad818dd503df7ef015e41b93c50a2445442005"
+
+[[sources]]
+path = "src/otbn_instruction_fetch.sv"
+sha256 = "e3477b5f06154a5b99bf8b0b56e3cc1117b778d3f5458b35744f257e65ca6e3b"
+
+[[sources]]
+path = "src/otbn_rf_base.sv"
+sha256 = "3fb95517c78a040da63dd27bfa8ea8e34a76e4e2532d43828c9683a5e2de0135"
+
+[[sources]]
+path = "src/otbn_rf_bignum.sv"
+sha256 = "0fe3134ecbb21b72773a794915b9b7f812d32b4fc1fad78bd7f46c7c79180082"
+
+[[sources]]
+path = "src/otbn_rf_base_ff.sv"
+sha256 = "4995039d3aeb29cdc11d33992499966b016c25f44591fd2bcb2930fe8335bcec"
+
+[[sources]]
+path = "src/otbn_rf_bignum_ff.sv"
+sha256 = "43abfc6262f298883a34276122c2a9b9e83cca90fd2ad44e3dc09af4f154ea59"
+
+[[sources]]
+path = "src/otbn_rf_base_fpga.sv"
+sha256 = "9f36891cd9b3bbcf695e716d9afa7e45b901d0fffa9a04635240b8063517682b"
+
+[[sources]]
+path = "src/otbn_rf_bignum_fpga.sv"
+sha256 = "886a04772a6705cb4bca86c3202a8d34d27f1c30f499485682e9f2131d011d16"
+
+[[sources]]
+path = "src/otbn_lsu.sv"
+sha256 = "d4110985ff783321d3ad30f41d99b69e12a513cbb204d7b388202313c70b9af1"
+
+[[sources]]
+path = "src/otbn_alu_base.sv"
+sha256 = "69ba7711123ee129a0dd356f1f8839d11c538b05e544056d702aee693a665c08"
+
+[[sources]]
+path = "src/otbn_alu_bignum.sv"
+sha256 = "ea9ca6dbe523940e4b71c434180c941a83694d2515daadd9041150b29bb4568c"
+
+[[sources]]
+path = "src/otbn_mac_bignum.sv"
+sha256 = "45880b733af3f3d4e772c67347e143610bcbc1aa25f19916fb19e2f77221b7d1"
+
+[[sources]]
+path = "src/otbn_loop_controller.sv"
+sha256 = "37027615e4112fa9a1b71d61c47b34367ab345c1157c75e3cac6c30417f9af7b"
+
+[[sources]]
+path = "src/otbn_stack.sv"
+sha256 = "a5ddb2e127a4011b22f6381a978336ecab8c33c70165839d5cde3e61f54dd44c"
+
+[[sources]]
+path = "src/otbn_rnd.sv"
+sha256 = "59c872a5071a377035ce33becc983f5a3ff97d518158bcd4ea5d75ec97a19dd0"
+
+[[sources]]
+path = "src/otbn_start_stop_control.sv"
+sha256 = "8d5d0369f27a750c1a27fc093cf09bd756e5db7dffc271c5677fb5a2a5a7b6de"
+
+[[sources]]
+path = "src/otbn_core.sv"
+sha256 = "484ac4cd5304ae4845edcdbaaf8a0ba5638c449d32b5e1ac3795e5b9b2e1e69b"
+
+[[sources]]
+path = "src/otbn_reg_top.sv"
+sha256 = "c0d338549a25485f297a70a31fd1f37e3687d8063b2749114d8b60da749dca31"
+
+[[sources]]
+path = "src/otbn_scramble_ctrl.sv"
+sha256 = "787a6576a784f4163f7f3205fad6b2a15ba07fea84b3bcd45b481cca138f591b"
+
+[[sources]]
+path = "src/otbn.sv"
+sha256 = "df8449492da3dea7c93857c0ce122159dd2a85ce20e678785a553a49979e591a"
+
+[[sources]]
+path = "src/pattgen_reg_pkg.sv"
+sha256 = "fb3630df0397d0867a0d69d726e858850428b5b853e38707cfd373fb74ba5922"
+
+[[sources]]
+path = "src/pattgen_reg_top.sv"
+sha256 = "f360c5237496b1d79250c497953cf6e786c74e7ad183a4aa57af9a6660283b1f"
+
+[[sources]]
+path = "src/pattgen_ctrl_pkg.sv"
+sha256 = "23ce7c98636ab2adcedb171d2ab225e8662958d187f902dc47eabb11df55b5ca"
+
+[[sources]]
+path = "src/pattgen_core.sv"
+sha256 = "d0eb93298adf98121925bd551149a86419cbefe6b57ea8f37eb1545252112675"
+
+[[sources]]
+path = "src/pattgen_chan.sv"
+sha256 = "e937199b7f00ca39a5b0e65b72d1e2409af6af7841ab66874bfbe681cb15d47d"
+
+[[sources]]
+path = "src/pattgen.sv"
+sha256 = "3a3956adeaaf831df0d0605957e186e98bdd968e932902f0801b103468811835"
+
+[[sources]]
+path = "src/pwm_reg_pkg.sv"
+sha256 = "59651b3b72ea1862524935dc099fd6fdd3b5c2926c03b6d7d31b7785be3324a7"
+
+[[sources]]
+path = "src/pwm_reg_top.sv"
+sha256 = "0b31dda823cfe43ca3206d15eaaf2ce442a0207e1c008e76895ac1a6ede82269"
+
+[[sources]]
+path = "src/pwm_chan.sv"
+sha256 = "70cfb47ce60892ddf526da712bf5aa717346edfd8a5ffb129e3e4ade21d3acac"
+
+[[sources]]
+path = "src/pwm_core.sv"
+sha256 = "41ca3ec8865cbd21944f1822eb41681bdeab9c055319846fcb136bc060c5e7c9"
+
+[[sources]]
+path = "src/pwm.sv"
+sha256 = "1fd2f3bb1ce4cbe7c6800b2fd4f667e3f3809f0d2ff8305234b8e324428ceeba"
+
+[[sources]]
+path = "src/rv_core_ibex_reg_pkg.sv"
+sha256 = "05de0759e56ffe8587e175e49555a13252858059bf7b01f47f12f3ac6c6908d9"
+
+[[sources]]
+path = "src/rv_core_ibex_cfg_reg_top.sv"
+sha256 = "5a79abd86f0b072f5fa7b9aa81c669d2822cacdcd0209419deebad8138a2801d"
+
+[[sources]]
+path = "src/rv_core_ibex.sv"
+sha256 = "3ce543d6b1e7ed8f5022d236701e686dde85802cbeb28cc2a257dddcd11a551a"
+
+[[sources]]
+path = "src/rv_core_addr_trans.sv"
+sha256 = "694d818fe2ca09daec3c71e71eb006be14d5a9dc2dc88aaa82eaea39859a642c"
+
+[[sources]]
+path = "src/rv_dm_reg_pkg.sv"
+sha256 = "e9a747202c028b1cc8fbbd8f4320417b935c34d526e470119afe133c45e42928"
+
+[[sources]]
+path = "src/rv_dm_regs_reg_top.sv"
+sha256 = "f5a04ad4f3f451b032bbffef455b5c74ba043355c06687c8fa71199b599a3cc0"
+
+[[sources]]
+path = "src/rv_dm_dbg_reg_top.sv"
+sha256 = "431bf1bfeec4f822e416390df370e4e520a6fb708ba86aa48dbf586b77d5d396"
+
+[[sources]]
+path = "src/rv_dm_dmi_gate.sv"
+sha256 = "be3bb1a49199a2333863ee0de070d68b4b78c83cf2044b44a45b39141669a50c"
+
+[[sources]]
+path = "src/rv_dm_pkg.sv"
+sha256 = "6db076c5051c605b01fda6cc1ed843b673694d72247dcd3b4c8d71c7f5ae94d4"
+
+[[sources]]
+path = "src/rv_dm.sv"
+sha256 = "edd39e7116fef40856750a0b4c95273d898fdb99bd66e979afdc4771cc41cecb"
+
+[[sources]]
+path = "src/rv_timer_reg_pkg.sv"
+sha256 = "34ab160900cfb0767abc12e74300766ac1fc2594295eb23b51ac8238fe937f49"
+
+[[sources]]
+path = "src/rv_timer_reg_top.sv"
+sha256 = "ee276058af2789db198fa818ac2694f2fbbe31797fdf94ef872602a3fd1fc869"
+
+[[sources]]
+path = "src/timer_core.sv"
+sha256 = "9ebebe1c5517edbba276c25e7594a43ae11588a5627c0e070fe6b927c6944644"
+
+[[sources]]
+path = "src/rv_timer.sv"
+sha256 = "4d9b9c5741cf3c771435683f710c27d32e41b8784e855ff4d4015a885bfe7767"
+
+[[sources]]
+path = "src/sha3_pkg.sv"
+sha256 = "1938fd44d7781f373fe81383e733d504bbf3301370d16587d3ceaf3bc5a4d4f2"
+
+[[sources]]
+path = "src/keccak_round.sv"
+sha256 = "73cc85377b1a80dfb4704025aa4c4dea9f4262ca1ca9be224adf61b24ac3b0a9"
+
+[[sources]]
+path = "src/keccak_2share.sv"
+sha256 = "a4f2d8ecabd533bec14e23cbd9a9e48f0aab6e1f8916e8936536992c7fa3f7ec"
+
+[[sources]]
+path = "src/sha3pad.sv"
+sha256 = "c328fd65d1de567e6aaee5398f97a60daf31e9c9dae34cce478f1dbb4cc3ff5b"
+
+[[sources]]
+path = "src/sha3.sv"
+sha256 = "42f441fa63c77baaaa1438eaa649d3ccaa39484df48231312761b9bc3fed34b3"
+
+[[sources]]
+path = "src/spi_device_reg_top.sv"
+sha256 = "1fea8492d507bd701fe167636023c41dd431dac21d6c127453abd0625604c305"
+
+[[sources]]
+path = "src/spi_cmdparse.sv"
+sha256 = "00989c767a737116d76df336d5485521c27207042f19873c413f5484ab22c847"
+
+[[sources]]
+path = "src/spid_dpram.sv"
+sha256 = "9b8a28aca4dec59fb065fd4830dccf6657779313b5ee58168452980e09863982"
+
+[[sources]]
+path = "src/spid_readsram.sv"
+sha256 = "3755aefdb9b8855f043e78a1f7e814a7d463ced52fb8df6eb21ce552be0f9f92"
+
+[[sources]]
+path = "src/spid_readbuffer.sv"
+sha256 = "9238631fbd144324f3e79e836c5f1946cb15074500cde928cf35cb4fb2c4848f"
+
+[[sources]]
+path = "src/spi_readcmd.sv"
+sha256 = "0be7a508d9c42d2ae0e43f9d40f9f952b3f390632b4a72b3ae2a7d46a63ac3a2"
+
+[[sources]]
+path = "src/spi_passthrough.sv"
+sha256 = "87254d08fe841491c7ea20e34938b84f0dc1798f2b614722f8956ec3d6038c2d"
+
+[[sources]]
+path = "src/spid_status.sv"
+sha256 = "803c3d1a3829962668d15544c7727914027a4ab8779cae97f81b199aa6eb7610"
+
+[[sources]]
+path = "src/spid_jedec.sv"
+sha256 = "8d20be53244135504a4bffb24303f35d5a5973d5626b0f9367f51545cb496179"
+
+[[sources]]
+path = "src/spid_addr_4b.sv"
+sha256 = "12813c482c77d02263f1f6b38529cb8e3e2042dbb2cc921e80db9ade3f09a77e"
+
+[[sources]]
+path = "src/spid_fifo2sram_adapter.sv"
+sha256 = "aeb138e1716c932fcedd91c73efe86dfb8d4ab1a5e5dafa495a3f7e6b1c3d759"
+
+[[sources]]
+path = "src/spid_csb_sync.sv"
+sha256 = "3795144077036d3f12c73cbaf268b429e9241081ae6f0525b785cf606409ef4a"
+
+[[sources]]
+path = "src/spid_upload.sv"
+sha256 = "0551775cefa8b40a41be275330610b1bbe913db24283ab2f3d65821d935c05c6"
+
+[[sources]]
+path = "src/spi_tpm.sv"
+sha256 = "ea8d74e296ea7d5d135ba734dd84d27504bb6d3c3938055b606059fac79f64ba"
+
+[[sources]]
+path = "src/spi_s2p.sv"
+sha256 = "e0f77de8f8245f1e40dcf74a46da2c652efe7ad4c18106552c0ae38919e087ef"
+
+[[sources]]
+path = "src/spi_p2s.sv"
+sha256 = "c9c39a091a1463c229785d52fcbae654d05f12e0b7a3554a9abc8df1dc239bc7"
+
+[[sources]]
+path = "src/spi_device.sv"
+sha256 = "ffcd325adc42f1c15e0e4ca06cb2a2d67adcb3edcd1ecca056aec441b2ae3d87"
+
+[[sources]]
+path = "src/spi_host_reg_pkg.sv"
+sha256 = "c2027b81eb787cee79cb167a75ddfa82d9963a35bb2f2639dd66363210880bcb"
+
+[[sources]]
+path = "src/spi_host_cmd_pkg.sv"
+sha256 = "a9a44c9cc067c6b0904cfff2f3056b9312a475518be32e36efe0c8a951e1af8d"
+
+[[sources]]
+path = "src/spi_host_shift_register.sv"
+sha256 = "e9d1466ade69a688a7630bc1ecc6b2e8ce0e0d28e4b92b858624c37f6cf508e5"
+
+[[sources]]
+path = "src/spi_host_byte_select.sv"
+sha256 = "8fe85d2fb05aaa0abbc7742c3e136ab5e7af9143ddfdb902beaf67f6f3121b97"
+
+[[sources]]
+path = "src/spi_host_byte_merge.sv"
+sha256 = "68b2c02faa5893399cfa5c48151c67a1d251da1bfe553d2c09674dce8ecf2431"
+
+[[sources]]
+path = "src/spi_host_fsm.sv"
+sha256 = "45a1df644be1ac3a900bb0bc1d04818b6321443976a6c9440d8ed1f4899a24ae"
+
+[[sources]]
+path = "src/spi_host_core.sv"
+sha256 = "1e9a46ba9f5e03c303efae02eddf1840594bfed4ead43ce607d19fb01027e1c7"
+
+[[sources]]
+path = "src/spi_host_command_queue.sv"
+sha256 = "c91fd4aad8cd2bade7dd4e4010aeaa6fe4ad7b0a4fbf6b46f8b0e2d9690281ea"
+
+[[sources]]
+path = "src/spi_host_data_fifos.sv"
+sha256 = "5ab6ac4cb53de2c7a7cd17ffeec1e2d4badf7648f08fd2bca06377d3be95d6e2"
+
+[[sources]]
+path = "src/spi_host_reg_top.sv"
+sha256 = "12f7eed98c3be35b44f42ef36d4ad8b01e70fe3ef12d8c909615b13f0a80f6a0"
+
+[[sources]]
+path = "src/spi_host_window.sv"
+sha256 = "4ebebc3f063365bb391d05ed4f703956739214f2470e1bf93407b0a4c1eddd91"
+
+[[sources]]
+path = "src/spi_host.sv"
+sha256 = "811b4423e9d98a6ea4f8d4b830672b39ac844ee65bf13fa9f806896fa0bfcc1d"
+
+[[sources]]
+path = "src/sram_ctrl_regs_reg_top.sv"
+sha256 = "805684c1bba39f93bafd90d51d66306f3733dff9a69c9cd9fb17dcef6e56d2d0"
+
+[[sources]]
+path = "src/sram_ctrl.sv"
+sha256 = "04849442b9dec2fcba9f2ffa34006d3494f1a5c499853f1f2d89a31101a80935"
+
+[[sources]]
+path = "src/sysrst_ctrl_reg_pkg.sv"
+sha256 = "250a6a91b4baa5cee32eb5d125ad2ff7f09b260a0b96f6f835d0f8274f046de4"
+
+[[sources]]
+path = "src/sysrst_ctrl_reg_top.sv"
+sha256 = "3151ff10a5f109e8837f336a8b72e5d4a99879fee4396f8b2c36a4c4bac9579c"
+
+[[sources]]
+path = "src/sysrst_ctrl_pkg.sv"
+sha256 = "dc06ec7e5e08477ad855d804c962e58f4209679b693cd842cfc58fb67ccfea20"
+
+[[sources]]
+path = "src/sysrst_ctrl_autoblock.sv"
+sha256 = "6373e2a9db60ae7a0f0165cffe444a8f11fd161c3173a28bc0c5bd8de937c81d"
+
+[[sources]]
+path = "src/sysrst_ctrl_comboact.sv"
+sha256 = "a2ce7c9f4c3bd500b5007d1600ac0493da9c03e997057ea7163799ed2cc2d342"
+
+[[sources]]
+path = "src/sysrst_ctrl_pin.sv"
+sha256 = "0c716010567b95036ec1a13ed71ca8bd93c27991a63e9865b081be2e0bf8fb7b"
+
+[[sources]]
+path = "src/sysrst_ctrl_keyintr.sv"
+sha256 = "8b5a2ce8ca2b0cad5698b398244cbfb05b3cb330b928daa73fac043bd5f211ef"
+
+[[sources]]
+path = "src/sysrst_ctrl_detect.sv"
+sha256 = "cf8566c01ea5b1df50d28e1ecb3802a4db0a245e98563d129e917e3d448b879d"
+
+[[sources]]
+path = "src/sysrst_ctrl_combo.sv"
+sha256 = "07569a3034da540024e83687a16a8a7da6bd577c8b63b98d657c358566e5a133"
+
+[[sources]]
+path = "src/sysrst_ctrl_ulp.sv"
+sha256 = "f9459db71293ae5536d7d9a4705c75e13acc2cf3647a42177476d8977b4768a1"
+
+[[sources]]
+path = "src/sysrst_ctrl_intr.sv"
+sha256 = "aaa891c2bfd7534859cfe5b98ac0a3ce585145f1fb1947127b63d74fe97a8c1b"
+
+[[sources]]
+path = "src/sysrst_ctrl.sv"
+sha256 = "31f99f4b0e2af0656aa9cee595acb87f14b93cfa711fcb6d1fe6b1edb53b9091"
+
+[[sources]]
+path = "src/uart_reg_pkg.sv"
+sha256 = "f1b7846b4096de03c91ce948a0bc744c7ba51ae38a33322bbe401ab334c765c8"
+
+[[sources]]
+path = "src/uart_reg_top.sv"
+sha256 = "a7be51451752de1a24714e5f8718c65275481f20ad5849228b02cff189c547b1"
+
+[[sources]]
+path = "src/uart_rx.sv"
+sha256 = "08a72a3f045562eee419f42fe2abb4f68f3282b90bb0a6e268872fd39748782b"
+
+[[sources]]
+path = "src/uart_tx.sv"
+sha256 = "1cd4f59b8a58bb8e99c2a24081aae093f6528ac1887abb7cb5f31b911f949241"
+
+[[sources]]
+path = "src/uart_core.sv"
+sha256 = "5956f54cfde851dfe46a947d0351b250ca2ac46f7377bff4bb4b352d8612e382"
+
+[[sources]]
+path = "src/uart.sv"
+sha256 = "08329b75e3674c645770819ab499528f17782b0bed87a559fd0819fcd160e24a"
+
+[[sources]]
+path = "src/usbdev_reg_pkg.sv"
+sha256 = "52eefda5c3c4e56de6363cee05e5eb2c34e80f76db50257244fc486a11cc78c0"
+
+[[sources]]
+path = "src/usbdev_reg_top.sv"
+sha256 = "b0c961c54ecd6cce2294e8225d738739c22d74fe913c38d84b0bf08cf86edc89"
+
+[[sources]]
+path = "src/usbdev_usbif.sv"
+sha256 = "4cfce946b79079fe57ae9a59c9f9f6855a182fc5d8289d2a92910f2e11dca9d2"
+
+[[sources]]
+path = "src/usbdev_linkstate.sv"
+sha256 = "9de85125d7b0980a796d7d8bec044ec15e19b9738f99f370471e5b070fb52edb"
+
+[[sources]]
+path = "src/usbdev_iomux.sv"
+sha256 = "e7411c66862d55ead380e28040d2bde6185011fc6956d41fbae01933850e64ec"
+
+[[sources]]
+path = "src/usbdev_counter.sv"
+sha256 = "0bb5bad9061e030129ff4d902abea2fc077da00f569af9e7deb816dd9975bd03"
+
+[[sources]]
+path = "src/usbdev_aon_wake.sv"
+sha256 = "8679fa383a953f1278ee1ca15e8446aaa879436d8e181785a58c63c144653ca0"
+
+[[sources]]
+path = "src/usbdev.sv"
+sha256 = "cbe6e80342c0a2ecae9e71d39477494f9f323e2e650478d86d236d5df2f42868"
+
+[[sources]]
+path = "src/alert_handler_reg_top.sv"
+sha256 = "7a3fb9cbe80fe9bf16591428f9d7bac8f8d5971e6fef953a19eee51332e935bf"
+
+[[sources]]
+path = "src/clkmgr.sv"
+sha256 = "9f377006f750a332497c028c5dd0c0f69880df65f9d531a9eea50f1442b48009"
+
+[[sources]]
+path = "src/clkmgr_byp.sv"
+sha256 = "7e3b038773aafadad7d5d9b4b7df306577965e8fc9ed730e36ecc9b941a02779"
+
+[[sources]]
+path = "src/clkmgr_clk_status.sv"
+sha256 = "195ee68fcbe2e2a8d3c0978e8efbaa4431b9e68e1a1373714d6c3af0eaee6885"
+
+[[sources]]
+path = "src/clkmgr_meas_chk.sv"
+sha256 = "d765d66c523757930bb6f59a4a69a44aa83bf4877f30544f0c9af8f4122475e3"
+
+[[sources]]
+path = "src/clkmgr_root_ctrl.sv"
+sha256 = "620926dfca7d610b2563aa661d83f5e239d2dda18bd14ebac75b7f81db3b5087"
+
+[[sources]]
+path = "src/clkmgr_trans.sv"
+sha256 = "6e2b62b3580664b40c25a01dab09b17817bed8ac93da3d3db4de3c9cdafdfb43"
+
+[[sources]]
+path = "src/flash_ctrl_core_reg_top.sv"
+sha256 = "221a66c2408d7eb1f02bf2ea146d1ae8c3794be3e80ed76ac5732e9bbd97a618"
+
+[[sources]]
+path = "src/otp_ctrl_core_reg_top.sv"
+sha256 = "87c2438faec9fde1c41d00e71581917b3629f40599625fb39732bc30d89bf4b1"
+
+[[sources]]
+path = "src/otp_ctrl_ecc_reg.sv"
+sha256 = "8b0387b99f875f777078fbca74ee9c757913dcc0ffda99e5a968772abedd908e"
+
+[[sources]]
+path = "src/otp_ctrl_scrmbl.sv"
+sha256 = "b8dbab6ee8024b8e92a4abb428320e65c723101e619358250f878adce993a966"
+
+[[sources]]
+path = "src/otp_ctrl_lfsr_timer.sv"
+sha256 = "0c405e73d204c9d8b79266346c57611090e1a0a14c04f548b90de5835d85beb7"
+
+[[sources]]
+path = "src/otp_ctrl_part_unbuf.sv"
+sha256 = "3428cb0587ff8dbf36093b19ba3ef04677bafd0028477165c3088ecc71c128f6"
+
+[[sources]]
+path = "src/otp_ctrl_part_buf.sv"
+sha256 = "57df9af0bafe70b961bd2a063e006404a20483e530ed793c91144e3e13335a44"
+
+[[sources]]
+path = "src/otp_ctrl_dai.sv"
+sha256 = "f7987438d10ef1ae949b988814f6c3a7aa95ee4e0c0ca4ab94c567ba582f35e4"
+
+[[sources]]
+path = "src/otp_ctrl_kdi.sv"
+sha256 = "68fc93f4b20f6fc87182ca3b8821d46412f47a057a4ab3d17e2a452a47861d0f"
+
+[[sources]]
+path = "src/otp_ctrl_lci.sv"
+sha256 = "46626747d6a4ed5fb36eb993ff700c9a2af863f578acb656d6c867a5bbeae0bb"
+
+[[sources]]
+path = "src/otp_ctrl.sv"
+sha256 = "c237f4313f417fdaad0ec63462503182e015df848f000e042950abeea0eaa7e7"
+
+[[sources]]
+path = "src/pinmux_reg_top.sv"
+sha256 = "e8ba614d6a825ca3c238194bf79f70105f47f332119a5f5a1fa87bddc678b2f0"
+
+[[sources]]
+path = "src/pwrmgr_reg_top.sv"
+sha256 = "b31301fd9670cada8ae1b6fe0ff40462ec2a377c8ed07040752cfc565b208916"
+
+[[sources]]
+path = "src/rstmgr_ctrl.sv"
+sha256 = "cd4af9c5fe10ef1d21616121bbbb9486be209a9058dbf4e1976a0d91f8182083"
+
+[[sources]]
+path = "src/rstmgr_por.sv"
+sha256 = "0e5b3ac69e697c6c7bfb6463ca68b3fd94b990cb20c93230ceb17c91ec10972b"
+
+[[sources]]
+path = "src/rstmgr_crash_info.sv"
+sha256 = "f6caa86ced9d29d9779d34a1c70acb4adec67bc3ef9b62a5bc23754d173b21f1"
+
+[[sources]]
+path = "src/rstmgr_leaf_rst.sv"
+sha256 = "2a3d957f5d22eaeaa88014f821f139e3c2a98107065c8f116d972402bd8d1e8c"
+
+[[sources]]
+path = "src/rstmgr.sv"
+sha256 = "2172c82a9d9c1905a9e7cc5cd012d2f71b36152f6696e06eea60e862a5120c72"
+
+[[sources]]
+path = "src/rv_plic_reg_pkg.sv"
+sha256 = "7a1caf91f8414a66756371827135035916eb6a2c574978239f26617937e2e369"
+
+[[sources]]
+path = "src/rv_plic_reg_top.sv"
+sha256 = "8c81c3a6984909acf7a0bc433005ed4c3ae50531d078f412ec2f72a7068bdc55"
+
+[[sources]]
+path = "src/rv_plic.sv"
+sha256 = "ab07130bac886f7fb5eeb5ff1f83a319b91bcbd0262d6ec5dc51a195cc555998"
+
+[[sources]]
+path = "src/prim_generic_flash_bank.sv"
+sha256 = "dcf8b67785caac95c56e0667ffc35fa1d6a19d4a242c31cabab99edb616d6deb"
+
+[[sources]]
+path = "src/prim_generic_flash.sv"
+sha256 = "6aa43a095a6d84e3660145a4679cd2ad7f43966d82f040be412d820bbe752a89"
+
+[[sources]]
+path = "src/ast_reg_pkg.sv"
+sha256 = "d883817e86fea519342e19a7101cc296af3508bd2425b26f019e70c13684889f"
+
+[[sources]]
+path = "src/ast_bhv_pkg.sv"
+sha256 = "56c7e079788c3effa0b08ce40bb821049deaea4678ff40d3f57d33d46c743eb3"
+
+[[sources]]
+path = "src/ast.sv"
+sha256 = "4d1d03803d5152d0b1d7ae734c83088956d37ade959e60cbfeb66f557efcd87a"
+
+[[sources]]
+path = "src/ast_reg_top.sv"
+sha256 = "62e94014a2f788a493566a3ace55c1032a3efafccee5456549282ae10342632e"
+
+[[sources]]
+path = "src/adc.sv"
+sha256 = "053d06da209301536c9dce1cadd027c6a65778b760f5796f683b90d23614294d"
+
+[[sources]]
+path = "src/adc_ana.sv"
+sha256 = "03e605636c45001cd8d5bbd7cf298c16d25211f2140e881f719c910fada77aeb"
+
+[[sources]]
+path = "src/vcc_pgd.sv"
+sha256 = "6819be149de900ebb210665c3a9dd6c6aed13b12f3ce5ba95bf5cba6a7c226a2"
+
+[[sources]]
+path = "src/vio_pgd.sv"
+sha256 = "3de9ed4dbf698b85de5f3501cb0720521b4709ba9baf4b24f2d7edefe597294e"
+
+[[sources]]
+path = "src/ast_alert.sv"
+sha256 = "8796a444693c3fc61f245ec0715e89dbba0c0fc82a5ec499f51285fcb3c3e61a"
+
+[[sources]]
+path = "src/aon_clk.sv"
+sha256 = "dde6c009ddbab3f4dead851fb3dd400ad3442ccdb0a0568c830b915c466694e7"
+
+[[sources]]
+path = "src/aon_osc.sv"
+sha256 = "43119b9b9a590ae6781a64ca665b09d86b8b7a60ce315149b27451fccde1d159"
+
+[[sources]]
+path = "src/io_clk.sv"
+sha256 = "2559eed182bc1a14bcc7534f883c55bf793ed9963782b335042b21b1b8fb47ca"
+
+[[sources]]
+path = "src/io_osc.sv"
+sha256 = "636e0faecc86d9e1ae0d23369c755b988036fe791f5614f53e5637a6b13c168e"
+
+[[sources]]
+path = "src/sys_clk.sv"
+sha256 = "20b521cb2061d98cf95686f95beeab2e76774489dd0c48e8cde05a59b08fab4c"
+
+[[sources]]
+path = "src/sys_osc.sv"
+sha256 = "6e49172089c6832aa8d7bfd0b3829268f0990e2bcf01e170b604b732f9776533"
+
+[[sources]]
+path = "src/usb_clk.sv"
+sha256 = "eff89705f4c88907b138734054d6a63d66d5096f1ee409eea6afe220ebfc342d"
+
+[[sources]]
+path = "src/usb_osc.sv"
+sha256 = "64e03898122df6675a612c1b8e38e8cb382b2253ae3193a41fdd3a8f191158e6"
+
+[[sources]]
+path = "src/gfr_clk_mux2.sv"
+sha256 = "574e20589b13ede08be5be7a26a8db6e35da48710a17ae3424fb2a9ff8b71f04"
+
+[[sources]]
+path = "src/ast_clks_byp.sv"
+sha256 = "8d6140b7141d9d491569c6853f7f989e1f14b6e3a9a1f32c074cc678b3085d06"
+
+[[sources]]
+path = "src/rglts_pdm_3p3v.sv"
+sha256 = "048537693e9da9d37feda4097161bca1b7f085af33a0ed44e0cacb81c7ab8ed9"
+
+[[sources]]
+path = "src/ast_pulse_sync.sv"
+sha256 = "7f67b442667fcc8a5ca9b25fa5c88b110e601e6ab0a7fc02e6687f4c9854ded3"
+
+[[sources]]
+path = "src/ast_entropy.sv"
+sha256 = "05543b357d0bcaeac4a18e09b06fcd206ed02495f5d5d36e03e4ba2033e0df8d"
+
+[[sources]]
+path = "src/dev_entropy.sv"
+sha256 = "7241575ca8abe4c8ec3506aca62f12146fbea871166be44d75aaa208b8b89a6b"
+
+[[sources]]
+path = "src/rng.sv"
+sha256 = "3c47854c1f45b3a78b6442d3d3f8de96bb9d275c9d9a507fe1dad5b752e94650"
+
+[[sources]]
+path = "src/ast_dft.sv"
+sha256 = "22f377798dc297e433470a72add8a3a911bd483b2f6f8ee7398f9dd231664770"
+
+[[sources]]
+path = "src/sensor_ctrl_reg_pkg.sv"
+sha256 = "fa55189959d6dfefeda5e1c3a58278d6b9a5ffece3c3a693a06c5bc963d7a13e"
+
+[[sources]]
+path = "src/sensor_ctrl_reg_top.sv"
+sha256 = "d31045e49cb8798b3aa25761f56ec547fd463e3b00ea5cfb306083094866c190"
+
+[[sources]]
+path = "src/tl_main_pkg.sv"
+sha256 = "c262d38bf4b669c0a20231a9d9ad143b8ced509fa032627b3394dc258663c9b4"
+
+[[sources]]
+path = "src/xbar_main.sv"
+sha256 = "238bd89c03b04c2f584383fc697f3dba2953a9736cc68909e282a38e968b870a"
+
+[[sources]]
+path = "src/tl_peri_pkg.sv"
+sha256 = "febbb512272a53f6f836b1c9641bf66e7434a7691d1792e0260d8a62465777f3"
+
+[[sources]]
+path = "src/xbar_peri.sv"
+sha256 = "916001f352807e46a72d3b7f0cb596b37722a9dba136813a9aa53e0c85fec040"
+
+[[sources]]
+path = "src/csrng_reg_top.sv"
+sha256 = "4ec190cddbe7acddef0b60fecfe832a34a284497c46f8146819c55af2d5a40a5"
+
+[[sources]]
+path = "src/csrng_main_sm.sv"
+sha256 = "e622b2c6fe7d6688a27e0178465f940515343c5d8a658a5dfab6c6bbb485ffc1"
+
+[[sources]]
+path = "src/csrng_state_db.sv"
+sha256 = "f12f048db20b506fc95cd7039c6be5f296a9a5da27e76aef2145bf1b1a95588a"
+
+[[sources]]
+path = "src/csrng_cmd_stage.sv"
+sha256 = "e1d117df074a1197dfd874511e810b12284ac81ff62da0cbb575b11a33281641"
+
+[[sources]]
+path = "src/csrng_block_encrypt.sv"
+sha256 = "9d55db566606735984b46db77a88f31608c10a1dd56a189ccd4478abcc3b14b7"
+
+[[sources]]
+path = "src/csrng_ctr_drbg_cmd.sv"
+sha256 = "e8ead9a6a7407970dc3735ce731044c4cffdfdddda8a8cc46f5418c61aedda12"
+
+[[sources]]
+path = "src/csrng_ctr_drbg_upd.sv"
+sha256 = "e6766d121fde2bd34c47769339950237d5004bb592c079b53c77561f8302fba7"
+
+[[sources]]
+path = "src/csrng_ctr_drbg_gen.sv"
+sha256 = "51642e8c682244e8a55dd4e69ea32ea5c6950bd754e7b019c24f200337ad8243"
+
+[[sources]]
+path = "src/csrng_core.sv"
+sha256 = "d5a74fad087e32f6e7aa53b172aec14537379a863658dd983eca071e36782ff3"
+
+[[sources]]
+path = "src/csrng.sv"
+sha256 = "1a47355549b1b31e217a0564a84fc47080403ab6bac0309ea52ab5e5ca24f83d"
+
+[[sources]]
+path = "src/entropy_src_reg_pkg.sv"
+sha256 = "26949c0b020791e849cadd9df68a4d6fa9501d9b1a4452c5086a7ecc25020559"
+
+[[sources]]
+path = "src/entropy_src_reg_top.sv"
+sha256 = "84d94003c124b59f4b5fdabad69c43bab9db85fcea98f8cf8c1a01598e4508c8"
+
+[[sources]]
+path = "src/entropy_src_watermark_reg.sv"
+sha256 = "a4a4e634fe7e1e82c9ed6bc13862e52af3070b41a9e75bcaabd31500a44533ff"
+
+[[sources]]
+path = "src/entropy_src_cntr_reg.sv"
+sha256 = "19e7fb3f723b96c38f9b8d3c531997173d13ef1fa26116e4fc582b8ff3699c2b"
+
+[[sources]]
+path = "src/entropy_src_ack_sm.sv"
+sha256 = "5f0d2cb72b712ab0e1961b238b0f9c58a5ceef6b807e66916126c686fcb750f1"
+
+[[sources]]
+path = "src/entropy_src_main_sm.sv"
+sha256 = "8f99a3e098c36e32933369c9f491c50ad82bce2278507116e5c64459c5d690e3"
+
+[[sources]]
+path = "src/entropy_src_repcnt_ht.sv"
+sha256 = "0c0b8f93ceb4947c2844861948cde93531182bdc731dbfc264e6b2894e1f9baf"
+
+[[sources]]
+path = "src/entropy_src_repcnts_ht.sv"
+sha256 = "7384b5fba23bd6e863d549f7eae5b360ff15af0cbd144ada5674f69cfd4fcc1d"
+
+[[sources]]
+path = "src/entropy_src_adaptp_ht.sv"
+sha256 = "0ae99d1e916cb35ec41ad7da4cce468090e2f4b26a6e9fe9829a0a4138e7966c"
+
+[[sources]]
+path = "src/entropy_src_bucket_ht.sv"
+sha256 = "b7fae45c0e582a7c366cecb457c61249a95f9eb945d409cf4fb8e3dc5458b30f"
+
+[[sources]]
+path = "src/entropy_src_markov_ht.sv"
+sha256 = "3c3dd7c670f8a26585e9f36266235e29f08ef569dcec9b90b53bb6074e39e0fb"
+
+[[sources]]
+path = "src/entropy_src_enable_delay.sv"
+sha256 = "6072e0238b20df2e03b16e48952267b5886c3f7213ddd0495f757ce4accb31a1"
+
+[[sources]]
+path = "src/entropy_src_core.sv"
+sha256 = "ed3d68375f14e83708949640a5a56afdce3e81b09d61ddc47b4eb840012240a4"
+
+[[sources]]
+path = "src/entropy_src.sv"
+sha256 = "3e80c4664800a902bc92ef2c626e226b43903b8c76f3f0e4104b57c3a9e8dbb1"
+
+[[sources]]
+path = "src/kmac_pkg.sv"
+sha256 = "3456f1ca7af22170f49e86bf7932da352024c3a2aaf5204998e71bcbfe93c912"
+
+[[sources]]
+path = "src/alert_handler_reg_wrap.sv"
+sha256 = "942569bb87415b5d9fbb8e75fd9be49766e4528cc1f2ac68e7e5204524dfbd63"
+
+[[sources]]
+path = "src/alert_handler_lpg_ctrl.sv"
+sha256 = "37602afdb8445ef292b91a582b7cc0f9e39a557f4fabdca5947885b356d3e1a9"
+
+[[sources]]
+path = "src/alert_handler_class.sv"
+sha256 = "fea38fd3988d1cac7896cc00a81de96838730d4858a8c845b09bb9299aab8dd7"
+
+[[sources]]
+path = "src/alert_handler_ping_timer.sv"
+sha256 = "814a01b64b10f4f5daf4412c19d4bcc38fc4e48ea13b644508ed1cb841b78c3b"
+
+[[sources]]
+path = "src/alert_handler_esc_timer.sv"
+sha256 = "8075cb6929b2a157d935cc4e8b1d3e6d4971356a972e6741bcfc5c05d65da025"
+
+[[sources]]
+path = "src/alert_handler_accu.sv"
+sha256 = "0f36bddc0a57f8aad1bf11014b5f8f768fc65bfdc6fe10b80b36d9c16bdf4aab"
+
+[[sources]]
+path = "src/alert_handler.sv"
+sha256 = "3d57ecda3f96bbc7dca882bded616a7e8d0073f64fd48f3cb90a0e237d6a571f"
+
+[[sources]]
+path = "src/pinmux_wkup.sv"
+sha256 = "a72af55c7ab42a1ac4e80fead7e08257175f7212c28c6cc0fb245338965e5ab6"
+
+[[sources]]
+path = "src/pinmux_jtag_buf.sv"
+sha256 = "77287920b23ba321e92117b679d89db95ede57a037449d3acb7c208a90498093"
+
+[[sources]]
+path = "src/pinmux_jtag_breakout.sv"
+sha256 = "850047d09d152044a86d6e86d819c059097b16f60e2d4a1f31332d2a3195d83a"
+
+[[sources]]
+path = "src/pinmux_strap_sampling.sv"
+sha256 = "38fe25083a9f9f3f1c40c15c16fb8fd85e7f941f0b9ce26229a01e3283d1368a"
+
+[[sources]]
+path = "src/pinmux.sv"
+sha256 = "3efa80f1f5e03c4b514a3c73588b1abc5f3f0de3a799a1a32183b8072aef5845"
+
+[[sources]]
+path = "src/pwrmgr_cdc.sv"
+sha256 = "d5cc6ce8f0284217e5b998237a70881e14ccb6ea2b5fed71a1579e4bc55e28f9"
+
+[[sources]]
+path = "src/pwrmgr_slow_fsm.sv"
+sha256 = "d9757fc05ed3b170ff856d742798f0245d47a7af7d2b7f688a09fcea53c33a94"
+
+[[sources]]
+path = "src/pwrmgr_fsm.sv"
+sha256 = "7a3a32678d15567b08bc37d4e9343a9d373236bdecc9f791d64da7fcc59b4b8b"
+
+[[sources]]
+path = "src/pwrmgr_wake_info.sv"
+sha256 = "59fe417e298a51818213d1fa0b5e96e56d6df3ec1b65d3a2e928a4d960656dc4"
+
+[[sources]]
+path = "src/pwrmgr.sv"
+sha256 = "2f0cd5716bcd143ce4f7d4047d99d9a120a5d4ad6717189dee50188400df860f"
+
+[[sources]]
+path = "src/prim_flash.sv"
+sha256 = "0b00e215c1a0edcc46df00a4e6dfb762cfc85d648e1b6666c29af5f3ec241d6a"
+
+[[sources]]
+path = "src/sensor_ctrl_pkg.sv"
+sha256 = "fa2789433ae5c771ca5177944d643c929379ec0fe561c415c8f116e39c75f451"
+
+[[sources]]
+path = "src/keymgr.sv"
+sha256 = "ade166487b400b89464f3e6aad47ab87cae8654b780a0a469185417ac4cd81db"
+
+[[sources]]
+path = "src/keymgr_ctrl.sv"
+sha256 = "efced10ddd133c9fca3fd6386f60f5841bc1f973949c898b4c42c9d181b98356"
+
+[[sources]]
+path = "src/keymgr_cfg_en.sv"
+sha256 = "1bff57438ef72bc8826fbc112257ad667a809a84ea6f5e2849a64d57a1c80bf2"
+
+[[sources]]
+path = "src/keymgr_data_en_state.sv"
+sha256 = "b16a186b54c1ea0efcd0fb8d1fee4c1b2d30736cca6e83a7be56c01376e27788"
+
+[[sources]]
+path = "src/keymgr_err.sv"
+sha256 = "574fc9e46ea96402ddbb5d0c8b6ad127f85cd7ab8f9f94c5317a8d09867f8d49"
+
+[[sources]]
+path = "src/keymgr_input_checks.sv"
+sha256 = "98532bbe64c3e7abb1c1288262062df0f7560f51ddc0894c51d3b2bd2000dcbe"
+
+[[sources]]
+path = "src/keymgr_kmac_if.sv"
+sha256 = "3c6482ed010cf9409d9dd8f9a55b2616cf2e48e69f5af7ee56a770e11aa3f64c"
+
+[[sources]]
+path = "src/keymgr_op_state_ctrl.sv"
+sha256 = "7a32c42a889d192407aa4e273498c74b90dde081875a33155f78bd4f3ce2638b"
+
+[[sources]]
+path = "src/keymgr_reg_top.sv"
+sha256 = "e057e67aefa46a8dd11b6341ae3369f4c913052c1b3585746d95126b45952685"
+
+[[sources]]
+path = "src/keymgr_reseed_ctrl.sv"
+sha256 = "22934dba5384a722802ceaa4c5a25bec6f6fcacf0af6eb8f6e08f841055bf3e5"
+
+[[sources]]
+path = "src/keymgr_sideload_key.sv"
+sha256 = "d7c13f454c0d69bf6bad1d760d1c3781ed9031f015a8df13653ecec617642c1d"
+
+[[sources]]
+path = "src/keymgr_sideload_key_ctrl.sv"
+sha256 = "1e2e24d52c283055fbe92158493d09cba652a2c8af417489bb24afca897ae137"
+
+[[sources]]
+path = "src/kmac_reg_pkg.sv"
+sha256 = "2b9f0cdfa4ff44f7e3d10c2b7aa3300c7f673f5c1200b9374146ac8bc0f48e9c"
+
+[[sources]]
+path = "src/kmac_reg_top.sv"
+sha256 = "ab68a8852fdf86315a6e5196c447d46783f2582f6d4260cedc906523fe5eb003"
+
+[[sources]]
+path = "src/kmac_core.sv"
+sha256 = "a6ee60326efabada6772ebe538344d9fb9b37464d65e8e53499795df6afd6e9d"
+
+[[sources]]
+path = "src/kmac_msgfifo.sv"
+sha256 = "21cd035ca1ef2521300955b343d1b74d0aedba8a4f2feb7e4d9569bff4cafe32"
+
+[[sources]]
+path = "src/kmac_staterd.sv"
+sha256 = "7c27e66743b526ecbe73ead6085a2d25b37ae03c2bb518056899bb44f06dc2da"
+
+[[sources]]
+path = "src/kmac_app.sv"
+sha256 = "72a854f010dcb504f79787073959ac14ddfc0a591fae913ad32753fe7e6e64d9"
+
+[[sources]]
+path = "src/kmac_entropy.sv"
+sha256 = "f0b1877a249bbe855da8d29a8379327d10320a0438ec4e33d6e2bfc348edbedb"
+
+[[sources]]
+path = "src/kmac_errchk.sv"
+sha256 = "9764698a0c4f1082be3ab0f35a309e585becd1a65fce2caaaed43c0e9b36d9a9"
+
+[[sources]]
+path = "src/kmac.sv"
+sha256 = "3de58ebda6583a672985044aef0b04ee25ae5ef926b08c45627642f578ce3112"
+
+[[sources]]
+path = "src/lc_ctrl_regs_reg_top.sv"
+sha256 = "6cb8bd621d51fd26653264496494373d00e9b1bc37ebe18b40eafcadd15ea16f"
+
+[[sources]]
+path = "src/lc_ctrl_state_decode.sv"
+sha256 = "847cf0b5f00becc43ca1e5fa1e4a2de9e8df20807ad4e1c3ecbc7589b0892dff"
+
+[[sources]]
+path = "src/lc_ctrl_state_transition.sv"
+sha256 = "b172914c4052e51f22e57ea00fd965f19d78db36aa3bafa3c1458d36cdfbb3f7"
+
+[[sources]]
+path = "src/lc_ctrl_signal_decode.sv"
+sha256 = "0fd7424f2bc94e7a2257faa4335e01e2293b60cacd9a864d019da3c2c70413f3"
+
+[[sources]]
+path = "src/lc_ctrl_fsm.sv"
+sha256 = "5f872c8cc5363bbd0f7991e2c3d6d19205733dee1e1d6ffc0756602abb10263c"
+
+[[sources]]
+path = "src/lc_ctrl_kmac_if.sv"
+sha256 = "5e8e704f4d8f81acc6044ffa509334c51de22e4a3363f745998582a7237e9b34"
+
+[[sources]]
+path = "src/lc_ctrl.sv"
+sha256 = "1990adfc107a6489c6d21c07829417c08f3d51f4b07c98068b932f2348c61c76"
+
+[[sources]]
+path = "src/rom_ctrl_regs_reg_top.sv"
+sha256 = "ea4eb7039162a9f9b179c520f9d8eaf82cd183e767129382ecfedf389d142273"
+
+[[sources]]
+path = "src/rom_ctrl.sv"
+sha256 = "5a7741e976ada9a5fad143da2a70a6580cc981a1073c175ec401531275baa6a1"
+
+[[sources]]
+path = "src/rom_ctrl_compare.sv"
+sha256 = "cd462573781b615be0f5fafc08814ef91115ba71dddb026df7e291eb3b12d220"
+
+[[sources]]
+path = "src/rom_ctrl_counter.sv"
+sha256 = "e80a2fc976692c31cb6a34e4e4c0d1d507cefd26e75e378058aaf864fc47b781"
+
+[[sources]]
+path = "src/rom_ctrl_fsm.sv"
+sha256 = "9fb97fe19b09315f5cf20cdd820f98daf24576a028adc227c85d51bb3820d13d"
+
+[[sources]]
+path = "src/rom_ctrl_mux.sv"
+sha256 = "bf36005a96bd4846d9849a7853b55a963e67b2608293f9bf3a41432d689949be"
+
+[[sources]]
+path = "src/rom_ctrl_scrambled_rom.sv"
+sha256 = "3eebe1ccce3d85ced45fba82370b6b5583fd87123912cee83c0a047c3c486386"
+
+[[sources]]
+path = "src/sensor_ctrl.sv"
+sha256 = "ecb009c91908dc1088f044b7bd8d31441175d4dd8c1f72fe53379725841685f0"
+
+[[sources]]
+path = "src/flash_ctrl.sv"
+sha256 = "6243276f8551b0c388ddad49ca09b35d834b7b1a7d6c14289d756a01528790bc"
+
+[[sources]]
+path = "src/flash_ctrl_erase.sv"
+sha256 = "237c1917910bce5c941e05403176579b6b9a749423aea3120211234c88f9fb77"
+
+[[sources]]
+path = "src/flash_ctrl_prog.sv"
+sha256 = "9374140867d3fc8e86f291d5ac5137e621624d29c597a26162c15fffeb460632"
+
+[[sources]]
+path = "src/flash_ctrl_rd.sv"
+sha256 = "9e4baff1c2ef540fb3a061e2d9ef671567b851dd441b717ed2d9b0741e7a9323"
+
+[[sources]]
+path = "src/flash_ctrl_arb.sv"
+sha256 = "834b9ea8a680f091290e696bac68c610e3202668e9063d372dc1956c86b3813a"
+
+[[sources]]
+path = "src/flash_ctrl_info_cfg.sv"
+sha256 = "5e12adbc0772a372af11c9afae305328fc3e7c078b2f820a7478ec8b5f716027"
+
+[[sources]]
+path = "src/flash_ctrl_lcmgr.sv"
+sha256 = "e9c0d18f8f166b74fd0ac72e55a532f805ed6955229a4b2f63bd4932873342b8"
+
+[[sources]]
+path = "src/flash_ctrl_region_cfg.sv"
+sha256 = "be63836b12dcbbbf64954b9479263556d6e6af441bc816d33ed38b3b6b11af57"
+
+[[sources]]
+path = "src/flash_mp.sv"
+sha256 = "b11384bcdc2ad159bb765c167c5743b2a443e03d94926da985473787893eead7"
+
+[[sources]]
+path = "src/flash_mp_data_region_sel.sv"
+sha256 = "30198d720e5c787a83ffbfaafb3a3af6f397a6a41aad499ce55e9bff2c18dfc8"
+
+[[sources]]
+path = "src/flash_phy.sv"
+sha256 = "7753eef98646466c6912dac7da57969b7e1970b80d71c20a7469f6db62c05d7f"
+
+[[sources]]
+path = "src/flash_phy_core.sv"
+sha256 = "dd34bd18a106ce7cd876b7c6dc5b96bae436a6b41ed04d0022c96d7b99f21ee3"
+
+[[sources]]
+path = "src/flash_phy_rd.sv"
+sha256 = "b8945dfc1615aa16a6ec3266249ffc2bda42830fe9faae779b60bec75eea228a"
+
+[[sources]]
+path = "src/flash_phy_rd_buffers.sv"
+sha256 = "c388087cf55b706334e90551c031f814b4f729d6b65193ea6172eb8da15e7bf0"
+
+[[sources]]
+path = "src/flash_phy_rd_buf_dep.sv"
+sha256 = "2e0c60d2cbab08682511919217694527f7095a971b471415af0a9284d49a26e0"
+
+[[sources]]
+path = "src/flash_phy_prog.sv"
+sha256 = "f9f8e3c4268ba9ad728c2995e4f9c5661af7fd7cc821e838f29050f86627cb44"
+
+[[sources]]
+path = "src/flash_phy_erase.sv"
+sha256 = "a7d6307b43e039b772a7caabc578f3829413423ab9b1a77c906ff7a068066434"
+
+[[sources]]
+path = "src/flash_phy_scramble.sv"
+sha256 = "4bc980fcdf8150bb78f67fd884a110d5ffb3102695fd541816f568e808422d75"
+
+[[sources]]
+path = "src/top_earlgrey_rnd_cnst_pkg.sv"
+sha256 = "b51263516b0d4f3fbeb024f6b936d89339e1dfaa88230dc255a1a406588634ca"
+
+[[sources]]
+path = "src/top_earlgrey.sv"
+sha256 = "a492f2db309576d298f9efc16ba1a3202f8b0b01562857410b4d98f890b116bf"
+
+[[sources]]
+path = "src/chip_earlgrey_verilator.sv"
+sha256 = "8e64c71c6d8956c0a2e1f057c1c35e0832462d5def57d53f0c70873aff3b904c"
+
+[[sources]]
+path = "src/chip_sim_tb.sv"
+sha256 = "3392360dbb396e2f65eb12855dc6a2b888a2107c1b19273fa2edc2c874930404"

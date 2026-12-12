@@ -28,13 +28,21 @@ permissions:
   contents: read
 jobs:
   check:
-    name: ${{ matrix.os }}
+    name: ${{ matrix.os }}${{ matrix.part == 'w4' && ' (W4)' || '' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-26]
+        # W4 has a leg of its own on Ubuntu, so that W1 and W2 and the W4
+        # designs each fit the limit of 120 minutes.
+        include:
+          - os: ubuntu-24.04
+            part: w1-w2
+          - os: ubuntu-24.04
+            part: w4
+          - os: macos-26
+            part: w1-w2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -128,6 +136,7 @@ jobs:
           mkdir -p "$(dirname "$binary")"
           cp build/release/src/driver/kirimasim "$binary"
       - name: Check every case once
+        if: matrix.part == 'w1-w2'
         run: |
           python tools/run_session.py \
             --exe "kirimasim=$RUNNER_TEMP/tools/bin/kirimasim" \
@@ -135,7 +144,7 @@ jobs:
             --exe "verilator=$RUNNER_TEMP/tools/verilator/bin/verilator" \
             --check
       - name: Check W2 once
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && matrix.part == 'w1-w2'
         run: |
           sudo apt-get install -y --no-install-recommends gcc-riscv64-unknown-elf
           for config in workloads/w2.toml workloads/w2-coremark.toml; do
@@ -148,13 +157,13 @@ jobs:
       # The files of the W4 designs, fetched from RTLMeter and checked by SHA-256
       # (docs/notes/rtlmeter-proposal.md); the runner checks them again from the cache.
       - name: Cache the W4 designs
-        if: runner.os == 'Linux'
+        if: matrix.part == 'w4'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/w4
           key: w4-designs-${{ hashFiles('workloads/w4/*.toml') }}
       - name: Check W4 once
-        if: runner.os == 'Linux'
+        if: matrix.part == 'w4'
         run: |
           python tools/run_w4.py \
             --exe "kirimasim=$RUNNER_TEMP/tools/bin/kirimasim" \

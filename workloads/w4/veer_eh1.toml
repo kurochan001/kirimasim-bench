@@ -1,0 +1,253 @@
+# A design of W4 (docs/notes/rtlmeter-proposal.md), from RTLMeter at the
+# pinned commit. tools/w4_list.py writes this file from the design's
+# descriptor.yaml; it keeps the settings above [[origin]] that are ours
+# (the keys before descriptor_sha256, [[defines]], [[options]], [[skip]],
+# and the names and cycles_small of [[tests]]), and tools/check_lists.py
+# checks it.
+
+schema = 1
+kind = "rtlmeter"
+name = "veer_eh1"
+design = "VeeR-EH1"
+configuration = "default"
+repository = "https://github.com/verilator/rtlmeter.git"
+commit = "426a12ccd3bd78dbdfe6ea2785a0f1c301eca2c0"
+licence = "Apache-2.0"
+pass_lines = ["TEST_PASSED"]
+notice = "The dhry test runs a program image of Dhrystone 2.1 that RTLMeter provides. Only the simulators' seconds and memory are reported, never DMIPS or another Dhrystone figure. The Dhrystone source in VeeR-EH1's repository has no licence line (docs/notes/rtlmeter-proposal.md, P5)."
+descriptor_sha256 = "d93ca950b925c84902d2a2522f0037bf76ea1453cf5819d385b515ed1c1e696a"
+post_hook = { path = "tests/post.bash", sha256 = "d25ceaeff36f6b91e7869ebf0f5f233220d5dd4243d5808db5dc4ba6ddff9ec3" }
+top = "tb_top"
+main_clock = "tb_top.core_clk"
+verilog_defines = []
+# The descriptor's options of Verilator, kept to show what they were; W4 does not use them (P7).
+verilator_arguments = ["--autoflush"]
+
+[[defines]]
+name = "VERILATOR"
+reason = "RTLMeter's copy runs on Verilator, which defines VERILATOR. ahb_sif.sv then draws wait states with $random instead of std::randomize, and the clock gate of beh_lib.sv latches its enable on the falling edge. Defined for every simulator, so that each runs the code that Verilator runs (P7 A)."
+
+[[skip]]
+simulator = "kirimasim"
+reason = "The testbench reads the program with $readmemh into an associative array (tb_top.sv, line 418), which kirimasim 0.6.1 does not implement."
+
+[[skip]]
+simulator = "icarus"
+reason = "Icarus Verilog reports a syntax error at an assignment pattern with default:, in a localparam int array of pic_ctrl.sv (line 69)."
+
+[[origin]]
+repository = "https://github.com/chipsalliance/Cores-VeeR-EH1.git"
+commit = "915fb34a5b38ef14c5d5c05431765ad8b912bc34"
+licences = ["LICENSE-VeeR-EH1"]
+
+[[licence_files]]
+path = "LICENSE-VeeR-EH1"
+sha256 = "eb3203ed1cc2086e377b0d6cc7603be45d19739d47101ee2f8813f724be9c353"
+
+[[tests]]
+name = "hello"
+expected_cycles = 1044
+files = [
+  { path = "tests/hello/program.hex", sha256 = "011f0559d6e12bd717c000970fc0fd2e093d6158c4e0d36653181e21e989d30c" },
+]
+
+[[tests]]
+name = "dhry"
+count = 38000
+expected_cycles = 11338857
+cycles_small = 13990
+files = [
+  { path = "tests/dhry/program.hex", sha256 = "ed91fc0d3ecfbc2990047f5da343cec758ae2aadfe05bee4a4c8acb1e0003799" },
+]
+
+[[includes]]
+path = "src/axi_lsu_dma_bridge.sv"
+sha256 = "9331ad86ad6293f6f16bf8e55cde2ee3895bade1a3183bd420b2506ec5bec967"
+
+[[includes]]
+path = "src/dasm.svi"
+sha256 = "cac7a04ba4c0304243b3062ebb4fd882a71fd350e41a29532b38a5fc4f81037d"
+
+[[includes]]
+path = "src/global.h"
+sha256 = "cedc17c27520e795d89d1f8ecea8184b70f3657c4a2de683d339e64a6cca8b2d"
+
+[[includes]]
+path = "src/default/common_defines.vh"
+sha256 = "635e41d90444aa9a7d9d1495a3616b513fe248cca82b7105a602a80273dab49e"
+
+[[includes]]
+path = "src/default/pic_map_auto.h"
+sha256 = "4a46e76e0ff4c8ad1ba7ccdc0cf0109218917cac785db9e3053d9a0d809fbc92"
+
+[[sources]]
+path = "src/veer_types.sv"
+sha256 = "079fcc373448daeef079ce4f97f7466ad21ec43e88a52203e291aa1e5543a763"
+
+[[sources]]
+path = "src/veer_wrapper.sv"
+sha256 = "cd07c9195a2dbb9a7ea8bb41e0d9228e7f02166209e72ee711f15ed6bad2d133"
+
+[[sources]]
+path = "src/mem.sv"
+sha256 = "781319300218fa3636f4847af7db6036bfc20c4df480b95c67739da61e38d191"
+
+[[sources]]
+path = "src/pic_ctrl.sv"
+sha256 = "a0109a3e2943fa6c7b79b8ce0db03f46823ddbaf73642feffc47d525e4d9c49e"
+
+[[sources]]
+path = "src/veer.sv"
+sha256 = "a5ebc0aca8541431d4f99894ad94a51778608b294f528bebfcb101b142a057e2"
+
+[[sources]]
+path = "src/dma_ctrl.sv"
+sha256 = "710a54a1fbba05be79938324ac1fdaaa3686e22d83d9731f66d3ec4b2fbf79c6"
+
+[[sources]]
+path = "src/ifu_aln_ctl.sv"
+sha256 = "7edfa473599718c0af7b1e02cb397ece1b17eaf95d1bfcc40124c248b582a14b"
+
+[[sources]]
+path = "src/ifu_compress_ctl.sv"
+sha256 = "79c8bcabc5e135525bc45104d61c59c424f9f787db89a798db93b1491f0b3496"
+
+[[sources]]
+path = "src/ifu_ifc_ctl.sv"
+sha256 = "d576f2dc2545a6d4e2d2d1a8fc42462c4fa844e4b22b529d118805b10fb39ff8"
+
+[[sources]]
+path = "src/ifu_bp_ctl.sv"
+sha256 = "c1ec52117b9dd13bf425f71a225f6a78db18bbf7f25667dec9130842c4678143"
+
+[[sources]]
+path = "src/ifu_ic_mem.sv"
+sha256 = "8a9a016e1d8e01496dfe52d74c5dd16cb5f7529e73cf19982d1a589d2345a8b8"
+
+[[sources]]
+path = "src/ifu_mem_ctl.sv"
+sha256 = "0f3ba23dd74684426317f80f4c2e7c6d48570fe952eed349b06ccad2c4fd20b3"
+
+[[sources]]
+path = "src/ifu_iccm_mem.sv"
+sha256 = "76e60bbc3087b5bc2a5cc337e229895a753ccdfa4fe4e3ea15e39f0a57b0842a"
+
+[[sources]]
+path = "src/ifu.sv"
+sha256 = "c978cc80df13bcae9e5a8d83574d87579bfc47da35dd5f710281dfce423ab514"
+
+[[sources]]
+path = "src/dec_decode_ctl.sv"
+sha256 = "eef87f455889e8a8a7af7f7f69ada89fdfccd3c2146e591dfab3cf820c926e0b"
+
+[[sources]]
+path = "src/dec_gpr_ctl.sv"
+sha256 = "54396aeb810603d38a994e7edfeef7eebe840f9093ca869048a4d2195523e021"
+
+[[sources]]
+path = "src/dec_ib_ctl.sv"
+sha256 = "78c243d7b877e34cbdcd4013bc47c98e03cb204f4038d6c140ad9c670ae0abfa"
+
+[[sources]]
+path = "src/dec_tlu_ctl.sv"
+sha256 = "ffef9094e9dfe460cd0e7d328004b887d7affae43168c3d6e7a3f312ceead4e0"
+
+[[sources]]
+path = "src/dec_trigger.sv"
+sha256 = "9eebb84a0cbff3c99d72d30189d2266fece63f41338021df2691fc85c6a77376"
+
+[[sources]]
+path = "src/dec.sv"
+sha256 = "caabbc5bcacb68474660bb76541da5a0ac4ee98ff5f95480edc620b94113e432"
+
+[[sources]]
+path = "src/exu_alu_ctl.sv"
+sha256 = "7ccb80fe50e02ae3a4553dd913e4a7ef9e97ed3cb5668f6199bd235358c24b09"
+
+[[sources]]
+path = "src/exu_mul_ctl.sv"
+sha256 = "90c18ffeac1686ea7ecdd842f9c6bca4499c6026cb0a01ca35cbd8a1d94ae0da"
+
+[[sources]]
+path = "src/exu_div_ctl.sv"
+sha256 = "fb7dedfe5446a5025c3486c0e5b82cd290a7e6b01ef02f2bd00f4537cfdf9624"
+
+[[sources]]
+path = "src/exu.sv"
+sha256 = "5f47841fa0d8a25acbd7ca4721d8550dca307c51584897ab6ba19a23a2e22ec4"
+
+[[sources]]
+path = "src/lsu.sv"
+sha256 = "f9afa7bf9f321e7be552cbd0f1ab734f0e5424695bee83fb645dc9ad61b968a7"
+
+[[sources]]
+path = "src/lsu_clkdomain.sv"
+sha256 = "f6c485c62d125167071e44c744a30f2b03a3b2b5a8cb067cf5eaac02df7731c9"
+
+[[sources]]
+path = "src/lsu_addrcheck.sv"
+sha256 = "99297b2cb471d985bb6e4f91ff310d7650f2277a65a069d8872fa908d0d96457"
+
+[[sources]]
+path = "src/lsu_lsc_ctl.sv"
+sha256 = "1581c8f1e6fc6d18d87252cd11122d86b7daecf69a82a08f149e47dd82961e3c"
+
+[[sources]]
+path = "src/lsu_stbuf.sv"
+sha256 = "45c72ddfbfabf512f175fbc625c2db105cf32d848c6ab64660d32e11f33fe7b4"
+
+[[sources]]
+path = "src/lsu_bus_buffer.sv"
+sha256 = "ffb3424b18ffd327f2dea5eb27aca4ab16b0e5807b53e358e719de5026bb51be"
+
+[[sources]]
+path = "src/lsu_bus_intf.sv"
+sha256 = "ec7103a8a467cb4a409a5c732022bbee862d94bbe4f0420cc33466b2617379a5"
+
+[[sources]]
+path = "src/lsu_ecc.sv"
+sha256 = "b4992607baad154bbab986c809e009b89a49efe1c1cdc0480194f192c6d206c3"
+
+[[sources]]
+path = "src/lsu_dccm_mem.sv"
+sha256 = "2301a7d76fc15e2f6bc2af0007d660ef5ac194391a6f9b52fb7816ffbadcd8d4"
+
+[[sources]]
+path = "src/lsu_dccm_ctl.sv"
+sha256 = "500ee433c8f704bfa0731ef18a3f008ae87fa96fab092a9804fa4010d874b1f2"
+
+[[sources]]
+path = "src/lsu_trigger.sv"
+sha256 = "4fdec427016b58ec63fe920b2ec3d42ed62ef6d81442bcc3f8dfaae52cf4dbb9"
+
+[[sources]]
+path = "src/dbg.sv"
+sha256 = "dc26f6d3c0f2c605be6f3c90781f6e2f7e9b150a11f2d341889f2a9eb2c19511"
+
+[[sources]]
+path = "src/dmi_wrapper.v"
+sha256 = "9572505c20bc463563a48a3d3be3f099833b02008ffd4c8de699c58ba1c5df89"
+
+[[sources]]
+path = "src/dmi_jtag_to_core_sync.v"
+sha256 = "316370b91c0e384dc76b9e4a1fd8524fab20a30773169985c697e8a1c76c3b07"
+
+[[sources]]
+path = "src/rvjtag_tap.sv"
+sha256 = "3ccd08714aabd78792c26e5e5a91ffca32640f57af6328ad6d9cff181d3f7e4d"
+
+[[sources]]
+path = "src/beh_lib.sv"
+sha256 = "06eed3047efe87f84896499a85e693fb1f6778d9e67ed1824549af27be22a0b4"
+
+[[sources]]
+path = "src/mem_lib.sv"
+sha256 = "0e1d0d1611474e942200096ef086fde0247d8f5b49c196bd9bf878a03d834872"
+
+[[sources]]
+path = "src/tb_top.sv"
+sha256 = "a96d6bd6ae9191489b8f4978907317b00bb3f16ad2097f58640e46a4854d3c31"
+
+[[sources]]
+path = "src/ahb_sif.sv"
+sha256 = "2850d3bedca789eeb0a7b17e8e03ec043af8aea643f32077a133eb49f927f47d"
