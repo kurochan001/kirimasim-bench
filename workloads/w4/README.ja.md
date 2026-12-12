@@ -18,7 +18,7 @@
 
 ## シミュレータ
 
-2026-12-12 に macOS arm64 のマシンで、`+iterations=1` で、kirimasim 0.6.1、手元でビルドした Icarus Verilog 14.0（devel）、Verilator 5.054、Xezim 0.11.7 を使って確かめました。固定した版の Icarus 13.0 は Ubuntu の CI で動きます。
+2026-12-12 に macOS arm64 のマシンで、`+iterations=1` で、kirimasim 0.6.1、手元でビルドした Icarus Verilog 14.0（devel）、Verilator 5.054、Xezim 0.11.7 を使って確かめました。2026-12-12 に Ubuntu の CI でも、固定した版の Icarus 13.0、Verilator 5.054、kirimasim 0.6.1、Xezim 0.11.7 で同じ確認を通り、サイクル数も同じでした。ジョブの上限の 120 分に収まっています。
 
 | 設計 | kirimasim 0.6.1 | Icarus Verilog | Verilator | Xezim 0.11.7 |
 | --- | --- | --- | --- | --- |
@@ -89,6 +89,5 @@ VeeR-EL2 の `dhry` のテストは、RTLMeter が用意した Dhrystone 2.1 の
 ## 未確認
 
 - RTLMeter の量で、すべてのシミュレータが期待するサイクル数を出すか、それにどれだけかかるか。試行は `+iterations=1` で動かし、全部の量を動かしたのは Verilator だけです。最初の計測で分かります。
-- 固定した版の Icarus 13.0 が C906 と C910 を通るか。Ubuntu の CI で分かります。
 - Lyra が設計を動かせるか、どのオプションでか。その文書と、メンテナーの Linux マシンでの実行で分かります。
 - ビルド済みの各プログラムと、Dhrystone 2.1 のライセンス（提案を見てください）。

@@ -18,7 +18,7 @@ This directory holds the design lists of W4 and the cycle counter that its runs 
 
 ## The simulators
 
-Checked on 2026-12-12 on a macOS arm64 machine, with `+iterations=1`, with kirimasim 0.6.1, a local Icarus Verilog 14.0 (devel) build, Verilator 5.054 and Xezim 0.11.7. The pinned Icarus 13.0 runs in the Ubuntu CI.
+Checked on 2026-12-12 on a macOS arm64 machine, with `+iterations=1`, with kirimasim 0.6.1, a local Icarus Verilog 14.0 (devel) build, Verilator 5.054 and Xezim 0.11.7. On 2026-12-12 the Ubuntu CI passed the same check with the pinned Icarus 13.0, Verilator 5.054, kirimasim 0.6.1 and Xezim 0.11.7, with the same cycle counts, within the job's limit of 120 minutes.
 
 | Design | kirimasim 0.6.1 | Icarus Verilog | Verilator | Xezim 0.11.7 |
 | --- | --- | --- | --- | --- |
@@ -89,6 +89,5 @@ The `dhry` test of VeeR-EL2 runs a program image of Dhrystone 2.1 that RTLMeter 
 ## Not confirmed
 
 - Whether every simulator gives the expected cycles at RTLMeter's counts, and how long that takes: the trials ran `+iterations=1`, and Verilator alone ran the full counts. The first measured session shows it.
-- Whether the pinned Icarus 13.0 passes C906 and C910: the Ubuntu CI shows it.
 - Whether Lyra runs the designs, and with which options: its documentation and a run on the maintainer's Linux machine show it.
 - The licence of each prebuilt program, and of Dhrystone 2.1 (see the proposal).
