@@ -17,10 +17,12 @@ on:
       - tools/local_ci.py
       - tools/build_w2.py
       - tools/run_w2.py
+      - tools/run_w4.py
       - workloads/w1.toml
       - workloads/w2.toml
       - workloads/w2-coremark.toml
       - workloads/w2/**
+      - workloads/w4/**
   workflow_dispatch:
 permissions:
   contents: read
@@ -143,6 +145,22 @@ jobs:
               --exe "verilator=$RUNNER_TEMP/tools/verilator/bin/verilator" \
               --check
           done
+      # The files of the W4 designs, fetched from RTLMeter and checked by SHA-256
+      # (docs/notes/rtlmeter-proposal.md); the runner checks them again from the cache.
+      - name: Cache the W4 designs
+        if: runner.os == 'Linux'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/w4
+          key: w4-designs-${{ hashFiles('workloads/w4/*.toml') }}
+      - name: Check W4 once
+        if: runner.os == 'Linux'
+        run: |
+          python tools/run_w4.py \
+            --exe "kirimasim=$RUNNER_TEMP/tools/bin/kirimasim" \
+            --exe "icarus=$RUNNER_TEMP/tools/iverilog/bin/iverilog" \
+            --exe "verilator=$RUNNER_TEMP/tools/verilator/bin/verilator" \
+            --timeout 1800 --check
 
   # Lyra builds a design into a native program and runs only on x86-64 Linux,
   # so it has a job of its own (docs/notes/m2-proposal.md, M2a).
@@ -261,3 +279,15 @@ jobs:
           for config in workloads/w2.toml workloads/w2-coremark.toml; do
             python tools/run_w2.py --config "$config" --exe "xezim=$RUNNER_TEMP/tools/xezim/xezim" --check
           done
+      # The files of the W4 designs, fetched from RTLMeter and checked by SHA-256
+      # (docs/notes/rtlmeter-proposal.md); the runner checks them again from the cache.
+      - name: Cache the W4 designs
+        if: runner.os == 'Linux'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/w4
+          key: w4-designs-${{ hashFiles('workloads/w4/*.toml') }}
+      - name: Check W4 once
+        if: runner.os == 'Linux'
+        run: |
+          python tools/run_w4.py --exe "xezim=$RUNNER_TEMP/tools/xezim/xezim" --timeout 1800 --check

@@ -67,6 +67,23 @@ python3 tools/run_w2.py --gcc riscv64-unknown-elf-gcc \
 - Lyra runs only on x86-64 Linux; the WSL2 handoff branch carries its check and the first measured session.
 - `--config workloads/w2-coremark.toml` runs the case `ibex_coremark`, with its default count of 10 iterations. CoreMark is a trademark of EEMBC; the numbers of this case are the seconds of simulators, not CoreMark scores (see the [W2 README](../workloads/w2/README.md)). Give its session a folder of its own, for example `results/<date>-linux-x86_64-coremark`.
 
+## Processors from RTLMeter (W4)
+
+W4 runs designs, testbenches and prebuilt programs of Verilator's RTLMeter, fetched at a pinned commit and checked by SHA-256. The design lists are under `workloads/w4/`; the [W4 README](../workloads/w4/README.md) has the designs, the options of each simulator and the skips. No RISC-V toolchain is needed.
+
+```sh
+python3 tools/run_w4.py \
+  --exe kirimasim=/path/to/kirimasim --exe icarus=/path/to/iverilog \
+  --exe verilator=/path/to/verilator --exe xezim=/path/to/xezim \
+  --measure --runs 5 --out results/<date>-linux-x86_64-w4
+```
+
+- `--record` runs every test once, a test with a count with `+iterations=1`, and prints its line and cycle count; `--record --full` uses RTLMeter's count.
+- `--check` runs the same and compares the line and the cycle count; CI uses this.
+- `--measure` times the tests that have a count, at RTLMeter's count, and writes `results.json` and `summary.md`, with the four-state and the two-state simulators in separate tables.
+- `--list workloads/w4/<design>.toml` chooses designs, and `--only <case>` cases, such as `xuantie_c906_memcpy`.
+- The `dhry` test of VeeR-EL2 runs Dhrystone 2.1; only the simulators' seconds and memory are reported, never DMIPS or another Dhrystone figure.
+
 ## What the runner records
 
 | Part | What it holds |

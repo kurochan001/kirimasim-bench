@@ -6,7 +6,7 @@ kirimasim-bench は、オープンソースの SystemVerilog シミュレータ�
 
 ## 状態
 
-2026-12-12 の時点で M1 の仕組みと M2a の Lyra が入っています。M2b の Ibex は Ubuntu の CI で GCC 13.2.0、Icarus、Verilator、kirimasim の一致確認を通りました。Lyra もメンテナの Linux マシンで同じ確認を通っています（[記録](docs/notes/m2b-wsl2-lyra-result.md)）。2026-12-12 に W2 のテストベンチの不具合を見つけて直しました。期待する行が変わりました。Ubuntu の CI は新しい行で通り、Lyra の確認はメンテナーのマシンでやり直します（[W2 の README](workloads/w2/README.ja.md)）。W2 にはケース `ibex_coremark` も加わりました（[提案](docs/notes/coremark-proposal.ja.md)）。CoreMark は EEMBC の商標です。このケースは本体ファイルを変えずに自前の移植で動かし、シミュレータの秒数だけを示し、CoreMark のスコアは示しません。最初の W2 の計測はそのマシンの再起動で失われ、[やり直しの提案](docs/notes/m2b-rerun-proposal.ja.md)に従って動かし直します。M2c で Xezim 0.11.7 を加えました（[提案](docs/notes/xezim-proposal.ja.md)）。macOS arm64 のマシンで W1 の 28 ケースのうち 27 を通り（`gate_udp` は skip として記録）、W2 の検査も通りました。コミット済みの結果はまだありません。最初の結果が出るまで、比較は kirimasim の [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md) にあります。
+2026-12-12 の時点で M1 の仕組みと M2a の Lyra が入っています。M2b の Ibex は Ubuntu の CI で GCC 13.2.0、Icarus、Verilator、kirimasim の一致確認を通りました。Lyra もメンテナの Linux マシンで同じ確認を通っています（[記録](docs/notes/m2b-wsl2-lyra-result.md)）。2026-12-12 に W2 のテストベンチの不具合を見つけて直しました。期待する行が変わりました。Ubuntu の CI は新しい行で通り、Lyra の確認はメンテナーのマシンでやり直します（[W2 の README](workloads/w2/README.ja.md)）。W2 にはケース `ibex_coremark` も加わりました（[提案](docs/notes/coremark-proposal.ja.md)）。CoreMark は EEMBC の商標です。このケースは本体ファイルを変えずに自前の移植で動かし、シミュレータの秒数だけを示し、CoreMark のスコアは示しません。最初の W2 の計測はそのマシンの再起動で失われ、[やり直しの提案](docs/notes/m2b-rerun-proposal.ja.md)に従って動かし直します。M2c で Xezim 0.11.7 を加えました（[提案](docs/notes/xezim-proposal.ja.md)）。macOS arm64 のマシンで W1 の 28 ケースのうち 27 を通り（`gate_udp` は skip として記録）、W2 の検査も通りました。M5 で、Verilator の RTLMeter のプロセッサによる W4 を加えます（[提案](docs/notes/rtlmeter-proposal.ja.md)、2026-12-12 に承認）。第 1 段では XuanTie-C906、XuanTie-C910、VeeR-EL2 を、時間を取らずに確かめます（[W4 の README](workloads/w4/README.ja.md)）。コミット済みの結果はまだありません。最初の結果が出るまで、比較は kirimasim の [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md) にあります。
 
 ## 原則の要点
 
@@ -31,6 +31,7 @@ CI と計測は別の仕事をします。
 - [計画](docs/PLAN.ja.md)：目的、原則、シミュレータ、ワークロード、マイルストーン、検討事項。
 - [ユーザーマニュアル](docs/USER_MANUAL.ja.md)：計測を行い、その結果をコミットする手順。
 - [W2 のワークロード](workloads/w2/README.ja.md)：Ibex のファームウェア、CoreMark の移植、テストベンチ、実行ツール。
+- [W4 のワークロード](workloads/w4/README.ja.md)：RTLMeter の設計、その一覧、サイクルの計数器、実行ツール。
 - [結果](results/README.ja.md)：計測したセッションの保存と、誤った計測の印の付け方。
 - [M0 の提案](docs/notes/m0-proposal.ja.md)：形式、実行ツール、ワークロード、CI の選択肢。2026-12-07 に承認。
 - [opencode へのハンドオフ](docs/notes/opencode-handoff-2026-12-07.ja.md)：次にすること。経緯は[最初のハンドオフ](docs/notes/claude-code-handoff-2026-12-07.ja.md)にあります。

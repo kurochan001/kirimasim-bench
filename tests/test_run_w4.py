@@ -1,0 +1,260 @@
+# Copyright (c) 2026 The kirimasim-bench Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+"""Tests of the W4 runner: the inputs and commands of each simulator, the
+result line and cycle count, and a session with a fake simulator.
+
+    python3 -m unittest discover -s tests
+"""
+
+import contextlib
+import hashlib
+import importlib.util
+import io
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("run_w4", ROOT / "tools/run_w4.py")
+run_w4 = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(run_w4)
+
+COMMIT = "fedcba9876543210fedcba9876543210fedcba98"
+
+# A fake simulator: it prints what a RTLMeter testbench and the counter print.
+FAKE = """#!{python}
+import sys
+if '--version' in sys.argv:
+    print('Fake 1')
+    sys.exit(0)
+n = next((int(a.split('=')[1]) for a in sys.argv if a.startswith('+iterations=')), None)
+if n is not None:
+    print('Iterations: %d' % n)
+print('TEST PASSED')
+print('rtlmeter_cycles %d' % ({cycles}))
+"""
+
+
+def entry(folder: Path, path: str) -> dict:
+    target = folder / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(path + "\n", encoding="utf-8")
+    return {"path": path, "sha256": hashlib.sha256(target.read_bytes()).hexdigest()}
+
+
+def design(root: Path, cycles: str = "50 if n is None else 100 + 10 * n") -> tuple[dict, Path, Path]:
+    """A list, a cache that holds its files, and a fake kirimasim."""
+    cache = root / "cache"
+    folder = cache / "Core" / COMMIT
+    config = {"schema": 1, "kind": "rtlmeter", "name": "core", "design": "Core", "configuration": "default",
+              "repository": "https://github.com/verilator/rtlmeter.git", "commit": COMMIT,
+              "licence": "Apache-2.0", "pass_lines": ["TEST PASSED"], "descriptor_sha256": "d" * 64,
+              "top": "tb", "main_clock": "tb.clk", "verilog_defines": ["WIDTH=32"],
+              "defines": [{"name": "VERILATOR", "reason": "r"}],
+              "options": [{"simulator": "kirimasim", "arguments": ["--timescale=1ns/1ps"], "reason": "r"}],
+              "post_hook": entry(folder, "tests/post.bash"),
+              "licence_files": [entry(folder, "LICENSE-core")],
+              "sources": [entry(folder, "src/defs.h"), entry(folder, "src/core.v")],
+              "includes": [entry(folder, "src/inc/a.vh"), entry(folder, "src/inc/b.vh"),
+                           entry(folder, "src/cfg/c.vh")],
+              "tests": [{"name": "hello", "expected_cycles": 50, "files": [entry(folder, "tests/hello/program.hex")]},
+                        {"name": "sort", "count": 20, "expected_cycles": 300, "cycles_small": 110,
+                         "arguments": ["+quiet"], "files": [entry(folder, "tests/sort/program.hex")]}]}
+    path = root / "core.toml"
+    path.write_text("schema = 1\n", encoding="utf-8")
+    config["path"] = path
+    fake = root / "fake-kirimasim"
+    fake.write_text(FAKE.format(python=sys.executable, cycles=cycles), encoding="utf-8")
+    fake.chmod(0o755)
+    return config, cache, fake
+
+
+class ModelTests(unittest.TestCase):
+    def test_inputs_hold_the_list_s_files_folders_and_defines(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config, cache, _ = design(Path(directory))
+            folder = cache / "Core" / COMMIT
+            given = run_w4.inputs(config, folder)
+        self.assertEqual(given.sources, [str(folder / "src/defs.h"), str(folder / "src/core.v"), str(run_w4.COUNTER)])
+        self.assertEqual(given.includes, [f"-I{folder / 'src/inc'}", f"-I{folder / 'src/cfg'}", f"-I{run_w4.RTL}"])
+        self.assertEqual(given.defines, ["-DWIDTH=32", "-DVERILATOR", "-D__RTLMETER_MAIN_CLOCK=tb.clk"])
+
+    def test_each_simulator_has_its_build_and_run_command(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config, cache, _ = design(Path(directory))
+            given = run_w4.inputs(config, cache / "Core" / COMMIT)
+            work = Path(directory) / "work"
+            steps, start = run_w4.model("kirimasim", "/k/kirimasim", config, given, work)
+            self.assertIsNone(steps)
+            self.assertEqual(start[:4], ["/k/kirimasim", "--top=tb", "--single-unit", "--timescale=1ns/1ps"])
+            steps, start = run_w4.model("icarus", "/i/bin/iverilog", config, given, work)
+            self.assertEqual(steps[0][:5], ["/i/bin/iverilog", "-g2012", "-s", "tb", "-o"])
+            self.assertNotIn("--timescale=1ns/1ps", steps[0])
+            self.assertEqual(start, ["/i/bin/vvp", "-n", str(work / "image.vvp")])
+            steps, start = run_w4.model("verilator", "verilator", config, given, work)
+            self.assertIn("-Wno-fatal", steps[0])
+            self.assertEqual(start, [str(work / "obj" / "Vtb")])
+            steps, start = run_w4.model("xezim", "xezim", config, given, work)
+            self.assertIsNone(steps)
+            self.assertEqual(start[-1], str(run_w4.COUNTER))
+            with self.assertRaises(SystemExit):
+                run_w4.model("other", "x", config, given, work)
+
+    def test_plusargs_put_the_count_first(self):
+        self.assertEqual(run_w4.plusargs({"count": 5, "arguments": ["+quiet"]}, 1), ["+iterations=1", "+quiet"])
+        self.assertEqual(run_w4.plusargs({"name": "hello"}, 1), [])
+
+    def test_a_test_s_files_are_copied_by_name(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config, cache, _ = design(Path(directory))
+            work = Path(directory) / "work"
+            work.mkdir()
+            run_w4.stage(config["tests"][1], cache / "Core" / COMMIT, work)
+            self.assertEqual((work / "program.hex").read_text(encoding="utf-8"), "tests/sort/program.hex\n")
+
+
+class LineTests(unittest.TestCase):
+    def test_the_line_has_the_count_the_testbench_read_and_the_pass(self):
+        self.assertEqual(run_w4.make_line("Iterations: 7\nx TEST PASSED y\n", "c_sort", ["TEST PASSED"]),
+                         "c_sort n=7 pass=1")
+        self.assertEqual(run_w4.make_line("Iterations: 7\nTEST FAILED\n", "c_sort", ["TEST PASSED"]),
+                         "c_sort n=7 pass=0")
+        self.assertEqual(run_w4.make_line("TEST PASSED\n", "c_hello", ["TEST PASSED"]), "c_hello pass=1")
+        self.assertEqual(run_w4.make_line("A\n", "c", ["A", "B"]), "c pass=0")
+
+    def test_the_cycle_count_is_the_counter_s_last_line(self):
+        self.assertEqual(run_w4.cycles_of("rtlmeter_cycles 5\nrtlmeter_cycles 12\n"), 12)
+        self.assertIsNone(run_w4.cycles_of("TEST PASSED\n"))
+
+    def test_verilator_must_match_and_the_others_may_differ_by_one(self):
+        self.assertIsNone(run_w4.cycles_problem("verilator", 100, 100))
+        self.assertIn("expected 100", run_w4.cycles_problem("verilator", 101, 100))
+        self.assertIsNone(run_w4.cycles_problem("xezim", 99, 100))
+        self.assertIn("within 1", run_w4.cycles_problem("xezim", 98, 100))
+        self.assertEqual(run_w4.cycles_problem("icarus", None, 100), "no cycle count")
+
+    def test_cases_are_named_after_the_list_and_the_test(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config, _, _ = design(Path(directory))
+        cases = run_w4.cases_of([config], set())
+        self.assertEqual([c["name"] for c in cases], ["core_hello", "core_sort"])
+        self.assertEqual((cases[0]["count"], cases[0]["expected_small"]), (None, "core_hello pass=1"))
+        self.assertEqual((cases[1]["expected"], cases[1]["expected_small"]), ("core_sort n=20 pass=1",
+                                                                            "core_sort n=1 pass=1"))
+        self.assertEqual([c["name"] for c in run_w4.cases_of([config], {"core_sort"})], ["core_sort"])
+
+
+class FetchTests(unittest.TestCase):
+    def test_cached_files_are_checked_without_fetching(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config, cache, _ = design(Path(directory))
+            self.assertEqual(run_w4.fetch_design(config, cache), (cache / "Core" / COMMIT).resolve())
+            (cache / "Core" / COMMIT / "src/core.v").write_text("changed\n", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                run_w4.fetch_design(config, cache)
+
+    def test_raw_url(self):
+        self.assertEqual(run_w4.raw_url("https://github.com/a/b.git", "c", "designs/X/f.v"),
+                         "https://raw.githubusercontent.com/a/b/c/designs/X/f.v")
+
+
+class RunTests(unittest.TestCase):
+    def run_check(self, cycles: str, check: bool = True):
+        with tempfile.TemporaryDirectory() as directory:
+            config, cache, fake = design(Path(directory), cycles)
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                status = run_w4.check_or_record([config], run_w4.cases_of([config], set()),
+                                                {"kirimasim": str(fake)}, cache, 30, check, False)
+        return status, out.getvalue(), err.getvalue()
+
+    def test_check_compares_the_line_and_the_cycles(self):
+        status, out, err = self.run_check("50 if n is None else 100 + 10 * n")
+        self.assertEqual(status, 0, err)
+        self.assertIn("core_sort: kirimasim: core_sort n=1 pass=1 cycles=110", out)
+
+    def test_check_fails_on_a_wrong_cycle_count(self):
+        status, _, err = self.run_check("50 if n is None else 200")
+        self.assertEqual(status, 1)
+        self.assertIn("200 cycles, expected 110", err)
+
+    def test_record_prints_without_comparing(self):
+        status, out, _ = self.run_check("50 if n is None else 200", check=False)
+        self.assertEqual(status, 0)
+        self.assertIn("cycles=200 (expected 110)", out)
+
+    def test_a_skipped_simulator_is_not_run(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config, cache, _ = design(Path(directory))
+            config["skip"] = [{"simulator": "kirimasim", "reason": "a reason"}]
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                status = run_w4.check_or_record([config], run_w4.cases_of([config], set()),
+                                                {"kirimasim": "/does/not/exist"}, cache, 30, True, False)
+        self.assertEqual(status, 0)
+        self.assertIn("core_sort: kirimasim: skipped (a reason)", out.getvalue())
+
+    def measure(self, cycles: str):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config, cache, fake = design(root, cycles)
+            config["notice"] = "A notice."
+            out = root / "out"
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                status = run_w4.measure_session([config], run_w4.cases_of([config], set()),
+                                                {"kirimasim": str(fake)}, cache, 1, 30, out)
+            document = json.loads((out / "results.json").read_text(encoding="utf-8"))
+            summary = (out / "summary.md").read_text(encoding="utf-8")
+        return status, document, summary
+
+    def test_measure_session_times_the_tests_with_a_count(self):
+        status, document, summary = self.measure("50 if n is None else 100 + 10 * n")
+        self.assertEqual(status, 0)
+        self.assertEqual(document["status"], "ok")
+        self.assertEqual(document["counts"], {"core_sort": 20})
+        record = document["results"]["kirimasim"]["core_sort"]
+        self.assertNotIn("error", record)
+        self.assertEqual([r["cycles"] for r in record["runs"]["large"]], [300])
+        self.assertEqual(document["workload"]["lists"]["core"]["commit"], COMMIT)
+        self.assertTrue(summary.startswith("A notice.\n\n## Four-state simulators\n"))
+
+    def test_measure_session_marks_a_wrong_cycle_count(self):
+        status, document, _ = self.measure("50 if n is None else 110 if n == 1 else 290")
+        self.assertEqual(status, 1)
+        record = document["results"]["kirimasim"]["core_sort"]
+        self.assertEqual((record["stage"], record["error"]), ("cycles", "290 cycles, expected 300 within 1"))
+
+    def test_measure_session_needs_recorded_small_cycles(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config, cache, fake = design(Path(directory))
+            config["tests"][1]["cycles_small"] = 0
+            with self.assertRaises(SystemExit):
+                run_w4.measure_session([config], run_w4.cases_of([config], set()), {"kirimasim": str(fake)},
+                                       cache, 1, 30, Path(directory) / "out")
+
+
+class ListsTests(unittest.TestCase):
+    def test_every_list_loads_and_has_its_small_cycles_recorded(self):
+        paths = sorted((ROOT / "workloads/w4").glob("*.toml"))
+        self.assertTrue(paths)
+        for path in paths:
+            with self.subTest(path=path.name):
+                config = run_w4.load_list(path)
+                self.assertEqual(config["name"], path.stem)
+                for test in config["tests"]:
+                    if "count" in test:
+                        self.assertGreater(test["cycles_small"], 0)
+
+    def test_the_counter_names_the_clock_by_a_plain_path(self):
+        text = run_w4.COUNTER.read_text(encoding="utf-8")
+        self.assertIn("module __rtlmeter_utils;", text)
+        self.assertNotIn("$root", text.split("module __rtlmeter_utils;", 1)[1])
+        include = (run_w4.RTL / "__rtlmeter_top_include.vh").read_text(encoding="utf-8")
+        self.assertIn("__rtlmeter_utils __rtlmeter_utils_u();", include)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -55,6 +55,52 @@ expected_small = "a n=1 r=0"
 skip = [{{ simulator = "verilator", reason = "two-state engine" }}]
 """
 
+W4 = """schema = 1
+kind = "rtlmeter"
+name = "core"
+design = "Core"
+configuration = "default"
+repository = "https://github.com/example/rtlmeter.git"
+commit = "{commit}"
+licence = "Apache-2.0"
+pass_lines = ["TEST PASSED"]
+descriptor_sha256 = "{sha}"
+post_hook = {{ path = "tests/post.bash", sha256 = "{sha}" }}
+top = "tb"
+main_clock = "tb.clk"
+verilog_defines = []
+verilator_arguments = []
+
+[[options]]
+simulator = "kirimasim"
+arguments = ["--timescale=1ns/1ps"]
+reason = "a reason"
+
+[[skip]]
+simulator = "verilator"
+reason = "a reason"
+
+[[origin]]
+repository = "https://github.com/example/core.git"
+commit = "{commit}"
+licences = ["LICENSE"]
+
+[[licence_files]]
+path = "LICENSE"
+sha256 = "{sha}"
+
+[[tests]]
+name = "sort"
+count = 5
+expected_cycles = 100
+cycles_small = 10
+files = [{{ path = "tests/sort/p.hex", sha256 = "{sha}" }}]
+
+[[sources]]
+path = "src/core.v"
+sha256 = "{sha}"
+"""
+
 
 class CheckListsTests(unittest.TestCase):
     def tree(self, directory, change=None):
@@ -71,12 +117,12 @@ class CheckListsTests(unittest.TestCase):
 
     def assert_problem(self, change, expected):
         with tempfile.TemporaryDirectory() as directory:
-            problems, _, _, _ = self.tree(Path(directory), change)
+            problems = self.tree(Path(directory), change)[0]
         self.assertTrue(any(expected in message for _, message in problems), (expected, problems))
 
     def test_a_valid_pair_passes(self):
         with tempfile.TemporaryDirectory() as directory:
-            self.assertEqual(self.tree(Path(directory)), ([], 2, 1, 0))
+            self.assertEqual(self.tree(Path(directory)), ([], 2, 1, 0, (0, 0)))
 
     def test_1_both_files_exist(self):
         self.assert_problem(lambda n, t: None if n.endswith("lock.toml") else t, "the file does not exist")
@@ -130,6 +176,43 @@ class CheckListsTests(unittest.TestCase):
     def test_4_a_duplicate_case_name_fails(self):
         self.assert_problem(lambda n, t: t + t[t.index("[[cases]]"):] if n.endswith("w1.toml") else t,
                             "name is used twice")
+
+    def w4_problems(self, *texts):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "workloads/w4").mkdir(parents=True)
+            for index, text in enumerate(texts):
+                (root / f"workloads/w4/list{index}.toml").write_text(text, encoding="utf-8")
+            return self.tree(root)
+
+    def test_6_a_valid_w4_list_passes(self):
+        result = self.w4_problems(W4.format(commit=COMMIT, sha=SHA))
+        self.assertEqual((result[0], result[4]), ([], (1, 1)))
+
+    def test_7_the_fields_of_a_w4_list(self):
+        valid = W4.format(commit=COMMIT, sha=SHA)
+        for old, new, expected in (
+                ('kind = "rtlmeter"', 'kind = "processor"', "kind is 'processor'"),
+                ('name = "core"', 'name = "Core-1"', "name is not lowercase"),
+                ('simulator = "kirimasim"', 'simulator = "lyra"', "options[1] names lyra"),
+                ('simulator = "verilator"', 'simulator = "lyra"', "skip[1] names lyra"),
+                ('reason = "a reason"\n\n[[skip]]', '\n[[skip]]', "options[1] needs a simulator and a reason"),
+                ("count = 5", "count = 0", "tests[1] (sort).count is not a positive integer"),
+                ("cycles_small = 10", "cycles_small = -1", "cycles_small is not a count of cycles"),
+                ("expected_cycles = 100", "expected_cycles = 0", "expected_cycles is not a positive integer"),
+                ('path = "src/core.v"', 'path = "../core.v"', "sources[1].path is not a path inside the design"),
+                ('pass_lines = ["TEST PASSED"]', "pass_lines = []", "pass_lines is not a list of lines"),
+                (f'descriptor_sha256 = "{SHA}"', 'descriptor_sha256 = "abc"', "descriptor_sha256 is not 64")):
+            with self.subTest(expected=expected):
+                problems = self.w4_problems(valid.replace(old, new, 1))[0]
+                self.assertTrue(any(expected in message for _, message in problems), (expected, problems))
+        problems = self.w4_problems(valid[:valid.index("[[tests]]")] + valid[valid.index("[[sources]]"):])[0]
+        self.assertTrue(any("tests is missing or empty" in m for _, m in problems), problems)
+
+    def test_8_two_w4_lists_cannot_share_a_name(self):
+        valid = W4.format(commit=COMMIT, sha=SHA)
+        problems = self.w4_problems(valid, valid)[0]
+        self.assertTrue(any("the name core is used by another list" in m for _, m in problems), problems)
 
     def test_5_urls_and_digests(self):
         self.assertEqual(check_lists.raw_url("https://github.com/a/b.git", COMMIT, "bench/x.sv"),

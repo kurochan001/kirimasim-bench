@@ -1,0 +1,1927 @@
+# A design of W4 (docs/notes/rtlmeter-proposal.md), from RTLMeter at the
+# pinned commit. tools/w4_list.py writes this file from the design's
+# descriptor.yaml; it keeps the settings above [[origin]] that are ours
+# (the keys before descriptor_sha256, [[defines]], [[options]], [[skip]],
+# and the names and cycles_small of [[tests]]), and tools/check_lists.py
+# checks it.
+
+schema = 1
+kind = "rtlmeter"
+name = "xuantie_c910"
+design = "XuanTie-C910"
+configuration = "default"
+repository = "https://github.com/verilator/rtlmeter.git"
+commit = "426a12ccd3bd78dbdfe6ea2785a0f1c301eca2c0"
+licence = "Apache-2.0"
+pass_lines = ["TEST PASSED"]
+descriptor_sha256 = "82fbb6746c33f736a98f3bb41e0c0689a9de505e62567fb2aa11d1b70468da98"
+post_hook = { path = "tests/post.bash", sha256 = "7ac3fcc7a62f494a2ac0416907b6704cd3a94c721e6d760879ed92d36552f135" }
+top = "tb"
+main_clock = "tb.clk"
+verilog_defines = []
+# The descriptor's options of Verilator, kept to show what they were; W4 does not use them (P7).
+verilator_arguments = ["--autoflush", "-Wno-CASEINCOMPLETE", "-Wno-IMPLICIT", "-Wno-WIDTHEXPAND", "-Wno-WIDTHTRUNC"]
+
+[[options]]
+simulator = "kirimasim"
+arguments = ["--timescale=1ns/100ps"]
+reason = "Only tb.v has a `timescale, and kirimasim stops when some design elements have one and others do not. The option gives the others the time scale of tb.v."
+
+[[origin]]
+repository = "https://github.com/XUANTIE-RV/openc910.git"
+commit = "b91c90914c19f114d35c8f6b73408eb241ed847c"
+licences = ["LICENSE-XuanTie-C910"]
+
+[[licence_files]]
+path = "LICENSE-XuanTie-C910"
+sha256 = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+[[tests]]
+name = "hello"
+expected_cycles = 4470
+files = [
+  { path = "tests/hello/data.pat", sha256 = "8431886aafd1ead6934118abbba00b09621aa0254a96ef457004adb05b6039d3" },
+  { path = "tests/hello/inst.pat", sha256 = "5d705133a544427e3b2a34634de495b6f6fb78ac991213dc40fdff1d28972e51" },
+]
+
+[[tests]]
+name = "memcpy"
+count = 900
+expected_cycles = 232771
+cycles_small = 10197
+files = [
+  { path = "tests/memcpy/data.pat", sha256 = "4bc08dd513e96959658677aad33529d5c2b746ce2ea713f81bdd210f5b751efb" },
+  { path = "tests/memcpy/inst.pat", sha256 = "b376a61ca7b2e1386506a8109e3404fd1704462fe92dedb1f26da2ae4854d3e1" },
+]
+
+[[sources]]
+path = "src/cpu_cfig.h"
+sha256 = "f95edd68a9a93f0214ec0f2d1c09e03c4c6efbb2d43c5997a4c99ef14dcc097e"
+
+[[sources]]
+path = "src/sysmap.h"
+sha256 = "55ff6ce9a6f5dc78ccc9cb3dc0fa2d795ad9276f4806c799f36574e8bb514512"
+
+[[sources]]
+path = "src/booth_code.v"
+sha256 = "6b29b6e8090bec94889dc4083fdd2f54b7e667ce2bd41238dd51bd429fca656a"
+
+[[sources]]
+path = "src/booth_code_v1.v"
+sha256 = "64abfc68384cffa1e44f9290f5f798334311e2e2df3ca41a419f1b1db7c1d708"
+
+[[sources]]
+path = "src/BUFGCE.v"
+sha256 = "23b223f76f42d776fadfae0ae3b2f297791e5d95a985245e47f1642698a9e4f5"
+
+[[sources]]
+path = "src/compressor_32.v"
+sha256 = "cb552cdf693f16f34f62c4ba52565ec43cb08c990893d62460abdc772812f5a2"
+
+[[sources]]
+path = "src/compressor_42.v"
+sha256 = "ca352a7bae4e31134c17846410ea000c61e86ab9ea246f2cf8f11205c4829c7d"
+
+[[sources]]
+path = "src/csky_apb_1tox_matrix.v"
+sha256 = "6dbf8b4f07214f179e4e1d92d5d6239e6a6a582378de6f9a515254fd92145229"
+
+[[sources]]
+path = "src/ct_biu_csr_req_arbiter.v"
+sha256 = "6551489df70568c43a52b0e8c674cc080772819bb2675ff54ea233a20bc686e7"
+
+[[sources]]
+path = "src/ct_biu_lowpower.v"
+sha256 = "2434834c91c9337d5a94807f56ba06ea34cc140d173457cf22dcca3f4ccb697a"
+
+[[sources]]
+path = "src/ct_biu_other_io_sync.v"
+sha256 = "11cb45c8ed7dd871f68a88e4fcfb05c33ba5adce83caaa7b6533f667c7e60884"
+
+[[sources]]
+path = "src/ct_biu_read_channel.v"
+sha256 = "877082ad600fc1e429367d8f2804c28f59a3e4501182d1f401fab81f7b8dae13"
+
+[[sources]]
+path = "src/ct_biu_req_arbiter.v"
+sha256 = "90a0b05ea7ba36ce39a23d029089f146ee58be871d13a92a82c81a64055ba2ed"
+
+[[sources]]
+path = "src/ct_biu_snoop_channel.v"
+sha256 = "7b6710fcb797477de6bc9f0883b4d59290696f762d84765611ade3bf6dbc124b"
+
+[[sources]]
+path = "src/ct_biu_top.v"
+sha256 = "aa986b784f17514dc08e4c8c131d701e58026b5019646dfcbec0b748ebdfe29c"
+
+[[sources]]
+path = "src/ct_biu_write_channel.v"
+sha256 = "c8420996d540f821f11844e7aecc3eb61dcac96aa10b2ceb0676428625bc14fd"
+
+[[sources]]
+path = "src/ct_ciu_apbif.v"
+sha256 = "ad110c5dbe71ccc620a347b3f90ad9dc5b2c67905fe08474ef3d15158935a358"
+
+[[sources]]
+path = "src/ct_ciu_bmbif_kid.v"
+sha256 = "d9594ce25845bffab6e748905224f4ec38175f6ff996fbf29f467e3f26f572c5"
+
+[[sources]]
+path = "src/ct_ciu_bmbif.v"
+sha256 = "c1711578f6cf3070268faf3079cb2367e97d5e323909bc30509b371e9c12158f"
+
+[[sources]]
+path = "src/ct_ciu_ctcq_reqq_entry.v"
+sha256 = "60f228c4b8cadd44fbf704b00d60d43cac22a7e978f9adc13a63d6a8b5cd761e"
+
+[[sources]]
+path = "src/ct_ciu_ctcq_respq_entry.v"
+sha256 = "52ffe9d9703b4fd067a50eb3360d4c21134b51b9c8f500df3f5d6b97f3d84c4f"
+
+[[sources]]
+path = "src/ct_ciu_ctcq.v"
+sha256 = "80de7752b08bd83a3d21c9e7f365b475b3ef3ab7feae9ea13a0130dd6c6aee1b"
+
+[[sources]]
+path = "src/ct_ciu_ebiuif.v"
+sha256 = "27df4cec475248a7c29b52706191e20ce7a19a2753922c5d35a4022cb7b17eda"
+
+[[sources]]
+path = "src/ct_ciu_l2cif.v"
+sha256 = "8d54e79122328ab15b00698dc45c572afc70e905f59cb7c4d93568e3e75d6751"
+
+[[sources]]
+path = "src/ct_ciu_ncq_gm.v"
+sha256 = "feeda792c196be1cc8bd0e814ecd5228e57d347881c3f157d381bee0b85b5afc"
+
+[[sources]]
+path = "src/ct_ciu_ncq.v"
+sha256 = "68107b3b6b3f2fd26d96e2da62f6016960f854341f4be1ee3ade0b727703f7c0"
+
+[[sources]]
+path = "src/ct_ciu_regs_kid.v"
+sha256 = "def5ad2ad21fd99d7c22973369d89c32bfdbad9c61b8de85069289aeeed94fcc"
+
+[[sources]]
+path = "src/ct_ciu_regs.v"
+sha256 = "9fbe7a2f44b60c2f8924024eec7a7f3310fcf19459437c4d9ff5b01d1c125de5"
+
+[[sources]]
+path = "src/ct_ciu_snb_arb.v"
+sha256 = "69d2eed62ba55bb156325d05144031538939af984330b047bffd05f4a27e3f58"
+
+[[sources]]
+path = "src/ct_ciu_snb_dp_sel_16.v"
+sha256 = "434d37c7d1b7727cf4c113f209aa0866e180d084ff7b8c3505667eb7cc162315"
+
+[[sources]]
+path = "src/ct_ciu_snb_dp_sel_8.v"
+sha256 = "ea6ed539c6cd5c66a26b9b9faa5e0721de710d5a0ebd5bbf6f045f82a3a0695b"
+
+[[sources]]
+path = "src/ct_ciu_snb_dp_sel.v"
+sha256 = "586c124f94d7f693c0342e71f1ba56c0949ee97dda2f83a354270d4e62d8d308"
+
+[[sources]]
+path = "src/ct_ciu_snb_sab_entry.v"
+sha256 = "818fad313c173e501014dbef44927886b2b0eb165db6eab5520ab8752677b87e"
+
+[[sources]]
+path = "src/ct_ciu_snb_sab.v"
+sha256 = "95507c97227f978bf09f41b32abd1d0d99e3f2a80dfbbe4668ea44d20c403916"
+
+[[sources]]
+path = "src/ct_ciu_snb.v"
+sha256 = "423b9d052056363ee0362716f9e07906d2fc563620402e4c1352c784ce7af88c"
+
+[[sources]]
+path = "src/ct_ciu_top.v"
+sha256 = "a4d3437e70eb8e00aaca49ff80256ae3ffca0c8430470621b057e35e7aeba436"
+
+[[sources]]
+path = "src/ct_ciu_vb_aw_entry.v"
+sha256 = "2e41d64a433dc733d16da5e9cb1d85da6ca3aae77e87b9c2f1ba38f635ac28f7"
+
+[[sources]]
+path = "src/ct_ciu_vb.v"
+sha256 = "d0bd5c88bd86ac9e3473152e75f694eb9be435ce0a96f420d5cda78c599be05d"
+
+[[sources]]
+path = "src/ct_clint_func.v"
+sha256 = "935399a3fbff047ad4a41dfe150feca0c34128040fbaabea03113e3013557a18"
+
+[[sources]]
+path = "src/ct_clint_top.v"
+sha256 = "eca7b0ed7af6f7925ed9e582be139f78f25d9126fa9a5089bf32a06d1b02d802"
+
+[[sources]]
+path = "src/ct_clk_top.v"
+sha256 = "6778d1644853eebf0f1f176e13b257113c3c726aa2ac2b2a6b09d3f1271b482a"
+
+[[sources]]
+path = "src/ct_core.v"
+sha256 = "a3543ed0b838c854835bad9541b1a177614a894ca52fb2e8cfee0e790782fb53"
+
+[[sources]]
+path = "src/ct_cp0_iui.v"
+sha256 = "2740f0048ffffcf21863cfad7c65787568e46ff20f2d0f554d8694b5c5d8997b"
+
+[[sources]]
+path = "src/ct_cp0_lpmd.v"
+sha256 = "96f0ba89fdcd5df398a0871569f97442fca8744c9fbe03fc5c655c297bf1a525"
+
+[[sources]]
+path = "src/ct_cp0_regs.v"
+sha256 = "615e6e5de57b09e14aba4b0ae0894f69656439a4b254c90ca9ddec2bc88f1965"
+
+[[sources]]
+path = "src/ct_cp0_top.v"
+sha256 = "a8d5d9aca7ffc54e4e9fe67a9cebfb71e950de6c878c9f737b0d1d3cf4f7c861"
+
+[[sources]]
+path = "src/ct_ebiu_cawt_entry.v"
+sha256 = "47942763f2addd2c586339822278ba6ff47e9392a4f6478e0f33c1ff0267ce97"
+
+[[sources]]
+path = "src/ct_ebiu_lowpower.v"
+sha256 = "08369ffbb8bbf7ce91727a1f3e500b95040cf3074b9189e39612b22fbc5e82a6"
+
+[[sources]]
+path = "src/ct_ebiu_ncwt_entry.v"
+sha256 = "fce9b8eb5b79cc89b8d58dabedbe2140937f3925f668a649168816369ace779c"
+
+[[sources]]
+path = "src/ct_ebiu_read_channel.v"
+sha256 = "db213ed6aef65ae16b4cc66a590143a98a3085ff334fd925352e850a1ab6157a"
+
+[[sources]]
+path = "src/ct_ebiu_snoop_channel_dummy.v"
+sha256 = "915db3389e5c141c23eb19c0139e1c790cd4633ffafb68c55ca47d45b86f80ec"
+
+[[sources]]
+path = "src/ct_ebiu_top.v"
+sha256 = "bee6a6a2c2fd2c859f28eba43a6e910e9de24d064cfd57cd5a605a8cb296e5e7"
+
+[[sources]]
+path = "src/ct_ebiu_write_channel.v"
+sha256 = "4fbd843d8cb3fe46d6771f36e5bb274d2e27f6d2e6cf095bb24f17df85e7e678"
+
+[[sources]]
+path = "src/ct_fadd_close_s0_d.v"
+sha256 = "894ac650be41e28af495f3251e6e090dbb6058f489b1b13be68d01f39d540e95"
+
+[[sources]]
+path = "src/ct_fadd_close_s0_h.v"
+sha256 = "9b1c64cd88600a546c1df2b3a3aa9a48cef9c20ef294ba2f55d5dac8f244efe2"
+
+[[sources]]
+path = "src/ct_fadd_close_s1_d.v"
+sha256 = "c1e951d7cff0021ae2aafc9ff12ac34521704de0c20b08cb893ba45171afa110"
+
+[[sources]]
+path = "src/ct_fadd_close_s1_h.v"
+sha256 = "cfd33ad0759acfde97e3d8b85e0b2e6ce4238545f603a36072e7a3c903068bfa"
+
+[[sources]]
+path = "src/ct_fadd_ctrl.v"
+sha256 = "ce8a38a9785466a45e7f270e6234c01393724c83918277b4efcd67e1f83053f2"
+
+[[sources]]
+path = "src/ct_fadd_double_dp.v"
+sha256 = "c2e24a97990275beb8bb18d59edf5f5c8f16902ad5eadd41cd61a362a1cafe63"
+
+[[sources]]
+path = "src/ct_fadd_half_dp.v"
+sha256 = "fe8cad370449818a1dd8fc688d24cc9a76b71bcbd6997e39b4bea202ddedfd8d"
+
+[[sources]]
+path = "src/ct_fadd_onehot_sel_d.v"
+sha256 = "762f1603f65ead1bcb6fc6102399a73b93684fbf3d3ffde6380c1c61b23350f7"
+
+[[sources]]
+path = "src/ct_fadd_onehot_sel_h.v"
+sha256 = "26520dea3730a66417df754393c895f5f5781dec87f260c3e6d4021dbad592e4"
+
+[[sources]]
+path = "src/ct_fadd_scalar_dp.v"
+sha256 = "fd5aca22878a5a483e6d6826e1f0766d40c78a4a4512b22b5fbbd9d510882d04"
+
+[[sources]]
+path = "src/ct_fadd_top.v"
+sha256 = "873af8c989a3ada6a3ee4d9a504982b6d6b9042b4cf870872dca02e29b222327"
+
+[[sources]]
+path = "src/ct_fcnvt_ctrl.v"
+sha256 = "e56fa83f6d1e371b49e8d92451a042ee1faf48a4bea18df1198b407a4f503773"
+
+[[sources]]
+path = "src/ct_fcnvt_double_dp.v"
+sha256 = "5910b68ca96e7c06189a30dfa287023e6ee889bf269e8bad05d640a292f14d3e"
+
+[[sources]]
+path = "src/ct_fcnvt_dtoh_sh.v"
+sha256 = "26a73846004b37b03c094c19721f8b67ed25dd22f0d684d9f405fa4bd1443be3"
+
+[[sources]]
+path = "src/ct_fcnvt_dtos_sh.v"
+sha256 = "aa6cba26b00bb7373278340ffe662038148729e16f883c206e34a2caa9a4dedf"
+
+[[sources]]
+path = "src/ct_fcnvt_ftoi_sh.v"
+sha256 = "cd3de3ba516cbf5eb02c0bd1530ea452d193b155e5ffe2d557aa28e1387177fb"
+
+[[sources]]
+path = "src/ct_fcnvt_htos_sh.v"
+sha256 = "d62c243794f3e0be753d27f36e8fb41d14effca3805cad123a490927fb2b0e2e"
+
+[[sources]]
+path = "src/ct_fcnvt_itof_sh.v"
+sha256 = "d8c58b2172a21d09bd316c39d43c4f4e0cd997f901e515f2782f9479fe22ba22"
+
+[[sources]]
+path = "src/ct_fcnvt_scalar_dp.v"
+sha256 = "1594acdca6a121503b72b28d51272822aa1ca9fd4b6c4e188a5c7342f325b136"
+
+[[sources]]
+path = "src/ct_fcnvt_stod_sh.v"
+sha256 = "62397d9cc8d7c3431866537867d5f8ba769fb04f9047e1c409bfefa47763d345"
+
+[[sources]]
+path = "src/ct_fcnvt_stoh_sh.v"
+sha256 = "908b8e1b1a0498b0195a429d0692491626cd431a541c91589b3532c9f7a44d23"
+
+[[sources]]
+path = "src/ct_fcnvt_top.v"
+sha256 = "1931debe60a706ed0d3f8f8bcf137fc9e556bd8be8ec9ddd7859092652aef865"
+
+[[sources]]
+path = "src/ct_fifo.v"
+sha256 = "59f387c64e92b25fa90abd549d7cae7fa1440d4927be080ea698e5e9aece3301"
+
+[[sources]]
+path = "src/ct_f_spsram_1024x64.v"
+sha256 = "095153adaf6fed9c2d62faa32f953e8b3d3ae38075646f71a276230942484e5c"
+
+[[sources]]
+path = "src/ct_f_spsram_128x16.v"
+sha256 = "4d033316c3ae3b3b1128327b03765c1ecfe1da8ef7a2da424716a98d585a74db"
+
+[[sources]]
+path = "src/ct_f_spsram_2048x32.v"
+sha256 = "9cbd8988f3800b924015094421d652a0851f18a67e78367fd548de10fa2b27a8"
+
+[[sources]]
+path = "src/ct_f_spsram_256x196.v"
+sha256 = "beaa12cade8abc58ee6d275e87e58c1027b57bde1b5091cd480e705284e0d045"
+
+[[sources]]
+path = "src/ct_f_spsram_256x23.v"
+sha256 = "a4189cc7240beef6d803e8871ab65a7425b84ca5bcef0c22bb44afbff8822f03"
+
+[[sources]]
+path = "src/ct_f_spsram_256x84.v"
+sha256 = "ba5095de2c6444a6d02c3c69959e801f6969e2a17702d042b48a48fe91c9c794"
+
+[[sources]]
+path = "src/ct_f_spsram_512x144.v"
+sha256 = "31f8cc7ea3e5411725861e52fa90fdd9aab7ff2fb990ada0138f7419a7c77720"
+
+[[sources]]
+path = "src/ct_f_spsram_512x22.v"
+sha256 = "ca1e011d6fe1f6c5e0de2f9fb56bd84a1e96c1f243d503a99fbbc207575d5834"
+
+[[sources]]
+path = "src/ct_f_spsram_512x44.v"
+sha256 = "ec8a67e55ac70a5a195206f13b1888808dc2815a6159c72f3b673d5492346eae"
+
+[[sources]]
+path = "src/ct_f_spsram_512x52.v"
+sha256 = "504a5102566e279e9f96d24482d345cab04347227cb75cd26b82c174990ec1fb"
+
+[[sources]]
+path = "src/ct_f_spsram_512x54.v"
+sha256 = "e340f3fee5293afcefc141d152e8567151a287a2a3c13dbe8b55f028a880dc6c"
+
+[[sources]]
+path = "src/ct_f_spsram_512x59.v"
+sha256 = "f490aee5dfea1dcaa384f5f42548710b0c8dbfafc57df64bd25de543c6860ae1"
+
+[[sources]]
+path = "src/ct_f_spsram_512x7.v"
+sha256 = "a217460a72fbe1e105fa49977dfdddccff4b2d4b492e5e3c058d727891dbe527"
+
+[[sources]]
+path = "src/ct_f_spsram_512x96.v"
+sha256 = "9e429716e8a4d830d988fd758954e2944233e827859e15a6340cb6964005aa9a"
+
+[[sources]]
+path = "src/ct_f_spsram_8192x128.v"
+sha256 = "c7b34080aa77e9b415ab9f2f553745b9c335b8ad178b1800daaf5725b9bc4051"
+
+[[sources]]
+path = "src/ct_fspu_ctrl.v"
+sha256 = "fe5fc0f74a873c9de0ba76b1eacca92d980c11808b2b3d8bfd1d7ef56b6bb2b5"
+
+[[sources]]
+path = "src/ct_fspu_double.v"
+sha256 = "ab73074e4c017f0437bad2a7d32b963e6d59975be83c5b9f2bf0e125b0f668c1"
+
+[[sources]]
+path = "src/ct_fspu_dp.v"
+sha256 = "fd56774e1411b8bf8a77f66b5ce33dfe84462348a0f76b3b51b0e23d4187ec19"
+
+[[sources]]
+path = "src/ct_fspu_half.v"
+sha256 = "6edd919dc892e29282f75d0e7bebc1949644001562f41cc882cb485147c2b682"
+
+[[sources]]
+path = "src/ct_fspu_single.v"
+sha256 = "41d3914ba097fc93358ef94f854ebe3af1cfc7d2d10e634d7aceecd84926d7ab"
+
+[[sources]]
+path = "src/ct_fspu_top.v"
+sha256 = "3bec412c06c5b90ee49f18c3687da51bd79ac9904572735e8cdf36fe54f12f63"
+
+[[sources]]
+path = "src/ct_had_bkpt.v"
+sha256 = "3b0911df9dfb84a3a20cc6bd7edde9cafe0b2fd2bed8fbfd07841a297e58e1bd"
+
+[[sources]]
+path = "src/ct_had_common_dbg_info.v"
+sha256 = "f9469dfe4338299e6da44b08d503a2953b408da55b0fa6365883676f5e6c9d3d"
+
+[[sources]]
+path = "src/ct_had_common_regs.v"
+sha256 = "f9ea8822b32e135df903226c630800d3768817b0654c1016564a356db367abd0"
+
+[[sources]]
+path = "src/ct_had_common_top.v"
+sha256 = "fe0a335b4b9d1e0aba821d3cce90e38e7a5c60873ca8644ae76077f00f84be82"
+
+[[sources]]
+path = "src/ct_had_ctrl.v"
+sha256 = "acb2d3bfd7e052a4eeca6f4f8a4b07638cc4ccb9bec31d4550e016250185c1b0"
+
+[[sources]]
+path = "src/ct_had_dbg_info.v"
+sha256 = "cb72ca81ee75520dab79fc8557490e6a3eaacbdeea3fd9580a65fecb0e47156b"
+
+[[sources]]
+path = "src/ct_had_ddc_ctrl.v"
+sha256 = "e2d9e79ccf952983538e8a26dbb64e71676b8d739cd629c9168019e0bf2e192e"
+
+[[sources]]
+path = "src/ct_had_ddc_dp.v"
+sha256 = "9c8ed405be293087a0f2207a726cc0dc9a5a2d47d7e94f192214c1ed65e58478"
+
+[[sources]]
+path = "src/ct_had_etm_if.v"
+sha256 = "e6e6348dc920d7c474b59c4fc947505fae9c8e7919588a03cf3b2f6515b0dab0"
+
+[[sources]]
+path = "src/ct_had_etm.v"
+sha256 = "512f6c4ab1c0818bc367e0a67213e6f4adf4f6a37a4d8e18b6f7469f9aed8016"
+
+[[sources]]
+path = "src/ct_had_event.v"
+sha256 = "d314d416eacd49e004c0eacefdec20bcf0a463c7129471bbd040a304d06d2f84"
+
+[[sources]]
+path = "src/ct_had_io.v"
+sha256 = "6ec00c67a2ac0111b319484f97bb70a1b7ada62589271e4d1670bf27c133fc4c"
+
+[[sources]]
+path = "src/ct_had_ir.v"
+sha256 = "b9d65bdf0547612bd53822c603a389ddbea6a70cf02cfed8e381d9e11e1a4a35"
+
+[[sources]]
+path = "src/ct_had_nirv_bkpt.v"
+sha256 = "50a06b0c88947385e053bf2ec35c981e9b5b2889456ea570ece5a3f4d3634f82"
+
+[[sources]]
+path = "src/ct_had_pcfifo.v"
+sha256 = "f2efc8eda5f885157cc305652ac2d362bc79339fe28fbfc294991ea94e00f59a"
+
+[[sources]]
+path = "src/ct_had_private_ir.v"
+sha256 = "ede3e2e7447ece50fbfbbc92178f7568afdc97404fc2287d1bebe7a529799bd6"
+
+[[sources]]
+path = "src/ct_had_private_top.v"
+sha256 = "40a7e056d7b4e28441835ed1b1c754ea0b348e837d40ba98edbe1a517b4bd387"
+
+[[sources]]
+path = "src/ct_had_regs.v"
+sha256 = "201970dc87ac8720070de823b48b8be08fa51445be5f12e8b4019000a274276a"
+
+[[sources]]
+path = "src/ct_had_serial.v"
+sha256 = "5f3ea03a3b180c19bc282875576c2b4577b7603f0987ff8a7921b9b6819e6955"
+
+[[sources]]
+path = "src/ct_had_sm.v"
+sha256 = "8e04c38b3727dd16acd6a55c20b688adc6dd16f408352fb9bc3e125f6a45a2ab"
+
+[[sources]]
+path = "src/ct_had_sync_3flop.v"
+sha256 = "f95e9708e62ae309c65500491d3d7b2cbba5f1e59bb5b685a50bddb608502626"
+
+[[sources]]
+path = "src/ct_had_trace.v"
+sha256 = "e8736de183fd7d16e63fa7d47b85102fb3a92fcc5fe46822aae7fc8d1b2a2489"
+
+[[sources]]
+path = "src/ct_hpcp_adder_sel.v"
+sha256 = "b87fae62644e1e98ed00a286121d09e75c37211a9830e7bc707a61fcbb939c42"
+
+[[sources]]
+path = "src/ct_hpcp_cntinten_reg.v"
+sha256 = "d58cf856950b463f0513340da7a6f5ce84b5e8752ec87c84f252ff68409cc5df"
+
+[[sources]]
+path = "src/ct_hpcp_cntof_reg.v"
+sha256 = "f893bd4b701b8c97f9a36cd9508857120199dced281ba05b22b72cc0529303e8"
+
+[[sources]]
+path = "src/ct_hpcp_cnt.v"
+sha256 = "0d102d69ec82644ab801c1ae42a781e96d3989a8a631a951e038761efa2823d8"
+
+[[sources]]
+path = "src/ct_hpcp_event.v"
+sha256 = "8b4ccfda26ab1c1e31f5c19300fd923d6e76bc50da663365b24d1df52595a9cb"
+
+[[sources]]
+path = "src/ct_hpcp_top.v"
+sha256 = "7bf2719c86113c8844edd98ae79af6a15d6caf75d04d9a04d00145f8e61b6d31"
+
+[[sources]]
+path = "src/ct_idu_dep_reg_entry.v"
+sha256 = "68defcec65d524dba903694773e7884d24ace4ec8192d4d60f3a9189c712fe60"
+
+[[sources]]
+path = "src/ct_idu_dep_reg_src2_entry.v"
+sha256 = "c7cb5b8ef0f828b2f32162ebef44104b57ea6fca7f648524a9a7c88a3074acb7"
+
+[[sources]]
+path = "src/ct_idu_dep_vreg_entry.v"
+sha256 = "b21884fe841727b0250922300fdb56da7326d8813b44c86121f746100d22616c"
+
+[[sources]]
+path = "src/ct_idu_dep_vreg_srcv2_entry.v"
+sha256 = "3f66c3d153cb10e811adacb96cac66e0a94fc8995a4c4a57aa595a105a41847c"
+
+[[sources]]
+path = "src/ct_idu_id_ctrl.v"
+sha256 = "6c3960de956f05fab4cb2fd11203efa7e53a934bd8d579d87d1fce1d08ebb691"
+
+[[sources]]
+path = "src/ct_idu_id_decd_special.v"
+sha256 = "27f371a2fa49d25c1a69355ba58e9b4059ad37d560b9fddf7ebb00c85c575cb8"
+
+[[sources]]
+path = "src/ct_idu_id_decd.v"
+sha256 = "c7f61b377954fb9edf409c232d71121cd35093ae02226db37c777ef496b35b9b"
+
+[[sources]]
+path = "src/ct_idu_id_dp.v"
+sha256 = "10f813b532470c7d67dc00003165538e95dcdec003886fc4d8688a923b0f45be"
+
+[[sources]]
+path = "src/ct_idu_id_fence.v"
+sha256 = "b03e2b3c41529d678df20a3fb52fc303ffe9d00d360cbf8f200a2b62ab271657"
+
+[[sources]]
+path = "src/ct_idu_id_split_long.v"
+sha256 = "aaf8d1ff1feac193906b83868eda20ee9096901f1e14779ce1b13287a767e235"
+
+[[sources]]
+path = "src/ct_idu_id_split_short.v"
+sha256 = "0f7d2ad93aed0a3be917a2b2b4712f340525b5630191f88ba2b3a1b90c6a4f18"
+
+[[sources]]
+path = "src/ct_idu_ir_ctrl.v"
+sha256 = "bdf2dd5d3d68c52b762cf0df9790cf98961bd2f9a2562ecbfbf87922f40d2fee"
+
+[[sources]]
+path = "src/ct_idu_ir_decd.v"
+sha256 = "6bcde9ed62df393e9d95218642cfa50ecefb5518bbb338204db606facfe29a6e"
+
+[[sources]]
+path = "src/ct_idu_ir_dp.v"
+sha256 = "a5430b8b7d3a2b7dc9b745c8c07508c2ff7765d1e1e6e23985c9f62d2ec18a44"
+
+[[sources]]
+path = "src/ct_idu_ir_frt.v"
+sha256 = "7d19022bcbf3608d86ff760b83bb777e5be073868be063c0eddd4970fd2fab84"
+
+[[sources]]
+path = "src/ct_idu_ir_rt.v"
+sha256 = "4347ea323adff8d5dec3b44113f8b6889a95a772c8eca4c5fa1922824274f05a"
+
+[[sources]]
+path = "src/ct_idu_ir_vrt.v"
+sha256 = "f01c5dc796e3bbab0598aa98f987ea3e6356cb37d5b872a8503aee868eeb3aa3"
+
+[[sources]]
+path = "src/ct_idu_is_aiq0_entry.v"
+sha256 = "810bed57eb9332d3c31a55472d4daca2d61fd262e0b12ba716dd65cc19777d9b"
+
+[[sources]]
+path = "src/ct_idu_is_aiq0.v"
+sha256 = "ce8d1f7b7c7990fccdd0323c1f868838f18e8c08806ae039cea8fa082706eda0"
+
+[[sources]]
+path = "src/ct_idu_is_aiq1_entry.v"
+sha256 = "c360921aa9a9796a89677bb836871ee9914544938b8af879fb80208a7631f5b4"
+
+[[sources]]
+path = "src/ct_idu_is_aiq1.v"
+sha256 = "b97aa1ccb7643dd85885d8810bc30e66786320724238f4532ac57b4276296b5d"
+
+[[sources]]
+path = "src/ct_idu_is_aiq_lch_rdy_1.v"
+sha256 = "a5452939bbcdd5973cc8f1b3f6596cecaa6851713d5962db22c1f9b03a299364"
+
+[[sources]]
+path = "src/ct_idu_is_aiq_lch_rdy_2.v"
+sha256 = "91d8a7aad3672a426b713c4d51b4117a79aa70463322bd63c8f89fb56f327d6e"
+
+[[sources]]
+path = "src/ct_idu_is_aiq_lch_rdy_3.v"
+sha256 = "906c355c6009a5450a9e2ce1dfa13b9dd21f3bda95471bdf87c81deae6be7cd5"
+
+[[sources]]
+path = "src/ct_idu_is_biq_entry.v"
+sha256 = "6eeed6b50296ae3c0252fcd4bf22d06843129c66158aeaf33180bd1f6aa8c307"
+
+[[sources]]
+path = "src/ct_idu_is_biq.v"
+sha256 = "04d15585a022d21ef08840c278008e327ccdf5bf18a827e6d1aa3ec71be52e82"
+
+[[sources]]
+path = "src/ct_idu_is_ctrl.v"
+sha256 = "4e028bea4f1f0a9a7f888bdb1b1eb1546fe4094d8329b83edff36f3b77901f12"
+
+[[sources]]
+path = "src/ct_idu_is_dp.v"
+sha256 = "4251477b829641601bc752d574345d9216e7fb256e059a1c90f42286b25c4ec5"
+
+[[sources]]
+path = "src/ct_idu_is_lsiq_entry.v"
+sha256 = "66d0d84f633b71c31579107f4e19c60b44484456036a936658ce047527deb7c1"
+
+[[sources]]
+path = "src/ct_idu_is_lsiq.v"
+sha256 = "d0b9772ad5ede8b696a64dddb4836adf336bbb1ce005e2b81d4a74607b67a44c"
+
+[[sources]]
+path = "src/ct_idu_is_pipe_entry.v"
+sha256 = "b6da66eb33f29b758502fb819dcdf49540958e4892f70dc2a82fe15f102f7a98"
+
+[[sources]]
+path = "src/ct_idu_is_sdiq_entry.v"
+sha256 = "e4a2b72c78058eef64b89d83cf18ebbf9927a2451753a0783a68f854df589fa8"
+
+[[sources]]
+path = "src/ct_idu_is_sdiq.v"
+sha256 = "864ddac1d3c0b556012e7e943ab87fd193e1c36e0e4080bffd9961b17c14a73f"
+
+[[sources]]
+path = "src/ct_idu_is_viq0_entry.v"
+sha256 = "9076d3bbaf60d3510236ff88a4d76ad8de0f4dca90bbb6a4987c81b552a1436b"
+
+[[sources]]
+path = "src/ct_idu_is_viq0.v"
+sha256 = "0bb4b891b56a759e9922ea4174f6170d1f0633514e5be5fa8992b4d544eed23b"
+
+[[sources]]
+path = "src/ct_idu_is_viq1_entry.v"
+sha256 = "dc60c4576da8d79eabbecb605d75da92c1fc166a1107ddc22cfc034001447485"
+
+[[sources]]
+path = "src/ct_idu_is_viq1.v"
+sha256 = "7ff2788a6265bab46695f8455434380a438cef0825beddeda5f1fda7664154fb"
+
+[[sources]]
+path = "src/ct_idu_rf_ctrl.v"
+sha256 = "e5396f56675c07665de36152e57cf7942aabaa9fa397c4a55694473a1781f3c8"
+
+[[sources]]
+path = "src/ct_idu_rf_dp.v"
+sha256 = "4724e5bd0a99fc433b38dd897b273f2de187888112c2c69a23f556cda5112bb2"
+
+[[sources]]
+path = "src/ct_idu_rf_fwd_preg.v"
+sha256 = "ced59b49665f83f535296fa0a591c7152015fd2df9c9df44307310c1c07919a2"
+
+[[sources]]
+path = "src/ct_idu_rf_fwd.v"
+sha256 = "0ce77ed2cdf79357f345d15a4939fa5f79582561ed36ad92c85404e1010665a2"
+
+[[sources]]
+path = "src/ct_idu_rf_fwd_vreg.v"
+sha256 = "c25740b6b1e33e08e3638350fac6b9494001949f130066987be58859fc94ca0f"
+
+[[sources]]
+path = "src/ct_idu_rf_pipe0_decd.v"
+sha256 = "ed7231b71c7e8d46561ddf3301c51a41e7980a784729499613cb408a2430da8c"
+
+[[sources]]
+path = "src/ct_idu_rf_pipe1_decd.v"
+sha256 = "646f25d57817258816a7aa31bbb45cf14508d996f4bba95f912e38a41bfc744a"
+
+[[sources]]
+path = "src/ct_idu_rf_pipe2_decd.v"
+sha256 = "3816b89282e1050d4f99f8377a85357fdeaf4e504a979d10edf623982c7527da"
+
+[[sources]]
+path = "src/ct_idu_rf_pipe3_decd.v"
+sha256 = "3c291576ac2cac66ad273f44805b231327db8c740503a1b98ed6bc7628393a0a"
+
+[[sources]]
+path = "src/ct_idu_rf_pipe4_decd.v"
+sha256 = "dea0d40b163281b482421bb19c4a2a0bacb826f83c1e66ee1ad687e0a21e7241"
+
+[[sources]]
+path = "src/ct_idu_rf_pipe6_decd.v"
+sha256 = "7df1df20137a9e54d0163d8d6ee3b89e72f777c5ca139920894f69d651b408c4"
+
+[[sources]]
+path = "src/ct_idu_rf_pipe7_decd.v"
+sha256 = "fc049a232439913f0433dea3c9015cfa58653986166ca9e5f4cc35e974623349"
+
+[[sources]]
+path = "src/ct_idu_rf_prf_eregfile.v"
+sha256 = "5402af1c4dfe30c85f70d786665991dde8fc679486e9a568b4cbcb7892045d16"
+
+[[sources]]
+path = "src/ct_idu_rf_prf_fregfile.v"
+sha256 = "1669d3f77ff54d43adddd0134da4364b8851a7642a767a7eb0dce37af3d6a563"
+
+[[sources]]
+path = "src/ct_idu_rf_prf_gated_ereg.v"
+sha256 = "6d5e5365bdf552bc46fb09f1eb33c8382cb59e93c86c633d47edecfb7d5c28d2"
+
+[[sources]]
+path = "src/ct_idu_rf_prf_gated_preg.v"
+sha256 = "2c50905da0ec7c13c6a0169cd2053901396a5a798b2dca965676c3235891ae24"
+
+[[sources]]
+path = "src/ct_idu_rf_prf_gated_vreg.v"
+sha256 = "b34c7cb84b05d45ffca5e404cf9d54d6c564c679db7fe984caeabdf05a62e441"
+
+[[sources]]
+path = "src/ct_idu_rf_prf_pregfile.v"
+sha256 = "842e64f53a6c4d03299e914d2c93afc059a15d4f8f818d04327950ae683a5c71"
+
+[[sources]]
+path = "src/ct_idu_rf_prf_vregfile.v"
+sha256 = "8c6982e997651b2286bf8168eedaa209551ee843ba167eb312e16931445c37c4"
+
+[[sources]]
+path = "src/ct_idu_top.v"
+sha256 = "2aeca6fe050c3b2f97099956a2c6faaf00c2609b7a5eb0178d8971eae8f2bf1c"
+
+[[sources]]
+path = "src/ct_ifu_addrgen.v"
+sha256 = "4b61709654abd56494e65169ac93e81a10f8f1bca5a2662324ad50a91111c286"
+
+[[sources]]
+path = "src/ct_ifu_bht_pre_array.v"
+sha256 = "174cbe8a939eee4f79125102925bde322ef5ab4fe7d3d170d26cc99804c9fc78"
+
+[[sources]]
+path = "src/ct_ifu_bht_sel_array.v"
+sha256 = "078f7406b1cdeee4d0e5efd438973830cc6d6ef841aa48e9e141b3f4332b223b"
+
+[[sources]]
+path = "src/ct_ifu_bht.v"
+sha256 = "fd095d34af0a1e7059ad9fdb277998cf64490f5b8339585c5941e2afc3fde346"
+
+[[sources]]
+path = "src/ct_ifu_btb_data_array.v"
+sha256 = "2ea834ec0e30984e35d22db8e39b8db70315de66c55f4f9210f12cba9cb2fc69"
+
+[[sources]]
+path = "src/ct_ifu_btb_tag_array.v"
+sha256 = "6831cd49b22208c38ba535b4b8e4490824648413dbaee3f5c686ca632ba46ffb"
+
+[[sources]]
+path = "src/ct_ifu_btb.v"
+sha256 = "41061c6771ad4d9d6c73425c2ff9d47c96a2e59f087505206993c376ca361e2f"
+
+[[sources]]
+path = "src/ct_ifu_debug.v"
+sha256 = "d9cadc403820c5333001aff1a35cc08a17018115b4de73765a0fe5332596667d"
+
+[[sources]]
+path = "src/ct_ifu_decd_normal.v"
+sha256 = "17f475965e15af27ab44d9c91412f547bad3734510d7dabcc73cf1f00fbb0684"
+
+[[sources]]
+path = "src/ct_ifu_ibctrl.v"
+sha256 = "a1eead25e57e8a50aca01ff99b87ae73fefa17c3304ca322cfefa6a3275d18f2"
+
+[[sources]]
+path = "src/ct_ifu_ibdp.v"
+sha256 = "6a8bc8209238411cc87f8f6ac3da61b2c4336d50d86401165be8df241130c8e3"
+
+[[sources]]
+path = "src/ct_ifu_ibuf_entry.v"
+sha256 = "3037dbeb913618adc0d3cab5c9a0a1738c16ca1c48f8799c91c2d71e3a0caab7"
+
+[[sources]]
+path = "src/ct_ifu_ibuf.v"
+sha256 = "8dd74b23fa5527335ff5b09a73a82fd29d7d44ba3c15802bb152d95063047054"
+
+[[sources]]
+path = "src/ct_ifu_icache_data_array0.v"
+sha256 = "842613ac965c73de6990e96567da35b46d3b221c53c8ed9dab2a51ced2364890"
+
+[[sources]]
+path = "src/ct_ifu_icache_data_array1.v"
+sha256 = "359cc1fd57943aed281b2095758785c86aacddfcff4da43adaefc602234fa985"
+
+[[sources]]
+path = "src/ct_ifu_icache_if.v"
+sha256 = "0683ba185db513af5ca81d4c92a7116a09e1234f1d62e81c59668c8fa2474b59"
+
+[[sources]]
+path = "src/ct_ifu_icache_predecd_array0.v"
+sha256 = "f1109ebe7f816115ac18b2333bcf107931d9f5a15fff955beb3a80952e4d12d4"
+
+[[sources]]
+path = "src/ct_ifu_icache_predecd_array1.v"
+sha256 = "b68afcd3efbd6fa5397c8a96551da1c361e2f53950954bff4e3d3deaa36df174"
+
+[[sources]]
+path = "src/ct_ifu_icache_tag_array.v"
+sha256 = "c094545d84ce8bd844793e2123a0626da48ae128327fc94dfb29b458aefa564b"
+
+[[sources]]
+path = "src/ct_ifu_ifctrl.v"
+sha256 = "219d5e4611a9a30df5636ed91f77e7388d98d06d9720368dc6444632b62b75be"
+
+[[sources]]
+path = "src/ct_ifu_ifdp.v"
+sha256 = "16f73ca60478a6afec5bfce4299f077b5abf9ecb92f6547b424f66791ed22194"
+
+[[sources]]
+path = "src/ct_ifu_ind_btb_array.v"
+sha256 = "2453b2d05a13dc79463d3b6acd826c19c6693c3d55569ab9364679ede6c8d891"
+
+[[sources]]
+path = "src/ct_ifu_ind_btb.v"
+sha256 = "e5c3a74232500bb0ea8ad0594d265bfe2858b6875ac4075325f38159e8e65ca6"
+
+[[sources]]
+path = "src/ct_ifu_ipb.v"
+sha256 = "babc84b31293576b7f4c7bf6b143db1888f3bfb1702076b0cfe8df71be17f0de"
+
+[[sources]]
+path = "src/ct_ifu_ipctrl.v"
+sha256 = "ba4cf96ab33fda199f559d4849902bce1105c8b5cdc50f8d74e79b7400b7b3d8"
+
+[[sources]]
+path = "src/ct_ifu_ipdecode.v"
+sha256 = "111c8ffbe0620844f9b019efba276fdaf83b20b5ca6754237c1977401901e75f"
+
+[[sources]]
+path = "src/ct_ifu_ipdp.v"
+sha256 = "72c5e63fd8013a96eba47a735a6b4c6211a4f81c36520d1b7458b3ad2704afa4"
+
+[[sources]]
+path = "src/ct_ifu_l0_btb_entry.v"
+sha256 = "f1746ad67a11e5d58a5c0a40170d715856af7a96ade16f299cb3a2ed696a9232"
+
+[[sources]]
+path = "src/ct_ifu_l0_btb.v"
+sha256 = "2e67cc46d0a6189972d2dba91c70af2a61a5bace5068012e839f9e11c1fc0c39"
+
+[[sources]]
+path = "src/ct_ifu_l1_refill.v"
+sha256 = "a1918526e04cb5f2d2fb478aa8d6ad61293560e1966de0c0b320d81ec00aee62"
+
+[[sources]]
+path = "src/ct_ifu_lbuf_entry.v"
+sha256 = "aaec934d958fe5fcbc0f1470aec01dc347e54bc91b0bf1fb1a37fa0dc0eb0eaa"
+
+[[sources]]
+path = "src/ct_ifu_lbuf.v"
+sha256 = "c60913eb010aed3acbc039a8ef1a0b2a4cb4146a0cc96d948b0d4e88aff8f071"
+
+[[sources]]
+path = "src/ct_ifu_pcfifo_if.v"
+sha256 = "1aafa439f89ed8baaa1f835b41c7cc0e0ddd70d80fd21f2df7c6ec1d57d7ae69"
+
+[[sources]]
+path = "src/ct_ifu_pcgen.v"
+sha256 = "99641bf464fa063c6f32f88f154905f5d4f0212b5b97a5a603ef9f208782801e"
+
+[[sources]]
+path = "src/ct_ifu_precode.v"
+sha256 = "5c977be60fca173a20e8ec2521e095dbe8dbbb48f4c545bb79d172d1b4032803"
+
+[[sources]]
+path = "src/ct_ifu_ras.v"
+sha256 = "689a1b0feae8daf490af4ecb103374e7c23493167c415e05f6a76e9243f3e4be"
+
+[[sources]]
+path = "src/ct_ifu_sfp_entry.v"
+sha256 = "99f8bd52c1de314372b1dc72455a13eb63824cf5ac567c2df5a773559175e20c"
+
+[[sources]]
+path = "src/ct_ifu_sfp.v"
+sha256 = "0bca722fd7bba551b36fc4327778414bad0664797b583bf171a4aed4f2a3a142"
+
+[[sources]]
+path = "src/ct_ifu_top.v"
+sha256 = "64c04490bff2fb01f8d1fea371ea54c51b997eabddc04a13cfc5bc5c94a3d522"
+
+[[sources]]
+path = "src/ct_ifu_vector.v"
+sha256 = "7792bb9e77237a45658bb45c4644d40bfb078550b9ff5469a2f448193b69e82c"
+
+[[sources]]
+path = "src/ct_iu_alu.v"
+sha256 = "8d48e7519e1ef4e89a99b6eece6e2db8d69c595411f30296094ea797c7fb4acd"
+
+[[sources]]
+path = "src/ct_iu_bju_pcfifo_entry.v"
+sha256 = "e609da4d098c66c61b614830bda3caba946990db5b47f7b30cea6e89d21f2ffc"
+
+[[sources]]
+path = "src/ct_iu_bju_pcfifo_read_entry.v"
+sha256 = "292c7f1f31d8ad91677038a38220e33746b65954c4328a3e9c6b37ee213a476c"
+
+[[sources]]
+path = "src/ct_iu_bju_pcfifo.v"
+sha256 = "4bd1b208125776f7010f2ad243bf6717eb5246c658dad8b13b92bfd404c43cd3"
+
+[[sources]]
+path = "src/ct_iu_bju.v"
+sha256 = "0548ffd26829f516eef3482c1478010fc0a593df3226ce12948fac18b0e52b14"
+
+[[sources]]
+path = "src/ct_iu_cbus.v"
+sha256 = "c470891e63ba731c365155f9b008ebd60b51b76a33e44298fb4a63b72b2fd9ab"
+
+[[sources]]
+path = "src/ct_iu_div_entry.v"
+sha256 = "cc70fc5f572f4b229dc19d7e43937f3cd85e4cdab9192ade725e58a13a4cf569"
+
+[[sources]]
+path = "src/ct_iu_div_srt_radix16.v"
+sha256 = "9bd2402ba7738d29b8728d7bcd1681523ae005017da7eb476863ad2d3d79f56c"
+
+[[sources]]
+path = "src/ct_iu_div.v"
+sha256 = "e51738e1d2c9c25c39d4a00e4f640217d258a6f1ade5ac95fa36ba1b7a34e860"
+
+[[sources]]
+path = "src/ct_iu_mult.v"
+sha256 = "4c7dd62c5cb049c1bf0caa02287d8ae6dc5fafdaa48879c420212f67b87931a2"
+
+[[sources]]
+path = "src/ct_iu_rbus.v"
+sha256 = "fb7cdc7abfed4f8a9b7502286de450d00f5afe42d4d20c8ef2d7162b485803e6"
+
+[[sources]]
+path = "src/ct_iu_special.v"
+sha256 = "95b34fd4cf45e6867f81a0516fa6d90dc58dad09150b6985bb3ebd17c6ef734e"
+
+[[sources]]
+path = "src/ct_iu_top.v"
+sha256 = "851911e8a59c8832d5ae4e327164a6626ca2dc7b9abdfe170ff161a33dfde5db"
+
+[[sources]]
+path = "src/ct_l2cache_data_array.v"
+sha256 = "d0956001949aa17a1ae968a162559c42325e0ba0f8e009a0d9942dcd0593b022"
+
+[[sources]]
+path = "src/ct_l2cache_dirty_array_16way.v"
+sha256 = "b0a25367410f01436ccbde6140b4d4068ee2beeec3cbfda9680909c28bf9e008"
+
+[[sources]]
+path = "src/ct_l2cache_tag_array_16way.v"
+sha256 = "b60597415af1b073a2549512da91b2eef90a0888ee66d83058397303e59f2add"
+
+[[sources]]
+path = "src/ct_l2cache_top.v"
+sha256 = "f4b2e3e78737a27fb1aaf098be8d59d21248d4b6513e3fbfc40e04a297a37067"
+
+[[sources]]
+path = "src/ct_l2c_cmp.v"
+sha256 = "c81eee4ffade81a6d91cd84af2c84a51a6fa03d2256decbaf14b79cb24655023"
+
+[[sources]]
+path = "src/ct_l2c_data.v"
+sha256 = "cecbb98795a0c769bfbf5800a8cdb1059797acbcd975dd27fe4329eaad637848"
+
+[[sources]]
+path = "src/ct_l2c_icc.v"
+sha256 = "e1e7e921293284052ffa58de42728dd04d0a9887ac76a23a03f348ec2c30c9e2"
+
+[[sources]]
+path = "src/ct_l2c_prefetch.v"
+sha256 = "0ec98d650ff38786393f71f748e9cec0eaeddcef99b90f74241f6f04dd3a28d2"
+
+[[sources]]
+path = "src/ct_l2c_sub_bank.v"
+sha256 = "bdd2615d8c4e3d02e4522915f9dbfc93b9d0a25096c9627a8e30216bb44b2d76"
+
+[[sources]]
+path = "src/ct_l2c_tag_ecc.v"
+sha256 = "1ddf3b15ee3f1f70730f6fe37b2f215fb3cf897ec638dc6907f2e1f6755672d8"
+
+[[sources]]
+path = "src/ct_l2c_tag.v"
+sha256 = "a2792a1027de8c67050531ca0745c088f4f173b6b0f6e4f392c46dd9c4877b79"
+
+[[sources]]
+path = "src/ct_l2c_top.v"
+sha256 = "ea5d6c834c1c686740755fbbe1348885e5a376730c7088c83c9d485adf83f7b9"
+
+[[sources]]
+path = "src/ct_l2c_wb.v"
+sha256 = "5ef05d73e1479687ba0bb24cce413b3033789514bc98d32bc1f60f3e60188098"
+
+[[sources]]
+path = "src/ct_lsu_amr.v"
+sha256 = "532fb08207473e9944b93bbb5813ec99bddc7ce3da93e6051b426152cfce434b"
+
+[[sources]]
+path = "src/ct_lsu_bus_arb.v"
+sha256 = "257752e33b20a6841f3d5ae0bef9eda5724048d8493a337dd2e89e452e765d3b"
+
+[[sources]]
+path = "src/ct_lsu_cache_buffer.v"
+sha256 = "fa4a9706b1acbc6fd7115cee6efdb313c6ab6652db53da5240177757f4799021"
+
+[[sources]]
+path = "src/ct_lsu_ctrl.v"
+sha256 = "505eaebd2a49d3a8ec525ab6367184ac7f31d140bf4a054a50d206995a8b24c9"
+
+[[sources]]
+path = "src/ct_lsu_dcache_arb.v"
+sha256 = "259de93fe757e736dc4a86cc1415735c7bafe80cb174e96088fff813472a46f7"
+
+[[sources]]
+path = "src/ct_lsu_dcache_data_array.v"
+sha256 = "157a478433eca11996a7a67b564a0ecf47c6f062ba645be4e2a276a656a2fa55"
+
+[[sources]]
+path = "src/ct_lsu_dcache_dirty_array.v"
+sha256 = "28528688bd2a5eb45c7c7aeb86bb14eda0b7e8f56e30bf8c0dc7f296f993b101"
+
+[[sources]]
+path = "src/ct_lsu_dcache_info_update.v"
+sha256 = "c08629e932bf495311d31d048378cd09cb9a756a591c1416dd2798d39d6de738"
+
+[[sources]]
+path = "src/ct_lsu_dcache_ld_tag_array.v"
+sha256 = "0c2c24f578f6772a09c259a25a0644a3370e246be9b26c9a84810c881477b53b"
+
+[[sources]]
+path = "src/ct_lsu_dcache_tag_array.v"
+sha256 = "98be34da988c5619b38ad73588312303c8acbdc15c5fe7fef47a35b45a5d60e8"
+
+[[sources]]
+path = "src/ct_lsu_dcache_top.v"
+sha256 = "717e4985470cf85310bb578787ccef8146f3ed85e2781b14507bc193cf9d63b6"
+
+[[sources]]
+path = "src/ct_lsu_icc.v"
+sha256 = "cc8574d14c9e3f3651e2209e3c0460332c285ca9358c94087977fb189e7bccf1"
+
+[[sources]]
+path = "src/ct_lsu_idfifo_8.v"
+sha256 = "3d2a424e0b2791c3e026b8a8d1177d1bfa88734d8d56f21bac57c5900dff6271"
+
+[[sources]]
+path = "src/ct_lsu_idfifo_entry.v"
+sha256 = "69d181d5701926371075339d36e4ff4de63f287d7f76620d136307b651960da9"
+
+[[sources]]
+path = "src/ct_lsu_ld_ag.v"
+sha256 = "7c62256e615d66ed54bf96e10373e2636206832cc33d5749e789257f9bb8a010"
+
+[[sources]]
+path = "src/ct_lsu_ld_da.v"
+sha256 = "d8a9364882b31450929fc1d4783f1c5e1d087ff7e9c5481eb158325b2b2a3d47"
+
+[[sources]]
+path = "src/ct_lsu_ld_dc.v"
+sha256 = "98ce0fe162e97f0c6513829f7b0bcf8baa274d0143be8841639db75edc5702e9"
+
+[[sources]]
+path = "src/ct_lsu_ld_wb.v"
+sha256 = "28e784bb4bc10c42e74a1e503e08d5baffad56953f68a08fb476ad3bae71e112"
+
+[[sources]]
+path = "src/ct_lsu_lfb_addr_entry.v"
+sha256 = "2d22e7ddccbfbc548ed136cd75213853e925eb9447c67159f571f264dfd48fbc"
+
+[[sources]]
+path = "src/ct_lsu_lfb_data_entry.v"
+sha256 = "75d92db6b5e69094607a3b42c8f5a67997e5c03d5c7db0e588a2bde7abadd6fc"
+
+[[sources]]
+path = "src/ct_lsu_lfb.v"
+sha256 = "675be7bf282ed72722a7cd50561e69ca2694ba51153f8f1f649b8497103dd114"
+
+[[sources]]
+path = "src/ct_lsu_lm.v"
+sha256 = "983cea5f7ee969d1794e5b59c4eb237f61bb3ad9abf06b63fd26101fb930d8d4"
+
+[[sources]]
+path = "src/ct_lsu_lq_entry.v"
+sha256 = "e2dbcfcf8d454bc4ac0b767a3d18944d97701b1f79e6b62be19b19ddf6071103"
+
+[[sources]]
+path = "src/ct_lsu_lq.v"
+sha256 = "b18a0a33d263f6d3f8ed84f861b38fce1b4a074946bd8cb27ac9089c3e7f09c3"
+
+[[sources]]
+path = "src/ct_lsu_mcic.v"
+sha256 = "5ca52fc8fad921cbfb55939363d88363e9e599a7f3bd7deb27a4d78bb0830dc9"
+
+[[sources]]
+path = "src/ct_lsu_pfu_gpfb.v"
+sha256 = "f5d5f9e8a6c55d194c2db7dde5cd47ef7581063281ba8872dd29193a257c15de"
+
+[[sources]]
+path = "src/ct_lsu_pfu_gsdb.v"
+sha256 = "bf09952c103c8a724c225ffae03a13c58435f5142e08b0f38d8a2f5b5a3a65aa"
+
+[[sources]]
+path = "src/ct_lsu_pfu_pfb_entry.v"
+sha256 = "da883517343e11d075769924a01a3e125b351226337c553be513dfe656e95eea"
+
+[[sources]]
+path = "src/ct_lsu_pfu_pfb_l1sm.v"
+sha256 = "f91d29571d3c1a2ba127befbf460d0e2c019208940ae82bdc27ee5ea3448187d"
+
+[[sources]]
+path = "src/ct_lsu_pfu_pfb_l2sm.v"
+sha256 = "0a077188df8202e08666134c5e7b922ed21eabb0672c71f0a6a3eb5b619bcea0"
+
+[[sources]]
+path = "src/ct_lsu_pfu_pfb_tsm.v"
+sha256 = "c64331f8b54008179e3552a325ba1eb41f84c88ec5f2279c12c5d3cfa5f457e0"
+
+[[sources]]
+path = "src/ct_lsu_pfu_pmb_entry.v"
+sha256 = "e9d67e1b5cec4a7b504b4b905f53974020dd3537405d525fa4e496e344ffa677"
+
+[[sources]]
+path = "src/ct_lsu_pfu_sdb_cmp.v"
+sha256 = "9323bb9f6d4a5d6ce58f5e3adb361a2e2810a0e1b72a842aa5b4fa738dbf890b"
+
+[[sources]]
+path = "src/ct_lsu_pfu_sdb_entry.v"
+sha256 = "8a272e422c05150c763a5a6119a512997842c86fcbc4b3cf8b7f9da4e922c788"
+
+[[sources]]
+path = "src/ct_lsu_pfu.v"
+sha256 = "6ba78953eb3342cbda405105bf37be7dd28daefe21c517345ea2224df3e28416"
+
+[[sources]]
+path = "src/ct_lsu_rb_entry.v"
+sha256 = "0bda9ba11dc6f798c7f9d0fd97cdff2a975497325507b76a71ddc2ad0502726b"
+
+[[sources]]
+path = "src/ct_lsu_rb.v"
+sha256 = "3e0cf8eedf96dd2f29797c45ee357fc3e9c0d9a67dce175f309d574d9a97a497"
+
+[[sources]]
+path = "src/ct_lsu_rot_data.v"
+sha256 = "224fcd2abecb91c43c0d84a609e0d5560f48aff4a210ccfa17c31c76729c661f"
+
+[[sources]]
+path = "src/ct_lsu_sd_ex1.v"
+sha256 = "0a099bbae601b331b4b38b5906df15fb15b77d98ca865255da4a8a41d9a9f3a9"
+
+[[sources]]
+path = "src/ct_lsu_snoop_ctcq_entry.v"
+sha256 = "8913f425ca3655891857164ffd5d4e959b0748e5b15172e735016cefe2adbac6"
+
+[[sources]]
+path = "src/ct_lsu_snoop_ctcq.v"
+sha256 = "963553892ffe71fb3c266306539143c87624e73a1d08f6567b9f284df2df468e"
+
+[[sources]]
+path = "src/ct_lsu_snoop_req_arbiter.v"
+sha256 = "fc0551be35b616b2822ea8cd1ec1ce016243c93fc65c14f0f6af15910e164535"
+
+[[sources]]
+path = "src/ct_lsu_snoop_resp.v"
+sha256 = "6cb04d9983b8c0e88c13912349061a271bbff5e0775713aa2b1da76b471cdf47"
+
+[[sources]]
+path = "src/ct_lsu_snoop_snq_entry.v"
+sha256 = "b7e934274e40bdcf0cac0952bef62a2055f2d2753173a29bfce38ecc71842956"
+
+[[sources]]
+path = "src/ct_lsu_snoop_snq.v"
+sha256 = "cbbcbb7e47a07e5ea5cba3240129f1ffc93d6cc349c93471f0e608efee05cc33"
+
+[[sources]]
+path = "src/ct_lsu_spec_fail_predict.v"
+sha256 = "1c08f4ca15a59e80e11736292fb44b006330f447ae065ca20801487a74d921dc"
+
+[[sources]]
+path = "src/ct_lsu_sq_entry.v"
+sha256 = "4eba7c498b94f92cb88a9519218e7832536b086555bebce17fb673d7262e5321"
+
+[[sources]]
+path = "src/ct_lsu_sq.v"
+sha256 = "d0d649d55f01299219dda92968b58295af7652e9195e37b52b5e5f8cbc6b746b"
+
+[[sources]]
+path = "src/ct_lsu_st_ag.v"
+sha256 = "271579714f485f9192e0431084b31c5b9819cbe0fd7c270cb9712866285e3661"
+
+[[sources]]
+path = "src/ct_lsu_st_da.v"
+sha256 = "96ce6511e6a1d7d889a177b5d7f2384c9efbf566ce7166ea09e308f4adcb0353"
+
+[[sources]]
+path = "src/ct_lsu_st_dc.v"
+sha256 = "663da89444b7e6a507745518cb8881397c0c21313e389d0aa32fc53d6b441213"
+
+[[sources]]
+path = "src/ct_lsu_st_wb.v"
+sha256 = "e25adf86323519e777af1b2e0e7fd1582c3d385b3e5b344f4d910ed13b9dc7fa"
+
+[[sources]]
+path = "src/ct_lsu_top.v"
+sha256 = "8fa2166f7911f23e20a17db88d3d2c63b6903719c684842ba659a3213ea8847e"
+
+[[sources]]
+path = "src/ct_lsu_vb_addr_entry.v"
+sha256 = "02717f4d07e486435057fc0b9bcd413b87389a13d92a9242e12fe54cc32c5df4"
+
+[[sources]]
+path = "src/ct_lsu_vb_sdb_data_entry.v"
+sha256 = "8b8be3a663c23ff022bdcb9b2f609a9309847fdcd847f4a1d67200b7f0f311da"
+
+[[sources]]
+path = "src/ct_lsu_vb_sdb_data.v"
+sha256 = "b146e1a1a0c80fad0f3a145f738c21e1ec5dc3b7760de56932ccd95538e73d17"
+
+[[sources]]
+path = "src/ct_lsu_vb.v"
+sha256 = "40ea2b5de49f1eacbda28d3cbce87bb1e9c000cf0c0a62e4700ff4e6b868f30b"
+
+[[sources]]
+path = "src/ct_lsu_wmb_ce.v"
+sha256 = "4274634521395e570638dcc46e8d25b9ee33bf25014e07d427b5d197a3276ebb"
+
+[[sources]]
+path = "src/ct_lsu_wmb_entry.v"
+sha256 = "4ba4423f0771eafb9d018fc2ecf66957d8d9b74ce85373d753e01c8de43c832a"
+
+[[sources]]
+path = "src/ct_lsu_wmb.v"
+sha256 = "0b069455f1f69306ef3fa4e0ffc90069d051fb0a8ffb417c4232bf38b11dcb19"
+
+[[sources]]
+path = "src/ct_mmu_arb.v"
+sha256 = "20df29580c68baa1086605e6397997f3c3e556062dcb06e0f22c852c19d4471b"
+
+[[sources]]
+path = "src/ct_mmu_dplru.v"
+sha256 = "d5593bc8fdeaf63faefe87ec75555a11cfcdd66ce4d8d0021e25b52b6723adf7"
+
+[[sources]]
+path = "src/ct_mmu_dutlb_entry.v"
+sha256 = "c8b69ba6b5308f7962a7bd8ddf568a5a483f94fe0e0652aa2def753bfb5fb771"
+
+[[sources]]
+path = "src/ct_mmu_dutlb_huge_entry.v"
+sha256 = "580a6181487bf4a9e8222c324d8e9574924c45601f1ea64639e59593b504026e"
+
+[[sources]]
+path = "src/ct_mmu_dutlb_read.v"
+sha256 = "659ef7e4b63107b80c7d00bfbbf2b0736af4b952c5dea27a0fd2631250daee97"
+
+[[sources]]
+path = "src/ct_mmu_dutlb.v"
+sha256 = "18599bb3e37d3d98880ca77917fd65259f16a1c1cb0f6d49d6bf09c53691f3f2"
+
+[[sources]]
+path = "src/ct_mmu_iplru.v"
+sha256 = "5509b917eee646b4ed4ab057ee0b7dc960175d254ba2a570a4f84b0a9f312f32"
+
+[[sources]]
+path = "src/ct_mmu_iutlb_entry.v"
+sha256 = "3b33d5eb2117a50b8e8fbea12317f02f7c5d900997fff4edae16b89364fb3d9c"
+
+[[sources]]
+path = "src/ct_mmu_iutlb_fst_entry.v"
+sha256 = "a0346777685c93016f16992b939b49ec3323f9a84716c0f53eee816e9f00f587"
+
+[[sources]]
+path = "src/ct_mmu_iutlb.v"
+sha256 = "af35294b23512c22bae3c3fdc332e656407fb1f8b8a02cca4b9d009ba535f4e8"
+
+[[sources]]
+path = "src/ct_mmu_jtlb_data_array.v"
+sha256 = "7d2b84fefcc0cb71b19ed95542ff81707adff9bb37bbcff43b3a6b3a912d7353"
+
+[[sources]]
+path = "src/ct_mmu_jtlb_tag_array.v"
+sha256 = "64ae93178071b48faea40ef08713e3d193c85431a63df5d5c1e57cf732afc6c1"
+
+[[sources]]
+path = "src/ct_mmu_jtlb.v"
+sha256 = "8ec0c5c38c493fd518227d1d635c3c3a9887894ac516119329acb297810df0f1"
+
+[[sources]]
+path = "src/ct_mmu_ptw.v"
+sha256 = "d88281354b11c55fbb186f9e425fae228097fed640ef40eb368756127c797bed"
+
+[[sources]]
+path = "src/ct_mmu_regs.v"
+sha256 = "028857c8a08903a3ccb5338e4e96e734215c216cfc2cdf58940ee2e4026f9c18"
+
+[[sources]]
+path = "src/ct_mmu_sysmap_hit.v"
+sha256 = "d06c358546d0c5e381b309425d5b90f3e7e344a7d1f21b2ed53ef90c41300491"
+
+[[sources]]
+path = "src/ct_mmu_sysmap.v"
+sha256 = "956936ca7476de5d7ace8086ffc8324078519e1db2644b70618ad74cf3f3d6b1"
+
+[[sources]]
+path = "src/ct_mmu_tlboper.v"
+sha256 = "528c7277007f6310713734e64e1c36cc12c1f5ae2404e328824d16e4470b0f05"
+
+[[sources]]
+path = "src/ct_mmu_top.v"
+sha256 = "8709e78af602fd0ff64aa0a1fd9b2c89bfd932a83c0830907f269d690a756940"
+
+[[sources]]
+path = "src/ct_mp_clk_top.v"
+sha256 = "9a1a3bb1beec4528751ad92a1f6f0ca50fb35a8a755aec65eb66d48c93fb651b"
+
+[[sources]]
+path = "src/ct_mp_rst_top.v"
+sha256 = "3703cc3a2aa66f99ca0179a3f8a8852eb4ed21bfd07a0975932d2284094b1686"
+
+[[sources]]
+path = "src/ct_piu_other_io_dummy.v"
+sha256 = "46d777d800debb20dbf072dbe57eb9783e3cde42b0e6bd20b4dbcce0f1a7cf41"
+
+[[sources]]
+path = "src/ct_piu_other_io_sync.v"
+sha256 = "076c83e5e26943f54fb8e5af0cb1aee54ad9275dfc89a3a00a75de3514436bee"
+
+[[sources]]
+path = "src/ct_piu_other_io.v"
+sha256 = "49b9af42daa9851a1c7608498023df18d940bf646d2f4a20eb4e64161ff80011"
+
+[[sources]]
+path = "src/ct_piu_top_dummy_device.v"
+sha256 = "0752529ec4ac2efac0c2e41c37e5c355abb397e1bc870d332403053ca8704d9f"
+
+[[sources]]
+path = "src/ct_piu_top_dummy.v"
+sha256 = "0dd5ad57240154107974c1501ed4045aba6d8943f472a07f3a05457ee0d1a00c"
+
+[[sources]]
+path = "src/ct_piu_top.v"
+sha256 = "386ed8cc855cc1b39238db9b618b3571bb1ebb54dce9c7694edfbc098ebf3513"
+
+[[sources]]
+path = "src/ct_pmp_acc.v"
+sha256 = "fb11f016e1a1a982f842776ed8fd57cd16d8cb4fb1154cc50b3e1b454560737d"
+
+[[sources]]
+path = "src/ct_pmp_comp_hit.v"
+sha256 = "624bdeb9496abb864f58bd9fea9df41dc2b13f760fb0203e6f83a801c47e85c9"
+
+[[sources]]
+path = "src/ct_pmp_regs.v"
+sha256 = "949b11e9b02e216ddbd7212a5072cee5e4996886829931258a2330947d6e943e"
+
+[[sources]]
+path = "src/ct_pmp_top.v"
+sha256 = "a2295c70e221c9dbf95e0f712fc75a18cd22e0a6e05024c15ad6e20894da06e9"
+
+[[sources]]
+path = "src/ct_prio.v"
+sha256 = "2cd7d0e3350c6e4e3df90953570ed95915d6b38e3398ede956df0be321eb6865"
+
+[[sources]]
+path = "src/ct_rmu_top_dummy.v"
+sha256 = "903196e066cb316ff021cf0a61b5313083d060865b644b524d905936ec2a40cb"
+
+[[sources]]
+path = "src/ct_rst_top.v"
+sha256 = "ba3bfae1f22f7a639890ecc81aa36a075fc00a9eb93cc28fdd698e2381286ad4"
+
+[[sources]]
+path = "src/ct_rtu_compare_iid.v"
+sha256 = "d697c75c481b73b3220592ea887fb0bdd2219131d7136b9079f7c7263d387a8f"
+
+[[sources]]
+path = "src/ct_rtu_encode_32.v"
+sha256 = "b50d7c9faf452630f6eec0cd0f7a51f27bacbaadb6da001f82c368bc92d89bbe"
+
+[[sources]]
+path = "src/ct_rtu_encode_64.v"
+sha256 = "b6c552220af70c8448a14e571ac98086661e2f03606bc1a66ff47d6f2b3a094f"
+
+[[sources]]
+path = "src/ct_rtu_encode_8.v"
+sha256 = "e2934244d6933c5ea2c1220074e4171a277006f1004c1917eaf4e4c612478f00"
+
+[[sources]]
+path = "src/ct_rtu_encode_96.v"
+sha256 = "93b710e31372d1d51d2dd50092eab6baf5ac281fd88c9db585aca73ce40520d7"
+
+[[sources]]
+path = "src/ct_rtu_expand_32.v"
+sha256 = "4467b90f7b447790649fa18b44b6f9425a0f6eca990e2220e2482a7dd636c27e"
+
+[[sources]]
+path = "src/ct_rtu_expand_64.v"
+sha256 = "2af0b2fb30d7d8742e09db11291b12abb8f27fe06b9ceb669250ff0d2f0c0942"
+
+[[sources]]
+path = "src/ct_rtu_expand_8.v"
+sha256 = "4ce9e12bcb4658ab96e101a1357918caff0a652f4090e952625cee2029d1c8d0"
+
+[[sources]]
+path = "src/ct_rtu_expand_96.v"
+sha256 = "04bf6a1cf653991ca05a82732fed2a4a2e9bc160121b807792ecbbfa8ec104ec"
+
+[[sources]]
+path = "src/ct_rtu_pst_ereg_entry.v"
+sha256 = "63a003f801b5d2e9ef09f89d8078c74c847218ce9debe4f56c394244ebaafcfc"
+
+[[sources]]
+path = "src/ct_rtu_pst_ereg.v"
+sha256 = "d17768927d5d1b93d52561d730a079691a284b66d8c7463ba3b0a04f8d8cf530"
+
+[[sources]]
+path = "src/ct_rtu_pst_preg_entry.v"
+sha256 = "72cab4cbc55d44e5802b6abe5ec479fb9b0e4912c3f7356da741c90e58dff624"
+
+[[sources]]
+path = "src/ct_rtu_pst_preg.v"
+sha256 = "890a80877fbddab5556728aad1d6271fe774e2304d31f983ddccc05e8a4ead0e"
+
+[[sources]]
+path = "src/ct_rtu_pst_vreg_dummy.v"
+sha256 = "5228616624fd3cc6ea6917a0aa78eab24f173c8d4d3d8d963fd48c8cc078d0ac"
+
+[[sources]]
+path = "src/ct_rtu_pst_vreg_entry.v"
+sha256 = "ac976ab610cbaa7416d628807722a40bf0fb964fcee3dbcb11613bef0d45a98b"
+
+[[sources]]
+path = "src/ct_rtu_pst_vreg.v"
+sha256 = "c8c19dba69f4db2fb689ccbc3158571bb7bdc8f42dd0d942762c9159eca8a695"
+
+[[sources]]
+path = "src/ct_rtu_retire.v"
+sha256 = "bc87d558209a7f8b53f378ff21a59485d819d44394a6d253abb960f111765009"
+
+[[sources]]
+path = "src/ct_rtu_rob_entry.v"
+sha256 = "c54df56201f1b89a245e81e79e1f575920ee2a75a150bfc2bd42514a3c17fdec"
+
+[[sources]]
+path = "src/ct_rtu_rob_expt.v"
+sha256 = "9ff6c0f9387d15a8bd95a830c1b624e890f2da8c6b97c1ebacf0b6c03838122d"
+
+[[sources]]
+path = "src/ct_rtu_rob_rt.v"
+sha256 = "f197c765dcca8b0d6db2fb49b75a8b807ef9a4e2bf7c1a1c1987d56f5fe5c76d"
+
+[[sources]]
+path = "src/ct_rtu_rob.v"
+sha256 = "1da4089bf30213f7e3b47df8e5be4fc3f9607d86ab3e6c615996583f890bf368"
+
+[[sources]]
+path = "src/ct_rtu_top.v"
+sha256 = "7eb9248c96cf6078ab63f83c01b5d7bf05b21d0ee3a303bded55e2a60a75463e"
+
+[[sources]]
+path = "src/ct_spsram_1024x64.v"
+sha256 = "5457fad7970904e3df9d3ee51f7b8584c25a47d3070ae66f25ef364b8193669b"
+
+[[sources]]
+path = "src/ct_spsram_128x16.v"
+sha256 = "5c48433c6e673ec02d3a15d2f25107ec1aba0828ce21710d95a18ad641a6f570"
+
+[[sources]]
+path = "src/ct_spsram_2048x32_split.v"
+sha256 = "3597ff3058e8bde9afa0bb6044c1a0822994ed0841f58c441151a5a230ac389c"
+
+[[sources]]
+path = "src/ct_spsram_2048x32.v"
+sha256 = "d365d90fd1e44f45bfa6e19d02b9068fd4e085394b1eb0311fabe1fe345b532f"
+
+[[sources]]
+path = "src/ct_spsram_256x196.v"
+sha256 = "aea21ae4ea39d924b6841bfe36842b44a226f495f414853a7b97a7a914109d9c"
+
+[[sources]]
+path = "src/ct_spsram_256x23.v"
+sha256 = "81149bd957fc204a3b31609704a312bfe18b0ce176a24bb4ae3a8f3b937947aa"
+
+[[sources]]
+path = "src/ct_spsram_256x84.v"
+sha256 = "080956bd91953214477e4e7794422a8a65e3fd3ac2e7ca064bb6b98872f82d71"
+
+[[sources]]
+path = "src/ct_spsram_512x144.v"
+sha256 = "8cda8511827c4371354fa0a96834ecfb6de5f7a4e22bd9dff278903a5fd97473"
+
+[[sources]]
+path = "src/ct_spsram_512x22.v"
+sha256 = "111138792955a884678ff2cfcc892cb4b28144c2ce63c3af06e5c7cb6a2858bf"
+
+[[sources]]
+path = "src/ct_spsram_512x44.v"
+sha256 = "217a3b146879c318a467fa6621b45eab3f35149cb47cafe2c33dc6a754befc93"
+
+[[sources]]
+path = "src/ct_spsram_512x52.v"
+sha256 = "138cba4bf8288129c2a8b5c629db8b3b9bc96d77c04d63546bd877ec320d3de4"
+
+[[sources]]
+path = "src/ct_spsram_512x54.v"
+sha256 = "fd5e92b68e567ea1bea5e48e97b6f1c4994504f06fc24d6d2e24485ac2b5fa4b"
+
+[[sources]]
+path = "src/ct_spsram_512x59.v"
+sha256 = "327babd0b63a0691fc7a12d4efc5f7ba99559966becf539544504b3d482ce99b"
+
+[[sources]]
+path = "src/ct_spsram_512x7.v"
+sha256 = "29cfc1289a9e8af6f26389cc59ea9d7531741f632039af33ee501b0e4209ca23"
+
+[[sources]]
+path = "src/ct_spsram_512x96.v"
+sha256 = "f7e24af3f50ba4769de22e1e5af26d4fe2cf98a6d3fe48d4e468cc53c213df4a"
+
+[[sources]]
+path = "src/ct_spsram_8192x128.v"
+sha256 = "98944d44c57cc9f76d420d2a7b4b384a6b0a2b759cb4bca1358af2c4b2fea3f8"
+
+[[sources]]
+path = "src/ct_sysio_kid.v"
+sha256 = "526d3bdecb827fa6b06add572216daec02c57b81fda1909bd50f3a3a227567bb"
+
+[[sources]]
+path = "src/ct_sysio_top.v"
+sha256 = "ce012f74b22a5897a22ac9e912f78ed4a71032fd6d8d144e8165166669c528b3"
+
+[[sources]]
+path = "src/ct_top.v"
+sha256 = "e2e820fe49af3667d499663fbf9291d6d9de162f76126cb8a318aa7fa8872680"
+
+[[sources]]
+path = "src/ct_vfalu_dp_pipe6.v"
+sha256 = "83ddffde7852fd7dc3b5a804df51f09ee074467c7143ca7143dfabe3319b7f5c"
+
+[[sources]]
+path = "src/ct_vfalu_dp_pipe7.v"
+sha256 = "385dc331e29bc0131f8fd17f31407ffe3201f45fd705ff6a75b49aba74ce6c52"
+
+[[sources]]
+path = "src/ct_vfalu_top_pipe6.v"
+sha256 = "9531fe6d819a98bd31b792fcf8fef42f0fd19fd49225937ebadd7c2b2c070590"
+
+[[sources]]
+path = "src/ct_vfalu_top_pipe7.v"
+sha256 = "06bb188a0e3c2171565df20b704d97706d803b42659f32eefba465575ba89251"
+
+[[sources]]
+path = "src/ct_vfdsu_ctrl.v"
+sha256 = "bff3f286c5cb1a23a4f71ccb4b16bc74dcb931659564b1734489d07b208f6e29"
+
+[[sources]]
+path = "src/ct_vfdsu_double.v"
+sha256 = "ef7f95275e4d59d343e16233d21c266a6b690d1a372ebe2b630bf8f858840888"
+
+[[sources]]
+path = "src/ct_vfdsu_ff1.v"
+sha256 = "5df80c7b5f91aec33893fe8fe1a05cdd11cfe2c92518226933cd6fcbbbc58c1b"
+
+[[sources]]
+path = "src/ct_vfdsu_pack.v"
+sha256 = "70498e805ae961d66c7559d3216b1fa6c3047d7fcf17e9a784c76f2f42142cce"
+
+[[sources]]
+path = "src/ct_vfdsu_prepare.v"
+sha256 = "bbab0f92f4698015ec000955e150cd2bdc12e58877341e0df98bf031e623a464"
+
+[[sources]]
+path = "src/ct_vfdsu_round.v"
+sha256 = "beb8bfbe4691ca5450a61715642ff3bba6dbda61e51c7d98689e71061f875a60"
+
+[[sources]]
+path = "src/ct_vfdsu_scalar_dp.v"
+sha256 = "7409f99c98c38984c116b17d776b0146d215181f9732cf1b3eace941b0b3076e"
+
+[[sources]]
+path = "src/ct_vfdsu_srt_radix16_bound_table.v"
+sha256 = "dd3fe6708001b89cf78d52db5d81085e05bc4bd0e1b60ea3f269c60094193fdb"
+
+[[sources]]
+path = "src/ct_vfdsu_srt_radix16_only_div.v"
+sha256 = "d1a0dd2dba3ae8a1156fe2606d27ad1875abac87060be086a18a31b79f27d73f"
+
+[[sources]]
+path = "src/ct_vfdsu_srt_radix16_with_sqrt.v"
+sha256 = "685b6469e6c307cb46eb21c05047388565d0c08caf528922dea64e98ec9655e6"
+
+[[sources]]
+path = "src/ct_vfdsu_srt.v"
+sha256 = "ad871494ea3042962e78e11ce669a6b05e06c20f3503ece0d21147fe495707bb"
+
+[[sources]]
+path = "src/ct_vfdsu_top.v"
+sha256 = "63ba716c6b09d3ff23d7a95b55c451b099af4414655d69dd191638496c46370e"
+
+[[sources]]
+path = "src/ct_vfmau_ctrl.v"
+sha256 = "36aa261c7a6d6c13c01bec8e291c7244eb1aae1902fb6fd8a68a6e77d432b206"
+
+[[sources]]
+path = "src/ct_vfmau_dp.v"
+sha256 = "257563db399dda1168189c7586392a9f6ec36ed794b05a47afd39d9d4dae8932"
+
+[[sources]]
+path = "src/ct_vfmau_ff1_10bit.v"
+sha256 = "50e67d371e0aed7fd72d6ba0a386ba45cb75b3047f8789122401490f030da171"
+
+[[sources]]
+path = "src/ct_vfmau_lza_32.v"
+sha256 = "1281c135da490091a171ce928e4139edda38dd75b046b0ba64705dc43d925f37"
+
+[[sources]]
+path = "src/ct_vfmau_lza_42.v"
+sha256 = "bd4bfc04c7e7e628615cd04b11784d455e8815a38390c8e6eb7906bd8c310107"
+
+[[sources]]
+path = "src/ct_vfmau_lza_simd_half.v"
+sha256 = "3b09716aa2ba7f14324d3c8325c5ddeedb5dd9939d0860292d4a25d58a2c5c9a"
+
+[[sources]]
+path = "src/ct_vfmau_lza.v"
+sha256 = "4700a656a86349041a135184afb271c22b33839608d51c5087b4cdb579c2b17f"
+
+[[sources]]
+path = "src/ct_vfmau_mult1.v"
+sha256 = "4e76b1c362a65f0e9d66d7ad4501290b86ec5f6f8c164e60a959f7a11d3759e4"
+
+[[sources]]
+path = "src/ct_vfmau_mult_compressor.v"
+sha256 = "02ab561d932048fb306002400b89b3c61b5032554f4bf42f0b6f659178e90e20"
+
+[[sources]]
+path = "src/ct_vfmau_mult_simd_half.v"
+sha256 = "f90c39d17f1163a0d8c4a75b0e30156dc95b0ddacc970712346823728de19daa"
+
+[[sources]]
+path = "src/ct_vfmau_top.v"
+sha256 = "c1f4357dd1521b6585e164ef130880d714341d17a00a4968f0cf4cf85624c1ad"
+
+[[sources]]
+path = "src/ct_vfpu_cbus.v"
+sha256 = "ceee498a703ffafdd0678980aa673f453ed9b68b1edfa27808890ba900707174"
+
+[[sources]]
+path = "src/ct_vfpu_ctrl.v"
+sha256 = "eb8c102b072ea0b633c5dc4ccf2877909aac0bde59f5dfbf6c965034b2695c1d"
+
+[[sources]]
+path = "src/ct_vfpu_dp.v"
+sha256 = "ff8bd0531a0f923de146fb5e4be0f5df07aadbb4aee9dc8d85743c600242653d"
+
+[[sources]]
+path = "src/ct_vfpu_rbus.v"
+sha256 = "b6b813ecc18fe60839ae8f20d45cf42ef139538b691f914a0102674bd04ff6a7"
+
+[[sources]]
+path = "src/ct_vfpu_top.v"
+sha256 = "7b2eaaf8df2c8027731e31c391887c69ce027fb7175f4ec4a2487792524c544d"
+
+[[sources]]
+path = "src/fpga_ram.v"
+sha256 = "9907d3f5929d1dd425fc3c7d91a854ab177a4e6f410e10c45bdec060e0797fab"
+
+[[sources]]
+path = "src/gated_clk_cell.v"
+sha256 = "6cfad397c18daabdff77e3a520ccbf964e4178197cc9a0f8dd825bbf928a91c8"
+
+[[sources]]
+path = "src/multiplier_65x65_3_stage.v"
+sha256 = "f772f0b5895020ff4e4c59cd2210dccf9198bf62015599b1ac586d886a4bdd86"
+
+[[sources]]
+path = "src/openC910.v"
+sha256 = "2f97d3a2de3daa5f8cba84c1d29285745ccb46c42fe3256c94225dfd0a671518"
+
+[[sources]]
+path = "src/plic_32to1_arb.v"
+sha256 = "23f640a6f9ee83202c9532667f991aa72f087d812cd6185d56882536e2f02b81"
+
+[[sources]]
+path = "src/plic_arb_ctrl.v"
+sha256 = "23b4bd5f62340928a8e877f5ec4bf003a8f5c4ccfc1584a113fb2830e6c6da61"
+
+[[sources]]
+path = "src/plic_ctrl.v"
+sha256 = "173c0e1e02bc81310b762666c38ef9a227513e57fbb1e1f2f6fa5c31ea3c2730"
+
+[[sources]]
+path = "src/plic_granu2_arb.v"
+sha256 = "2177ca71c987171e10823c0deab2ff39ec826544034a662a082ca6a57a6c4e24"
+
+[[sources]]
+path = "src/plic_granu_arb.v"
+sha256 = "e314cff5ce6e05698d73c362d4ec5f7444032b5387d31ea8a5e768cf2a20563d"
+
+[[sources]]
+path = "src/plic_hart_arb.v"
+sha256 = "2b5021fdc83ef734b92f15f65a4cfed929389775e438268d629c2860d79418c8"
+
+[[sources]]
+path = "src/plic_hreg_busif.v"
+sha256 = "a81cccc22349e124615b95203d94a89a9e67124aa70ce3706e1f4199289bb9cc"
+
+[[sources]]
+path = "src/plic_int_kid.v"
+sha256 = "874a926923599f99b2788a819b0ade1e9048979f459ff029443eb38e070d9490"
+
+[[sources]]
+path = "src/plic_kid_busif.v"
+sha256 = "b3cf604242a6be80da5b337e3d6b6d0e48e14944884e8a7d76ec38d266179215"
+
+[[sources]]
+path = "src/plic_top.v"
+sha256 = "4fd6189023d93401c2898bf9335f5a21f620e177fc448039867d6c86cb8b17b1"
+
+[[sources]]
+path = "src/sync_level2level.v"
+sha256 = "7530a4e8a17cd2ed2fcc9710634e10e9ae5754f1262e5a0f84619e9cbcfeeef1"
+
+[[sources]]
+path = "src/sync_level2pulse.v"
+sha256 = "774051f9aad6aed2c6aad8536d3c9e60eb17740abfe84838ac659f5cffb44588"
+
+[[sources]]
+path = "src/tb.v"
+sha256 = "402a098b833cdb15b41120b518c1e2620a35b6fc53cbebb712e3baa922ae0646"
+
+[[sources]]
+path = "src/soc.v"
+sha256 = "55ab6df9269c1b89a4da9fcdd223023397e3d142f9f61e5228035a2ea048d4e5"
+
+[[sources]]
+path = "src/axi_slave128.v"
+sha256 = "0688cde81d7aba61b73a26f55ac49edc01cd612b451d12db2c0ee097c623a00f"
+
+[[sources]]
+path = "src/cpu_sub_system_axi.v"
+sha256 = "5fbe3852c5d4c9c0d9b7c4f8a6d28b697f46c393776c0161396ec58e9d13494a"
+
+[[sources]]
+path = "src/f_spsram_large.v"
+sha256 = "69eb2f54a87ccdcd6fdf19e95d62157cb81bd92edf62a93eca776e8de92d2947"
+
+[[sources]]
+path = "src/rv_integration_platform.v"
+sha256 = "5ee9f2923cd8f7d307b7b8835b9eb148075e4b5b0bb5a3e416bfa01608498aef"
+
+[[sources]]
+path = "src/ram.v"
+sha256 = "64ff25c24a3b9ebbbfe90a9fd0c15f282755a1476b1136da65541e9d031b5328"
+
+[[sources]]
+path = "src/ahb.v"
+sha256 = "08cbe30f6bc92cf2e13f6bb7d72955b82b2580a5cf3401e212b8af2a721d8e23"
+
+[[sources]]
+path = "src/ahb2apb.v"
+sha256 = "74ec37fff78c953199e10451545a5e3c9fb29c900a85cc8296fe9a36e7aafefd"
+
+[[sources]]
+path = "src/apb_bridge.v"
+sha256 = "5ad82b4bc4561ad9a657975427bbd9b27fa65062fe1611af6c6f12b47efe7d86"
+
+[[sources]]
+path = "src/apb.v"
+sha256 = "89e9e826fdfaa6d2f28f5555a3ba0a5d661cd74fea109571a80d3faed8f6eb48"
+
+[[sources]]
+path = "src/axi2ahb.v"
+sha256 = "75734fa187130f8c816a536397cf50c573dd002e6769cc4261cd0e128495e8a8"
+
+[[sources]]
+path = "src/axi_err128.v"
+sha256 = "eadaae2be974de40aed0bf6a0dd26cd611bb86bc183738ee176ce620216d1ae3"
+
+[[sources]]
+path = "src/axi_fifo_entry.v"
+sha256 = "944a3f0d677f2b599278b71e9d0e6171d4bce548a13801d01cbe11c132a66520"
+
+[[sources]]
+path = "src/axi_fifo.v"
+sha256 = "130d86f32feec37ae4fc4cde99cf9d571b267b835ea0b407ab4ef01b519640d8"
+
+[[sources]]
+path = "src/axi_interconnect128.v"
+sha256 = "e36f5de3869716982af37bb9b69d5163d7fc0cf6a3417514cc8a44d228223c37"
+
+[[sources]]
+path = "src/err_gen.v"
+sha256 = "b0eea928920ab5a1f36778fd33aba533f2cd226df69f400464c3eceda069c0c4"
+
+[[sources]]
+path = "src/mem_ctrl.v"
+sha256 = "18915c585052c7cec19bfeefd27f0461d9129a8b65f4e0321eaebdbeae276c8a"
+
+[[sources]]
+path = "src/wid_for_axi4.v"
+sha256 = "e1842e0619d9b437d0965463e11f7c09c4324ef36dc09f26c3fbd833fc3f943f"
+
+[[sources]]
+path = "src/clk_gen.v"
+sha256 = "bfbde864aa5c688422f862615580e39c6c0f7cf40e13c7e13f7c48808b235cc3"
+
+[[sources]]
+path = "src/fifo_counter.v"
+sha256 = "422c7f0cb3ae5402072301ccf5dcf14bb070edb2563b3c5034ca2aea04350dbf"
+
+[[sources]]
+path = "src/f_spsram_32768x128.v"
+sha256 = "c6e994079845dfee1ab788b4c51a4080b84fcc29910e78c7e7f4e3f977f7e338"
+
+[[sources]]
+path = "src/gpio_ctrl.v"
+sha256 = "a78666dc4b3fe1cf4e244e2f25ef9b7a41f4fec6b3bc00a453b6cf9dc5ee0550"
+
+[[sources]]
+path = "src/gpio.v"
+sha256 = "5525f51dcd05c65064d678b2bd39f68e82e1e502bb713bddeb83921accd46126"
+
+[[sources]]
+path = "src/gpio_apbif.v"
+sha256 = "30b196dec4f3f321c431cde60324f5fa43f5a020029962251263287169c03955"
+
+[[sources]]
+path = "src/pmu.v"
+sha256 = "1b2cfaf5a2da9041709f30e1ec184715f353188aea0272651039d2b25fd735ef"
+
+[[sources]]
+path = "src/timer.v"
+sha256 = "f3c7d3604409960087dee8c0d24679d83d1e947cd937c7eef18d13a46d93746c"
+
+[[sources]]
+path = "src/uart_baud_gen.v"
+sha256 = "d003fefe9619cc31dc2a6aa77f688421f6331911226d224429c14175dfe81e13"
+
+[[sources]]
+path = "src/uart_receive.v"
+sha256 = "25596a1660273a0bc9f7126eb50ef067b4c8c46e582c1705e7efb1ca1fe0d702"
+
+[[sources]]
+path = "src/uart_apb_reg.v"
+sha256 = "d375d57bc365e2393aee2cbd2b076509bdf36f92cdd2b0ea2e2c6ecf9230b453"
+
+[[sources]]
+path = "src/uart_ctrl.v"
+sha256 = "295e53be4914324b0d01f232aa268d1ff089d8e28c4ee1aa1d8791690045f17c"
+
+[[sources]]
+path = "src/uart_trans.v"
+sha256 = "2de40f010a8b0cb4824c763bdb1ad67f254886d32c32fc1250cf2a74cbd228ed"
+
+[[sources]]
+path = "src/uart.v"
+sha256 = "a50efd8ac28041aac3cb49bacd69616fc71c244b5ffa6983984a863a96ade296"
+
+[[sources]]
+path = "src/wid_entry.v"
+sha256 = "22d056a96fbc6487921061a0e69cfda630c2d8cf2b781f80de053a14152be84a"
+
+[[sources]]
+path = "src/px_had_sync.v"
+sha256 = "9391e4379a1ee7d0de82a85e33e232b3b05476a521533a495821a1bb1482f851"
+
+[[sources]]
+path = "src/sync.v"
+sha256 = "cf525125485591f64da85b5f754373906eaef908fe4d87355b3ed2188b1f37e4"
+
+[[sources]]
+path = "src/tap2_sm.v"
+sha256 = "7176641b3323fdcdebd901feea7695264c51ebffe8ff1d4eea88a5d65f74e48b"

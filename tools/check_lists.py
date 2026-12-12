@@ -15,6 +15,12 @@ The check fails if a field is missing or wrong, and, unless --no-fetch is
 given, if a file at its pinned commit has a different SHA-256. A case's skip
 names a simulator of the lock file, and why it is skipped.
 
+The design lists of W4 under workloads/w4/ (docs/notes/rtlmeter-proposal.md)
+are checked too. Their fields are checked always; with fetching, the
+descriptor, the licence files and the pass check of each design are fetched
+at the pinned commit and compared with their SHA-256. tools/run_w4.py checks
+every other file of a design when it fetches it.
+
     python3 tools/check_lists.py [--root DIRECTORY] [--no-fetch]
 """
 
@@ -192,8 +198,137 @@ def fetch(url, path, problems, timeout=60):
         return None
 
 
+W4_NAME = re.compile(r"^[a-z0-9_]+$")
+
+
+def check_entry(path, where, entry, problems):
+    """A file of a W4 list: a relative path inside the design and a SHA-256."""
+    if not isinstance(entry, dict) or not text(entry.get("path")) or not text(entry.get("sha256")):
+        problems.append((path, f"{where} needs a path and a sha256"))
+        return False
+    target = Path(entry["path"])
+    if target.is_absolute() or ".." in target.parts:
+        problems.append((path, f"{where}.path is not a path inside the design: {entry['path']}"))
+    if not SHA256.match(entry["sha256"]):
+        problems.append((path, f"{where}.sha256 is not 64 lowercase hex digits: {entry['sha256']}"))
+    return True
+
+
+def table_list(path, data, key, problems, required=False):
+    value = data.get(key, [])
+    if not isinstance(value, list) or not all(isinstance(item, dict) for item in value):
+        problems.append((path, f"{key} is not an array of tables"))
+        return []
+    if required and not value:
+        problems.append((path, f"{key} is missing or empty"))
+    return value
+
+
+def positive(value):
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+def check_w4_list(path, data, tools, problems):
+    """Check the fields of one W4 design list, and return its tests."""
+    check_schema(path, data, problems)
+    if data.get("kind") != "rtlmeter":
+        problems.append((path, f"kind is {data.get('kind')!r}, and a W4 list has \"rtlmeter\""))
+    for key in ("name", "design", "configuration", "repository", "commit", "licence", "descriptor_sha256",
+                "top", "main_clock"):
+        if not text(data.get(key)):
+            problems.append((path, f"{key} is missing or empty"))
+    if text(data.get("name")) and not W4_NAME.match(data["name"]):
+        problems.append((path, f"name is not lowercase letters, digits and _: {data['name']}"))
+    check_repository(path, "repository", data.get("repository"), problems)
+    check_commit(path, "commit", data.get("commit"), problems)
+    if text(data.get("descriptor_sha256")) and not SHA256.match(data["descriptor_sha256"]):
+        problems.append((path, "descriptor_sha256 is not 64 lowercase hex digits"))
+    lines = data.get("pass_lines")
+    if not isinstance(lines, list) or not lines or not all(text(line) for line in lines):
+        problems.append((path, "pass_lines is not a list of lines"))
+    check_entry(path, "post_hook", data.get("post_hook"), problems)
+    for index, define in enumerate(table_list(path, data, "defines", problems), 1):
+        if not text(define.get("name")) or not text(define.get("reason")):
+            problems.append((path, f"defines[{index}] needs a name and a reason"))
+    for key in ("options", "skip"):
+        for index, entry in enumerate(table_list(path, data, key, problems), 1):
+            if not text(entry.get("simulator")) or not text(entry.get("reason")):
+                problems.append((path, f"{key}[{index}] needs a simulator and a reason"))
+            elif entry["simulator"] not in tools:
+                problems.append((path, f"{key}[{index}] names {entry['simulator']}, which the lock file does not pin"))
+            if key == "options" and not (isinstance(entry.get("arguments"), list)
+                                         and all(text(a) for a in entry["arguments"])):
+                problems.append((path, f"options[{index}].arguments is not a list of arguments"))
+    for index, origin in enumerate(table_list(path, data, "origin", problems, required=True), 1):
+        check_repository(path, f"origin[{index}].repository", origin.get("repository"), problems)
+        check_commit(path, f"origin[{index}].commit", origin.get("commit"), problems)
+        if not text(origin.get("repository")) or not text(origin.get("commit")):
+            problems.append((path, f"origin[{index}] needs a repository and a commit"))
+    for key in ("licence_files", "sources", "includes"):
+        for index, entry in enumerate(table_list(path, data, key, problems, required=key != "includes"), 1):
+            check_entry(path, f"{key}[{index}]", entry, problems)
+    tests = table_list(path, data, "tests", problems, required=True)
+    names = set()
+    for index, test in enumerate(tests, 1):
+        where = f"tests[{index}]" + (f" ({test['name']})" if text(test.get("name")) else "")
+        if not text(test.get("name")):
+            problems.append((path, f"{where}.name is missing or empty"))
+        elif test["name"] in names:
+            problems.append((path, f"{where}.name is used twice"))
+        else:
+            names.add(test["name"])
+        if not positive(test.get("expected_cycles")):
+            problems.append((path, f"{where}.expected_cycles is not a positive integer"))
+        if "count" in test:
+            if not positive(test["count"]):
+                problems.append((path, f"{where}.count is not a positive integer"))
+            small = test.get("cycles_small")
+            if not isinstance(small, int) or isinstance(small, bool) or small < 0:
+                problems.append((path, f"{where}.cycles_small is not a count of cycles"))
+        files = test.get("files")
+        if not isinstance(files, list) or not files:
+            problems.append((path, f"{where}.files is missing or empty"))
+            continue
+        for position, entry in enumerate(files, 1):
+            check_entry(path, f"{where}.files[{position}]", entry, problems)
+    return tests
+
+
+def check_w4(root, tools, problems, fetch_files):
+    """Check every W4 design list; return the numbers of designs, tests and files fetched."""
+    designs, tests, fetched, names = 0, 0, 0, set()
+    for path in sorted((root / "workloads/w4").glob("*.toml")):
+        data = load(path, problems)
+        if data is None:
+            continue
+        designs += 1
+        tests += len(check_w4_list(path, data, tools, problems))
+        if text(data.get("name")):
+            if data["name"] in names:
+                problems.append((path, f"the name {data['name']} is used by another list"))
+            names.add(data["name"])
+        if not fetch_files or not all(text(data.get(k)) for k in ("repository", "commit", "design")):
+            continue
+        wanted = [{"path": "descriptor.yaml", "sha256": data.get("descriptor_sha256")}, data.get("post_hook"),
+                  *data.get("licence_files", [])]
+        for entry in wanted:
+            if not isinstance(entry, dict) or not text(entry.get("path")) or not text(entry.get("sha256")):
+                continue
+            url = raw_url(data["repository"], data["commit"], f"designs/{data['design']}/{entry['path']}")
+            content = fetch(url, path, problems)
+            if content is None:
+                continue
+            actual = hashlib.sha256(content).hexdigest()
+            if actual != entry["sha256"]:
+                problems.append((path, f"{entry['path']}: the file at the pinned commit has SHA-256 {actual}, "
+                                       f"and the list says {entry['sha256']}"))
+            else:
+                fetched += 1
+    return designs, tests, fetched
+
+
 def check(root, fetch_files=True):
-    """The problems, the numbers of tools and cases, and of files fetched."""
+    """The problems, the numbers of tools and cases, of files fetched, and of W4 designs and tests."""
     root = Path(root).resolve()
     problems = []
     lock_path = root / "simulators/lock.toml"
@@ -220,7 +355,8 @@ def check(root, fetch_files=True):
                 problems.append((list_path, problem))
             else:
                 fetched += 1
-    return problems, len(tools), len(cases), fetched
+    designs, tests, w4_fetched = check_w4(root, tools, problems, fetch_files)
+    return problems, len(tools), len(cases), fetched + w4_fetched, (designs, tests)
 
 
 def main(argv=None):
@@ -230,7 +366,7 @@ def main(argv=None):
     p.add_argument("--no-fetch", action="store_true", help="check the fields only, without fetching the designs")
     a = p.parse_args(argv)
     root = a.root.resolve()
-    problems, tools, cases, fetched = check(root, fetch_files=not a.no_fetch)
+    problems, tools, cases, fetched, (designs, tests) = check(root, fetch_files=not a.no_fetch)
     prefix = str(root) + "/"
     for path, message in problems:
         name = str(path)
@@ -238,7 +374,8 @@ def main(argv=None):
     if problems:
         print(f"{len(problems)} problems in the lock file and the workload list", file=sys.stderr)
         return 1
-    print(f"pins: {tools} tools; workloads: {cases} cases, {fetched} fetched")
+    print(f"pins: {tools} tools; workloads: {cases} cases, {designs} W4 designs with {tests} tests, "
+          f"{fetched} files fetched")
     return 0
 
 

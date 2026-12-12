@@ -67,6 +67,23 @@ python3 tools/run_w2.py --gcc riscv64-unknown-elf-gcc \
 - Lyra は x86-64 Linux だけで動きます。WSL2 のハンドオフブランチが、その確認と最初の計測を運びます。
 - `--config workloads/w2-coremark.toml` はケース `ibex_coremark` を、既定の 10 回の反復で動かします。CoreMark は EEMBC の商標です。このケースの数字はシミュレータの秒数で、CoreMark のスコアではありません（[W2 の README](../workloads/w2/README.ja.md) を見てください）。このセッションには、`results/<date>-linux-x86_64-coremark` のような専用のフォルダを使います。
 
+## RTLMeter のプロセッサ（W4）
+
+W4 は Verilator の RTLMeter の設計、テストベンチ、ビルド済みのプログラムを、固定したコミットで取得し、SHA-256 で確かめて動かします。設計の一覧は `workloads/w4/` にあり、設計、シミュレータごとのオプション、skip は [W4 の README](../workloads/w4/README.ja.md) にあります。RISC-V のツールチェーンは要りません。
+
+```sh
+python3 tools/run_w4.py \
+  --exe kirimasim=/path/to/kirimasim --exe icarus=/path/to/iverilog \
+  --exe verilator=/path/to/verilator --exe xezim=/path/to/xezim \
+  --measure --runs 5 --out results/<date>-linux-x86_64-w4
+```
+
+- `--record` はすべてのテストを一度動かし、量のあるテストは `+iterations=1` で動かして、その行とサイクル数を出力します。`--record --full` は RTLMeter の量を使います。
+- `--check` は同じように動かし、行とサイクル数を比べます。CI はこれを使います。
+- `--measure` は量のあるテストを RTLMeter の量で計測し、`results.json` と `summary.md` を書きます。4 値と 2 値のシミュレータは別の表になります。
+- `--list workloads/w4/<design>.toml` で設計を、`--only <case>` で `xuantie_c906_memcpy` のようなケースを選べます。
+- VeeR-EL2 の `dhry` のテストは Dhrystone 2.1 を動かします。示すのはシミュレータの秒数とメモリだけで、DMIPS などの Dhrystone の数字は示しません。
+
 ## 実行ツールが記録するもの
 
 | 部分 | 内容 |

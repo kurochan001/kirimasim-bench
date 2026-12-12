@@ -157,9 +157,14 @@ def build_steps(steps: list[list[str]], work: Path, timeout: int) -> dict:
 
 
 def sample(adapter_module, name: str, r: dict) -> dict:
-    return {"seconds": r["seconds"], "max_rss_mib": r["max_rss_mib"], "rss_source": r["rss_source"],
-            "exit_code": r["exit_code"], "timed_out": r["timed_out"],
-            "result_line": adapter_module.result_line(r["stdout"], name)}
+    """One run's record. An adapter with a cycles function, as W4's has, adds the run's cycle count."""
+    record = {"seconds": r["seconds"], "max_rss_mib": r["max_rss_mib"], "rss_source": r["rss_source"],
+              "exit_code": r["exit_code"], "timed_out": r["timed_out"],
+              "result_line": adapter_module.result_line(r["stdout"], name)}
+    cycles = getattr(adapter_module, "cycles", None)
+    if cycles is not None:
+        record["cycles"] = cycles(r["stdout"])
+    return record
 
 
 def median_or_none(values) -> float | None:
@@ -356,7 +361,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, help="directory for results.json and summary.md")
     a = ap.parse_args(argv)
 
-    problems, _, _, _ = CHECK_LISTS.check(ROOT, fetch_files=False)
+    problems = CHECK_LISTS.check(ROOT, fetch_files=False)[0]
     if problems:
         for path, message in problems:
             print(f"{path}: {message}", file=sys.stderr)
