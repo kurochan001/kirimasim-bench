@@ -28,7 +28,7 @@ This directory holds the design lists of W4 and the cycle counter that its runs 
 
 ## The simulators
 
-Checked on 2026-12-12 on a macOS arm64 machine, with `+iterations=1`, with kirimasim 0.6.1, a local Icarus Verilog 14.0 (devel) build, Verilator 5.054 and Xezim 0.11.7. On 2026-12-12 the Ubuntu CI passed the same check of stage 1 with the pinned Icarus 13.0, Verilator 5.054, kirimasim 0.6.1 and Xezim 0.11.7, with the same cycle counts, within the job's limit of 120 minutes. W4 then got a leg of its own in the Ubuntu CI, so that it has that limit to itself. On 2026-12-12 that leg passed stages 1 and 2 in about 40 minutes with the same cycle counts, and the pinned Icarus 13.0 passed XuanTie-E902 and XuanTie-E906. Stage 3 was checked on 2026-12-12 on the same macOS machine, with the pinned Icarus 13.0 built there, and has a leg of its own in the Ubuntu CI.
+Checked on 2026-12-12 on a macOS arm64 machine, with `+iterations=1`, with kirimasim 0.6.1, a local Icarus Verilog 14.0 (devel) build, Verilator 5.054 and Xezim 0.11.7. On 2026-12-12 the Ubuntu CI passed the same check of stage 1 with the pinned Icarus 13.0, Verilator 5.054, kirimasim 0.6.1 and Xezim 0.11.7, with the same cycle counts, within the job's limit of 120 minutes. W4 then got a leg of its own in the Ubuntu CI, so that it has that limit to itself. On 2026-12-12 that leg passed stages 1 and 2 in about 40 minutes with the same cycle counts, and the pinned Icarus 13.0 passed XuanTie-E902 and XuanTie-E906. Stage 3 was checked on 2026-12-12 on the same macOS machine, with the pinned Icarus 13.0 built there, and has a leg of its own in the Ubuntu CI. On 2026-12-12 that leg passed in about 30 minutes, Verilator's build of XiangShan included, with the same cycle counts, and the Xezim job passed XiangShan on Ubuntu too.
 
 | Design | kirimasim 0.6.1 | Icarus Verilog | Verilator | Xezim 0.11.7 |
 | --- | --- | --- | --- | --- |
@@ -137,7 +137,6 @@ The `dhry` tests of VeeR-EL2, VeeR-EH1 and VeeR-EH2, and `dhry_mt` of VeeR-EH2, 
 - The licence of each prebuilt program, and of Dhrystone 2.1 (see the proposal).
 - Where Xezim 0.11.7 stops with VeeR-EH2, and which array its error with OpenTitan names: a run with more of Xezim's diagnostics shows it.
 - Whether Lyra runs XiangShan and Vortex with `--dpi-link`: a `--check` on the maintainer's Linux machine shows it.
-- Whether the stage 3 leg of the Ubuntu CI fits 120 minutes, with Verilator's build of XiangShan on a runner of 4 cores and 16 GB: its first run shows it.
 - How long kirimasim and Xezim take for XiangShan `dhry` at RTLMeter's count, and whether a timed run of Xezim includes the compile of the C++ files or loads them from its cache: the first measured session shows it.
 - Why Xezim reports errors with Vortex: a later version or more of its diagnostics shows it.
 - The licences of XiangShan's Dhrystone 2.2 and of Vortex's programs: their sources at the commits that `origin` names show them.
