@@ -55,7 +55,7 @@
 - kirimasim での Vortex：kirimasim は `Vortex.sv` と `VX_cache_wrap.sv` で止まります。マクロ `UNUSED_VAR` がインタフェースの配列の要素を通る名前に `$bits` を使うところで、`$bits` の呼び出しに階層参照は使えないと報告します。
 - Xezim での Vortex：時刻 5 から、Xezim は設計自身のメッセージ「missed mshr replay」と「invalid write enable mask」を出します。`hello` は、Verilator が 40,897 サイクルで終えるところ、103,516 サイクル、10 分を超えても終わりませんでした。
 - Lyra：2026-12-12 から、実行ツールに Lyra のモデルがあります。固定したコミットの Lyra の `src/lyra/cli/main.cpp` は、kirimasim と同じく slang のドライバーの標準のオプションを登録しています。そこで Lyra にも同じ `-I`、`-D`、`--single-unit` を渡し、C910 には `--timescale=1ns/100ps` も渡します。Lyra は x86-64 の Linux でしか動かないので、まだ W4 を動かしていません。最初の確認は、W2 と同じくメンテナーの Linux マシンで行います。
-- `+iterations=1` のサイクル数は 1 サイクルの違いの中で一致します。C906 の `memcpy` は Verilator と Icarus で 19,222、kirimasim と Xezim で 19,221。C910 の `memcpy` は 10,197 と 10,196。VeeR-EL2 の `dhry` は両方で 16,751 です。第 2 段では、XuanTie-E902 の `memcpy` は Verilator と Icarus で 24,100、kirimasim と Xezim で 24,099。XuanTie-E906 の `memcpy` は 32,170 と 32,169。VeeR-EH1 の `dhry` は Verilator と Xezim で 13,990 です。OpenTitan（`sha` 433,515、`aes` 428,316、`rsa` 440,313）と VeeR-EH2（`dhry` 12,820、`dhry_mt` 13,662）は Verilator だけで動きました。RTLMeter の量では、Verilator は計測する 11 のテストすべてで `expectedCycles` とちょうど同じ数を出します。第 3 段では、XiangShan の `dhry` は Verilator と kirimasim で 39,337、Xezim で 39,336、`hello` は 4,804 と 4,803 です。Vortex（`sgemm` 1,395,496、`saxpy` 1,282,262）は Verilator だけで動きました。RTLMeter の量では、Verilator は第 3 段の計測する 3 つのテストでも `expectedCycles` とちょうど同じ数を出します。
+- `+iterations=1` のサイクル数は 1 サイクルの違いの中で一致します。C906 の `memcpy` は Verilator と Icarus で 19,222、kirimasim と Xezim で 19,221。C910 の `memcpy` は 10,197 と 10,196。VeeR-EL2 の `dhry` は両方で 16,751 です。第 2 段では、XuanTie-E902 の `memcpy` は Verilator と Icarus で 24,100、kirimasim と Xezim で 24,099。XuanTie-E906 の `memcpy` は 32,170 と 32,169。VeeR-EH1 の `dhry` は Verilator と Xezim で 13,990 です。OpenTitan（`sha` 433,515、`aes` 428,316、`rsa` 440,313）と VeeR-EH2（`dhry` 12,820、`dhry_mt` 13,662）は Verilator だけで動きました。RTLMeter の量では、Verilator は計測する 11 のテストすべてで `expectedCycles` とちょうど同じ数を出します。第 3 段では、XiangShan の `dhry` は Verilator と kirimasim で 39,337、Xezim で 39,336、`hello` は 4,804 と 4,803 です。Vortex（`sgemm` 1,395,496、`saxpy` 1,282,262）は Verilator だけで動きました。RTLMeter の量では、Verilator は第 3 段の計測する 3 つのテストでも `expectedCycles` とちょうど同じ数を出します。2026-12-13 には macOS での試行でほかのシミュレータも RTLMeter の量で動かし、終わったケースはどれも `expectedCycles` との違いが 1 サイクルの中に入りました。C910 の `memcpy` は Icarus で 232,771、kirimasim と Xezim で 232,770。C906 の `memcpy` は 2,694,375 と 2,694,374。XuanTie-E906 の `memcpy` は Icarus で 15,445,464、kirimasim で 15,445,463。XiangShan の `dhry` は kirimasim で 341,981、Xezim で 341,980 です。
 - OpenTitan、VeeR-EH2、Vortex は Verilator だけで動くので、計測ではこの 3 つには 2 値の表しかありません。
 
 ## 一覧
@@ -132,7 +132,7 @@ VeeR-EL2、VeeR-EH1、VeeR-EH2 の `dhry` と、VeeR-EH2 の `dhry_mt` のテス
 
 ## 未確認
 
-- RTLMeter の量で、すべてのシミュレータが期待するサイクル数を出すか、それにどれだけかかるか。試行は `+iterations=1` で動かし、全部の量を動かしたのは Verilator だけです。最初の計測で分かります。
+- 残りのケースが RTLMeter の量で期待するサイクル数を出すか。kirimasim、Icarus、Xezim での XuanTie-E902 の `memcpy`、Xezim での XuanTie-E906 の `memcpy`、Xezim での VeeR-EL2 と VeeR-EH1 の `dhry` です。これを書いた時点で、2026-12-13 の試行はこれらを終えていませんでした。その量で各シミュレータがかかる時間も未確認です。どちらも最初の計測で分かります。
 - Lyra がこのオプションで設計を動かせるか、C910 に `--timescale` が要るか。メンテナーの Linux マシンでの `--check` で分かります。
 - ビルド済みの各プログラムと、Dhrystone 2.1 のライセンス（提案を見てください）。
 - Xezim 0.11.7 が VeeR-EH2 でどこで止まるか、OpenTitan でのエラーがどの配列のものか。Xezim の診断をもっと出して動かせば分かります。
