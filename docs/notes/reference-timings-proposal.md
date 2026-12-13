@@ -2,7 +2,7 @@
 
 [日本語](reference-timings-proposal.ja.md) · This English text is the main version; the Japanese version follows it, and where they differ, this text holds.
 
-Written on 2026-12-13. On that day the maintainer changed the policy: timings that the agent takes on the maintainer's macOS machine are to be kept in the repository as reference values. Until then they were not committed: [AGENTS.md](../../AGENTS.md) says that results come from sessions that the maintainer runs, the [note of 2026-12-08](autonomy-2026-12-08.md) does not let a timing from the agent's own machine be a result, and the maintainer's instruction for the RTLMeter work said the same. This proposal says where and how the values are kept. Nothing was implemented when it was written.
+Written on 2026-12-13, and approved on 2026-12-13 (see the end). On that day the maintainer changed the policy: timings that the agent takes on the maintainer's macOS machine are to be kept in the repository as reference values. Until then they were not committed: [AGENTS.md](../../AGENTS.md) says that results come from sessions that the maintainer runs, the [note of 2026-12-08](autonomy-2026-12-08.md) does not let a timing from the agent's own machine be a result, and the maintainer's instruction for the RTLMeter work said the same. This proposal says where and how the values are kept. Nothing was implemented when it was written.
 
 ## What there is to record
 
@@ -48,3 +48,7 @@ After the approval, and after the trial has ended (kirimasim on XuanTie-E902, Xe
 
 - How much the seconds change on a quiet machine: a run of a few cases with nothing else on the machine shows it.
 - Why Xezim did not end VeeR-EL2 `dhry` in 10 hours, when it ran VeeR-EH1 `dhry` at about 1,300 cycles a second: a run of 30 minutes on 2026-12-13, stopped by hand, shows how far it gets.
+
+## Decision of 2026-12-13
+
+The maintainer approved every recommendation on 2026-12-13: a dated note for the full-count trial of W4, which says at its top that its numbers are reference values and not results (R1 A); a rule in CONTRIBUTING.md and AGENTS.md that timings an agent takes on the maintainer's machine may be committed as reference values when the maintainer says so, and that no figure, summary or comparison uses them (R2 A); the cycle counts and the seconds of each whole case, as measured, with the Dhrystone notice (R3 A); and only the full-count trial (R4 A).
