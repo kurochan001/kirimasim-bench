@@ -52,3 +52,5 @@ After the approval, and after the trial has ended (kirimasim on XuanTie-E902, Xe
 ## Decision of 2026-12-13
 
 The maintainer approved every recommendation on 2026-12-13: a dated note for the full-count trial of W4, which says at its top that its numbers are reference values and not results (R1 A); a rule in CONTRIBUTING.md and AGENTS.md that timings an agent takes on the maintainer's machine may be committed as reference values when the maintainer says so, and that no figure, summary or comparison uses them (R2 A); the cycle counts and the seconds of each whole case, as measured, with the Dhrystone notice (R3 A); and only the full-count trial (R4 A).
+
+It was implemented on 2026-12-13: the [note of the trial](w4-full-count-trial-2026-12-13.md), the rule in CONTRIBUTING.md and AGENTS.md, and a link from the W4 README. Xezim's VeeR-EL2 run of 30 minutes reached about 77 cycles a second, so the full count would take it about 22 hours; the note gives this.

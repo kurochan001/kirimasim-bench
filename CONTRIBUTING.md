@@ -32,6 +32,7 @@ The maintainer decides what the plan lists in "Approvals this plan needs": the p
 - A result names every tool's version or commit, the options, and the CPU model, cores, memory and OS of the machine, and nothing that identifies the machine or a person.
 - Results are committed as they were measured. A session found to be wrong is marked, not rewritten.
 - Timings from GitHub's shared runners are not results.
+- Timings that an AI assistant takes on the maintainer's machine may be committed as reference values when the maintainer says so. They go in a note that says so at its top and gives the machine, the load and the commands. They are not results: no figure, summary or comparison uses them.
 
 ## Clean room
 

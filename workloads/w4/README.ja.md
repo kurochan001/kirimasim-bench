@@ -55,7 +55,7 @@
 - kirimasim での Vortex：kirimasim は `Vortex.sv` と `VX_cache_wrap.sv` で止まります。マクロ `UNUSED_VAR` がインタフェースの配列の要素を通る名前に `$bits` を使うところで、`$bits` の呼び出しに階層参照は使えないと報告します。
 - Xezim での Vortex：時刻 5 から、Xezim は設計自身のメッセージ「missed mshr replay」と「invalid write enable mask」を出します。`hello` は、Verilator が 40,897 サイクルで終えるところ、103,516 サイクル、10 分を超えても終わりませんでした。
 - Lyra：2026-12-12 から、実行ツールに Lyra のモデルがあります。固定したコミットの Lyra の `src/lyra/cli/main.cpp` は、kirimasim と同じく slang のドライバーの標準のオプションを登録しています。そこで Lyra にも同じ `-I`、`-D`、`--single-unit` を渡し、C910 には `--timescale=1ns/100ps` も渡します。Lyra は x86-64 の Linux でしか動かないので、まだ W4 を動かしていません。最初の確認は、W2 と同じくメンテナーの Linux マシンで行います。
-- `+iterations=1` のサイクル数は 1 サイクルの違いの中で一致します。C906 の `memcpy` は Verilator と Icarus で 19,222、kirimasim と Xezim で 19,221。C910 の `memcpy` は 10,197 と 10,196。VeeR-EL2 の `dhry` は両方で 16,751 です。第 2 段では、XuanTie-E902 の `memcpy` は Verilator と Icarus で 24,100、kirimasim と Xezim で 24,099。XuanTie-E906 の `memcpy` は 32,170 と 32,169。VeeR-EH1 の `dhry` は Verilator と Xezim で 13,990 です。OpenTitan（`sha` 433,515、`aes` 428,316、`rsa` 440,313）と VeeR-EH2（`dhry` 12,820、`dhry_mt` 13,662）は Verilator だけで動きました。RTLMeter の量では、Verilator は計測する 11 のテストすべてで `expectedCycles` とちょうど同じ数を出します。第 3 段では、XiangShan の `dhry` は Verilator と kirimasim で 39,337、Xezim で 39,336、`hello` は 4,804 と 4,803 です。Vortex（`sgemm` 1,395,496、`saxpy` 1,282,262）は Verilator だけで動きました。RTLMeter の量では、Verilator は第 3 段の計測する 3 つのテストでも `expectedCycles` とちょうど同じ数を出します。2026-12-13 には macOS での試行でほかのシミュレータも RTLMeter の量で動かし、終わったケースはどれも `expectedCycles` との違いが 1 サイクルの中に入りました。C910 の `memcpy` は Icarus で 232,771、kirimasim と Xezim で 232,770。C906 の `memcpy` は 2,694,375 と 2,694,374。XuanTie-E906 の `memcpy` は Icarus で 15,445,464、kirimasim で 15,445,463。XiangShan の `dhry` は kirimasim で 341,981、Xezim で 341,980 です。
+- `+iterations=1` のサイクル数は 1 サイクルの違いの中で一致します。C906 の `memcpy` は Verilator と Icarus で 19,222、kirimasim と Xezim で 19,221。C910 の `memcpy` は 10,197 と 10,196。VeeR-EL2 の `dhry` は両方で 16,751 です。第 2 段では、XuanTie-E902 の `memcpy` は Verilator と Icarus で 24,100、kirimasim と Xezim で 24,099。XuanTie-E906 の `memcpy` は 32,170 と 32,169。VeeR-EH1 の `dhry` は Verilator と Xezim で 13,990 です。OpenTitan（`sha` 433,515、`aes` 428,316、`rsa` 440,313）と VeeR-EH2（`dhry` 12,820、`dhry_mt` 13,662）は Verilator だけで動きました。RTLMeter の量では、Verilator は計測する 11 のテストすべてで `expectedCycles` とちょうど同じ数を出します。第 3 段では、XiangShan の `dhry` は Verilator と kirimasim で 39,337、Xezim で 39,336、`hello` は 4,804 と 4,803 です。Vortex（`sgemm` 1,395,496、`saxpy` 1,282,262）は Verilator だけで動きました。RTLMeter の量では、Verilator は第 3 段の計測する 3 つのテストでも `expectedCycles` とちょうど同じ数を出します。2026-12-13 には macOS での試行ですべてのシミュレータを RTLMeter の量で動かし、終わったケースはどれも `expectedCycles` との違いが 1 サイクルの中に入りました。Icarus はちょうど同じ数を出し、kirimasim は XuanTie の 4 つのケースで 1 サイクル少なく、XiangShan でちょうど同じ数を出し、Xezim は終えたケースのうち VeeR-EH1 の `dhry` ではちょうど同じ数を、ほかではどれでも 1 サイクル少ない数を出しました。Xezim は VeeR-EL2 の `dhry` を 10 時間の中で終えませんでした。サイクル数と、参考値としての秒数は[ノート](../../docs/notes/w4-full-count-trial-2026-12-13.ja.md)にあります。
 - OpenTitan、VeeR-EH2、Vortex は Verilator だけで動くので、計測ではこの 3 つには 2 値の表しかありません。
 
 ## 一覧
@@ -132,11 +132,12 @@ VeeR-EL2、VeeR-EH1、VeeR-EH2 の `dhry` と、VeeR-EH2 の `dhry_mt` のテス
 
 ## 未確認
 
-- 残りのケースが RTLMeter の量で期待するサイクル数を出すか。kirimasim、Icarus、Xezim での XuanTie-E902 の `memcpy`、Xezim での XuanTie-E906 の `memcpy`、Xezim での VeeR-EL2 と VeeR-EH1 の `dhry` です。これを書いた時点で、2026-12-13 の試行はこれらを終えていませんでした。その量で各シミュレータがかかる時間も未確認です。どちらも最初の計測で分かります。
+- Xezim が VeeR-EL2 の `dhry` を、毎秒約 77 サイクル、VeeR-EH1 の 10 分の 1 以下の速さでしか動かさず、RTLMeter の量を 10 時間の中で終えなかった理由。Xezim の診断をもっと出すか、後の版で分かります。
+- 静かな機械で、RTLMeter の量に各シミュレータがかかる時間。2026-12-13 の参考値は、ほかの作業をしていた機械のものです。最初の計測で分かります。
 - Lyra がこのオプションで設計を動かせるか、C910 に `--timescale` が要るか。メンテナーの Linux マシンでの `--check` で分かります。
 - ビルド済みの各プログラムと、Dhrystone 2.1 のライセンス（提案を見てください）。
 - Xezim 0.11.7 が VeeR-EH2 でどこで止まるか、OpenTitan でのエラーがどの配列のものか。Xezim の診断をもっと出して動かせば分かります。
 - Lyra が `--dpi-link` で XiangShan と Vortex を動かせるか。メンテナーの Linux マシンでの `--check` で分かります。
-- RTLMeter の量の XiangShan の `dhry` に kirimasim と Xezim がかかる時間と、Xezim の計測の実行が C++ のファイルのコンパイルを含むか、キャッシュから読み込むか。最初の計測で分かります。
+- Xezim の計測の実行が、XiangShan の C++ のファイルのコンパイルを含むか、キャッシュから読み込むか。最初の計測で分かります。
 - Xezim が Vortex でエラーを報告する理由。後の版か、その診断をもっと出せば分かります。
 - XiangShan の Dhrystone 2.2 と Vortex のプログラムのライセンス。`origin` が名指すコミットでのそのソースで分かります。

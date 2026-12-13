@@ -33,5 +33,6 @@ This file adds to [CONTRIBUTING.md](CONTRIBUTING.md) what an AI assistant does. 
 ## Measurements and reports
 
 - Never commit timings from GitHub's runners as results. Results come from sessions that the maintainer runs.
+- Timings that you take on the maintainer's machine are committed only when the maintainer says so, and only as reference values in a note, as [CONTRIBUTING.md](CONTRIBUTING.md) describes.
 - Say what you ran and what it printed, and what you did not run.
 - Say what is not confirmed, and how it could be checked.
