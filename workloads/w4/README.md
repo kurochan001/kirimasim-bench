@@ -82,6 +82,8 @@ Every top module of RTLMeter includes `__rtlmeter_top_include.vh`, which instant
 
 The count is not part of the result line. Each testbench ends with `$finish` after a delay that falls on a clock edge, and whether that edge is counted depends on the order of events in that time step, which IEEE 1800 leaves open (clause 4.7). So the runner asks Verilator for the exact count and the other simulators for the count within one cycle: RTLMeter's `expectedCycles` at RTLMeter's count, and `cycles_small` with `+iterations=1`.
 
+The trials agree with this. Where a simulator differs from Verilator, it counts one cycle fewer, never more, and the difference stays one cycle at every count: XuanTie-C906 `memcpy` gives 19,221 against 19,222 with `+iterations=1` and 2,694,374 against 2,694,375 at RTLMeter's count, and XuanTie-E902 `memcpy` is still one cycle short after 54,683,189 cycles. A design that ran differently would drift further apart as the count grows. Every run that ended printed the lines that make it pass, and the cycle count has no part in that. Whether the last edge is counted also depends on the testbench: Xezim gives VeeR-EH1, and kirimasim gives XiangShan, the exact count at both counts. That the difference is the last edge is inferred from these counts, and not confirmed.
+
 ## The result line
 
 The testbenches print nothing that all designs share, so the runner makes the line from the output (P6 A): `<list>_<test> n=<count> pass=1`, where the count is the one the testbench printed as `Iterations: <count>`, and `pass=1` means that every pass line of the list is in the output, which is RTLMeter's own check. `hello` takes no count; its line is `<list>_hello pass=1`.
@@ -134,6 +136,7 @@ The `dhry` tests of VeeR-EL2, VeeR-EH1 and VeeR-EH2, and `dhry_mt` of VeeR-EH2, 
 
 - Why Xezim runs VeeR-EL2 `dhry` at about 77 cycles a second, a tenth or less of its speed on VeeR-EH1, so that it did not end RTLMeter's count within 10 hours: more of Xezim's diagnostics, or a later version, shows it.
 - How long each simulator takes at RTLMeter's counts on a quiet machine: the reference values of 2026-12-13 come from a machine that ran other work. The first measured session shows it.
+- That the difference of one cycle is the last clock edge, at `$finish`: printing the time of the last counted edge and of `$finish` on kirimasim and Verilator shows it.
 - Whether Lyra runs the designs with these options, and whether C910 needs `--timescale` on it: a `--check` on the maintainer's Linux machine shows it.
 - The licence of each prebuilt program, and of Dhrystone 2.1 (see the proposal).
 - Where Xezim 0.11.7 stops with VeeR-EH2, and which array its error with OpenTitan names: a run with more of Xezim's diagnostics shows it.
