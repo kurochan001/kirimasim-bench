@@ -84,7 +84,7 @@ python3 tools/run_w4.py \
 - `--list workloads/w4/<design>.toml` chooses designs, and `--only <case>` cases, such as `xuantie_c906_memcpy`.
 - The `dhry` tests of the VeeR cores and `dhry_mt` of VeeR-EH2 run Dhrystone 2.1, and `dhry` of XiangShan Dhrystone 2.2; only the simulators' seconds and memory are reported, never DMIPS or another Dhrystone figure.
 - XiangShan and Vortex call C++ files through DPI-C. For kirimasim the runner builds them into a shared library with `$CXX`, else `c++`; a C++ file that includes `svdpi.h` needs `--dpi-include kirimasim=<folder>`, the folder of kirimasim's own copy. The W4 README has the details.
-- One run of XiangShan `dhry` at RTLMeter's count would take kirimasim about two hours (an estimate), so give `--measure` a longer `--timeout`, such as 10800 seconds, or choose the other cases with `--only`.
+- RTLMeter's counts are long for the four-state simulators. In the [trial of 2026-12-13](notes/w4-full-count-trial-2026-12-13.md), on a loaded machine, one run of XuanTie-E902 took kirimasim 6:21:16, and a session makes five. Choose cases with `--only`, and give a `--timeout` above the longest run, such as 36000 seconds. R3 of the [review](notes/plan-review-2026-12-24.md) proposes shorter counts for these simulators.
 
 ## What the runner records
 
@@ -118,5 +118,5 @@ Every case runs once with `+n=1` and must print its `expected_small` line. No ti
 
 ## Not confirmed
 
-- How long the simulators take to build on GitHub's runners; the first runs of `.github/workflows/simulators.yml` will show it.
-- Whether every case passes on the pinned versions; the first CI run and the first session will tell.
+- How long a whole session takes on a quiet machine; the first sessions will show it.
+- Whether every case prints its `expected` line with the full count on every pinned simulator: CI checks a count of 1 only. The first sessions will tell.

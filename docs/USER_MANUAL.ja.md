@@ -84,7 +84,7 @@ python3 tools/run_w4.py \
 - `--list workloads/w4/<design>.toml` で設計を、`--only <case>` で `xuantie_c906_memcpy` のようなケースを選べます。
 - VeeR のコアの `dhry` と VeeR-EH2 の `dhry_mt` のテストは Dhrystone 2.1 を、XiangShan の `dhry` は Dhrystone 2.2 を動かします。示すのはシミュレータの秒数とメモリだけで、DMIPS などの Dhrystone の数字は示しません。
 - XiangShan と Vortex は DPI-C で C++ のファイルを呼びます。kirimasim のために、実行ツールは `$CXX`、なければ `c++` でそれを共有ライブラリにします。`svdpi.h` を include する C++ のファイルには、kirimasim 自身の写しのフォルダを `--dpi-include kirimasim=<folder>` で渡します。詳しくは W4 の README にあります。
-- RTLMeter の量の XiangShan の `dhry` は、kirimasim では 1 回におよそ 2 時間かかる見込みです（見積もり）。`--measure` には 10800 秒のような長い `--timeout` を渡すか、`--only` でほかのケースを選んでください。
+- RTLMeter の量は、4 値のシミュレータには長すぎます。[2026-12-13 の試行](notes/w4-full-count-trial-2026-12-13.ja.md)では、ほかの作業をしていた機械で、kirimasim の XuanTie-E902 が 1 回に 6:21:16 かかりました。計測ではこれを 5 回動かします。`--only` でケースを選び、`--timeout` には一番長い実行より長い値、たとえば 36000 秒を渡してください。[レビュー](notes/plan-review-2026-12-24.ja.md)の R3 は、これらのシミュレータの量を減らすことを提案しています。
 
 ## 実行ツールが記録するもの
 
@@ -118,5 +118,5 @@ python3 tools/run_session.py --exe kirimasim=/path/to/kirimasim \
 
 ## 未確認
 
-- GitHub のランナーでシミュレータのビルドにどれだけかかるか。`.github/workflows/simulators.yml` の最初の実行でわかります。
-- 固定した版で各ケースがすべて通るか。最初の CI の実行と最初の計測でわかります。
+- 静かな機械で、1 回の計測の全体にどれだけかかるか。最初の計測でわかります。
+- 固定した版のどのシミュレータでも、どのケースも全部の量で `expected` の行を出すか。CI が確かめるのは仕事の量 1 だけです。最初の計測でわかります。

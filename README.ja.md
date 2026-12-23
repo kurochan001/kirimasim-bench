@@ -6,7 +6,16 @@ kirimasim-bench は、オープンソースの SystemVerilog シミュレータ�
 
 ## 状態
 
-2026-12-12 の時点で M1 の仕組みと M2a の Lyra が入っています。M2b の Ibex は Ubuntu の CI で GCC 13.2.0、Icarus、Verilator、kirimasim の一致確認を通りました。Lyra もメンテナの Linux マシンで同じ確認を通っています（[記録](docs/notes/m2b-wsl2-lyra-result.md)）。2026-12-12 に W2 のテストベンチの不具合を見つけて直しました。期待する行が変わりました。Ubuntu の CI は新しい行で通り、Lyra の確認はメンテナーのマシンでやり直します（[W2 の README](workloads/w2/README.ja.md)）。W2 にはケース `ibex_coremark` も加わりました（[提案](docs/notes/coremark-proposal.ja.md)）。CoreMark は EEMBC の商標です。このケースは本体ファイルを変えずに自前の移植で動かし、シミュレータの秒数だけを示し、CoreMark のスコアは示しません。最初の W2 の計測はそのマシンの再起動で失われ、[やり直しの提案](docs/notes/m2b-rerun-proposal.ja.md)に従って動かし直します。M2c で Xezim 0.11.7 を加えました（[提案](docs/notes/xezim-proposal.ja.md)）。macOS arm64 のマシンで W1 の 28 ケースのうち 27 を通り（`gate_udp` は skip として記録）、W2 の検査も通りました。M5 で、Verilator の RTLMeter のプロセッサによる W4 を加えます（[提案](docs/notes/rtlmeter-proposal.ja.md)、2026-12-12 に承認）。第 1 段では XuanTie-C906、XuanTie-C910、VeeR-EL2 を時間を取らずに確かめ、第 2 段で OpenTitan、VeeR-EH1、VeeR-EH2、XuanTie-E902、XuanTie-E906 を加えました。どちらも 2026-12-12 に Ubuntu の CI を通りました（[W4 の README](workloads/w4/README.ja.md)）。第 3 段で、テストベンチが DPI-C で C++ のファイルを呼ぶ XiangShan と Vortex を加えます（[第 3 段の提案](docs/notes/rtlmeter-stage3-proposal.ja.md)、2026-12-12 に承認）。コミット済みの結果はまだありません。最初の結果が出るまで、比較は kirimasim の [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md) にあります。
+2026-12-24 の時点で、W1、W2、W4 の実行ツールと検査がそろっています。コミット済みの結果はまだありません。最初の結果が出るまで、比較は kirimasim の [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md) にあります。[2026-12-24 に計画全体をレビュー](docs/notes/plan-review-2026-12-24.ja.md)しました。次は W1 の最初の計測です。
+
+| ワークロード | 設計 | 仕事の量 1 での確認 | 計測 |
+| --- | --- | --- | --- |
+| W1 | 小さな設計 28 | CI で、kirimasim と Icarus は 28 すべて、Verilator と Lyra は 25、Xezim は 27 を動かす。残りは理由付きの skip。Lyra は Ubuntu だけ、ほかは macOS でも動かす | まだ |
+| W2 | Ibex。ケースは `ibex_sort` と `ibex_coremark`（[README](workloads/w2/README.ja.md)） | Ubuntu の CI で kirimasim、Icarus、Verilator、Xezim。Lyra は 2026-12-12 にテストベンチを直す前に通っており（[記録](docs/notes/m2b-wsl2-lyra-result.ja.md)）、保守者の機械で確認をやり直す | まだ。最初の計測は再起動で失われ、[やり直しの提案](docs/notes/m2b-rerun-proposal.ja.md)に従って動かし直す |
+| W3 | UVM のテストベンチ（[提案](docs/notes/uvm-proposal.ja.md)） | 2026-12-24 に提案 | まだ |
+| W4 | Verilator の RTLMeter のプロセッサ 10 設計（[README](workloads/w4/README.ja.md)） | Ubuntu の CI で kirimasim、Icarus、Verilator、Xezim。理由付きの skip がある。Lyra ではまだ動かしていない | まだ。[2026-12-13 の試行](docs/notes/w4-full-count-trial-2026-12-13.ja.md)は参考値で、結果ではない |
+
+CoreMark は EEMBC の商標です。ケース `ibex_coremark`（[提案](docs/notes/coremark-proposal.ja.md)）は本体ファイルを変えずに自前の移植で動かし、シミュレータの秒数だけを示し、CoreMark のスコアは示しません。
 
 ## 原則の要点
 
@@ -33,19 +42,22 @@ CI と計測は別の仕事をします。
 - [W2 のワークロード](workloads/w2/README.ja.md)：Ibex のファームウェア、CoreMark の移植、テストベンチ、実行ツール。
 - [W4 のワークロード](workloads/w4/README.ja.md)：RTLMeter の設計、その一覧、サイクルの計数器、実行ツール。
 - [結果](results/README.ja.md)：計測したセッションの保存と、誤った計測の印の付け方。
+- [計画のレビュー](docs/notes/plan-review-2026-12-24.ja.md)と [UVM の提案](docs/notes/uvm-proposal.ja.md)：2026-12-24 に書き、保守者の判断を待っています。
 - [M0 の提案](docs/notes/m0-proposal.ja.md)：形式、実行ツール、ワークロード、CI の選択肢。2026-12-07 に承認。
 - [opencode へのハンドオフ](docs/notes/opencode-handoff-2026-12-07.ja.md)：次にすること。経緯は[最初のハンドオフ](docs/notes/claude-code-handoff-2026-12-07.ja.md)にあります。
 - [参加の規則](CONTRIBUTING.ja.md)、[行動規範](CODE_OF_CONDUCT.ja.md)、[セキュリティポリシー](SECURITY.ja.md)。
 
 ## kirimasim シリーズ
 
-このリポジトリは kirimasim シリーズの一つです。リポジトリどうしの関係は [kirimasim の README](https://github.com/kurochan001/kirimasim/blob/main/README.ja.md#関連リポジトリ)に、互いにどの版で動かしたかは[一緒に動かした版](https://github.com/kurochan001/kirimasim/blob/main/docs/COMPATIBILITY.ja.md)にあります。
+このリポジトリは kirimasim シリーズの一つです。リポジトリどうしの関係は [kirimasim の README](https://github.com/kurochan001/kirimasim/blob/main/README.ja.md#関連リポジトリ)に、互いにどの版で動かしたかは[一緒に動かした版](https://github.com/kurochan001/kirimasim/blob/main/docs/COMPATIBILITY.ja.md)にあります。表に載せたのはこのリポジトリに近いもので、全体の一覧は kirimasim の README にあります。
 
 | リポジトリ | 内容 |
 | --- | --- |
 | [kirimasim](https://github.com/kurochan001/kirimasim) | SystemVerilog シミュレータ本体 |
 | [kirimasim-tests](https://github.com/kurochan001/kirimasim-tests) | シミュレータ向けの IEEE 1800-2023 の適合テスト |
 | [kirimasim-uvm-tests](https://github.com/kurochan001/kirimasim-uvm-tests) | シミュレータ向けの IEEE 1800.2-2020（UVM）の適合テスト |
+| [kirima-uvm](https://github.com/kurochan001/kirima-uvm) | Accellera UVM 2020.3.2 をもとに、規格への準拠と高速化を目指す UVM ライブラリ |
+| [kirimasim-uvm-template](https://github.com/kurochan001/kirimasim-uvm-template) | 計画からサインオフまでの UVM 検証環境のテンプレート |
 | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress) | 検証計画からの回帰テストと Excel の報告書 |
 | [kirimasim-bench](https://github.com/kurochan001/kirimasim-bench) | 文書にした方法での SystemVerilog シミュレータの速度比較（このリポジトリ） |
 | [kirimaspice](https://github.com/kurochan001/kirimaspice) | 姉妹プロジェクトの SPICE 回路シミュレータ |

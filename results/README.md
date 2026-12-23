@@ -21,4 +21,4 @@ Each folder named `<date>-<platform>` is one measured session. The date is the d
 
 ## First sessions
 
-The first W2 session runs on the `handoff/m2a-wsl2` branch as of 2026-12-08. It is committed there first, reviewed, and only then moved to `main`.
+No session is committed yet, as of 2026-12-24. The first W2 session, started on 2026-12-08, was lost to a restart of the machine, and the maintainer approved its [rerun](../docs/notes/m2b-rerun-proposal.md) on 2026-12-12. The rerun is committed on the `handoff/m2a-wsl2` branch first, reviewed, and only then moved to `main`.

@@ -6,7 +6,16 @@ kirimasim-bench compares the speed and memory use of open-source SystemVerilog s
 
 ## Status
 
-Planning, as of 2026-12-12. M1's harness and M2a's Lyra are in place. M2b's Ibex workload passed its Ubuntu CI check with GCC 13.2.0, Icarus, Verilator and kirimasim, and Lyra passed the same check on the maintainer's Linux machine ([result](docs/notes/m2b-wsl2-lyra-result.md)). On 2026-12-12 a fault of the W2 testbench was found and fixed; it changed the expected lines. The Ubuntu CI passed the new lines, and Lyra's check runs again on the maintainer's machine ([W2 README](workloads/w2/README.md)). W2 also gained the case `ibex_coremark` ([proposal](docs/notes/coremark-proposal.md)). CoreMark is a trademark of EEMBC; the case runs its core files unchanged with a port of our own, and reports the seconds of simulators, never a CoreMark score. The first measured W2 session was lost to a restart of that machine, and is run again by the [rerun proposal](docs/notes/m2b-rerun-proposal.md). M2c adds Xezim 0.11.7 ([proposal](docs/notes/xezim-proposal.md)): on a macOS arm64 machine it passes 27 of the 28 W1 cases, with `gate_udp` recorded as a skip, and the W2 check. M5 adds W4, processors from Verilator's RTLMeter ([proposal](docs/notes/rtlmeter-proposal.md), approved on 2026-12-12): stage 1 checks XuanTie-C906, XuanTie-C910 and VeeR-EL2 without timing, stage 2 adds OpenTitan, VeeR-EH1, VeeR-EH2, XuanTie-E902 and XuanTie-E906, and both passed the Ubuntu CI on 2026-12-12 ([W4 README](workloads/w4/README.md)). Stage 3 adds XiangShan and Vortex, whose testbenches call C++ files through DPI-C ([stage 3 proposal](docs/notes/rtlmeter-stage3-proposal.md), approved on 2026-12-12). There is no result committed yet. Until the first results, the comparisons are in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md).
+As of 2026-12-24 the runners and the checks of W1, W2 and W4 are in place, and no result is committed yet. Until the first results, the comparisons are in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md). The whole plan was [reviewed on 2026-12-24](docs/notes/plan-review-2026-12-24.md); the first W1 session comes next.
+
+| Workload | Designs | Checked with a count of 1 | Measured |
+| --- | --- | --- | --- |
+| W1 | 28 small designs | CI: kirimasim and Icarus run all 28, Verilator and Lyra 25, and Xezim 27; the rest are recorded skips. Lyra runs on Ubuntu only, the others on macOS too | Not yet |
+| W2 | Ibex, with the cases `ibex_sort` and `ibex_coremark` ([README](workloads/w2/README.md)) | CI on Ubuntu: kirimasim, Icarus, Verilator and Xezim. Lyra passed before the testbench was fixed on 2026-12-12 ([record](docs/notes/m2b-wsl2-lyra-result.md)), and its check runs again on the maintainer's machine | Not yet: the first session was lost to a restart, and is run again by the [rerun proposal](docs/notes/m2b-rerun-proposal.md) |
+| W3 | UVM testbenches ([proposal](docs/notes/uvm-proposal.md)) | Proposed on 2026-12-24 | Not yet |
+| W4 | 10 processor designs from Verilator's RTLMeter ([README](workloads/w4/README.md)) | CI on Ubuntu: kirimasim, Icarus, Verilator and Xezim, with recorded skips. Lyra has not run them | Not yet: the [trial of 2026-12-13](docs/notes/w4-full-count-trial-2026-12-13.md) gives reference values, not results |
+
+CoreMark is a trademark of EEMBC. The case `ibex_coremark` ([proposal](docs/notes/coremark-proposal.md)) runs its core files unchanged with a port of our own, and reports the seconds of simulators, never a CoreMark score.
 
 ## Principles in short
 
@@ -33,19 +42,22 @@ CI and a session do different work:
 - [W2 workload](workloads/w2/README.md): the Ibex firmware, the CoreMark port, the testbench and the runner.
 - [W4 workload](workloads/w4/README.md): the designs from RTLMeter, their lists, the cycle counter and the runner.
 - [Results](results/README.md): how measured sessions are stored and marked.
+- [Review of the plan](docs/notes/plan-review-2026-12-24.md) and [UVM proposal](docs/notes/uvm-proposal.md): written on 2026-12-24, waiting for the maintainer's decision.
 - [M0 proposal](docs/notes/m0-proposal.md): the choices for the formats, the runner, the workloads and CI, approved on 2026-12-07.
 - [Handoff to opencode](docs/notes/opencode-handoff-2026-12-07.md): what to do next; the [first handoff](docs/notes/claude-code-handoff-2026-12-07.md) gives the background.
 - [Contributing](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md).
 
 ## The kirimasim series
 
-This repository is part of the kirimasim series. [kirimasim's README](https://github.com/kurochan001/kirimasim#related-repositories) shows how the repositories relate, and [Revisions run together](https://github.com/kurochan001/kirimasim/blob/main/docs/COMPATIBILITY.md) lists the revisions that have been run with each other.
+This repository is part of the kirimasim series. [kirimasim's README](https://github.com/kurochan001/kirimasim#related-repositories) shows how the repositories relate, and [Revisions run together](https://github.com/kurochan001/kirimasim/blob/main/docs/COMPATIBILITY.md) lists the revisions that have been run with each other. The table names the repositories closest to this one; kirimasim's README has the full list.
 
 | Repository | What it is |
 | --- | --- |
 | [kirimasim](https://github.com/kurochan001/kirimasim) | The SystemVerilog simulator |
 | [kirimasim-tests](https://github.com/kurochan001/kirimasim-tests) | Conformance tests of IEEE 1800-2023 for simulators |
 | [kirimasim-uvm-tests](https://github.com/kurochan001/kirimasim-uvm-tests) | Conformance tests of IEEE 1800.2-2020 (UVM) for simulators |
+| [kirima-uvm](https://github.com/kurochan001/kirima-uvm) | A UVM library based on Accellera UVM 2020.3.2, for conformance and speed |
+| [kirimasim-uvm-template](https://github.com/kurochan001/kirimasim-uvm-template) | A template of a UVM verification environment, from the plan to sign-off |
 | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress) | Regression testing from a verification plan, with Excel reports |
 | [kirimasim-bench](https://github.com/kurochan001/kirimasim-bench) | Speed comparisons of SystemVerilog simulators by one written method (this repository) |
 | [kirimaspice](https://github.com/kurochan001/kirimaspice) | The sister project: a SPICE circuit simulator |

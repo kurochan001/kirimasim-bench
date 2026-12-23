@@ -2,7 +2,7 @@
 
 [English](PLAN.md) · 英語版が正本で、これはその日本語版です。食い違ったときは英語版に従います。
 
-2026-12-07 に保守者の依頼で書きました。保守者はリポジトリを作ることとその方向を承認しており、2026-12-07 には [M0 の提案](notes/m0-proposal.ja.md)の決定を承認しました。ここに書いたものは、まだ何も作っておらず、実行もしていません。
+2026-12-07 に保守者の依頼で書きました。保守者はリポジトリを作ることとその方向を承認しており、2026-12-07 には [M0 の提案](notes/m0-proposal.ja.md)の決定を承認しました。2026-12-24 に、保守者の依頼で計画全体を[レビュー](notes/plan-review-2026-12-24.ja.md)しました。古くなっていた記述はここで直しました。決定が要るものはレビューに書き、ここでは提案と記しています。
 
 ## 目的
 
@@ -24,6 +24,8 @@ kirimasim は、自分の作業を判定する測定を持ち続けます。Perf
 8. 結果は測ったときのまま残します。1 回の計測は日付のフォルダで、すべての実行を JSON に、要約を添えて置きます。図はそこから生成し、手で描きません。誤りとわかった計測は、書き換えずに印を付けます。
 9. 文書はすべて英語で書き、横に日本語版を置きます。
 
+[レビュー](notes/plan-review-2026-12-24.ja.md)は、原則 3 から 6 への追加を提案しています。1 回の実行にかける時間の予算と下限（R3）、機械の負荷の上限（R4）、実行に使うコア（R5）、シミュレータのビルドの仕方とオプション（R6）です。どれもまだ承認されていません。
+
 ![方法。+n=1 のウォームアップでプログラムを一度動かす。そのあと --runs 回、+n=1 の実行と +n=N の実行を交互に行う。それぞれの中央値を取り、その差をシミュレーションの時間とする。ツールの順は設計ごとに入れ替わる。](diagrams/method.ja.svg)
 
 ## 最初に扱うシミュレータ
@@ -33,10 +35,10 @@ kirimasim は、自分の作業を判定する測定を持ち続けます。Perf
 | kirimasim | 4 値の VM、ネイティブモードの 4 値と 2 値 | リリースのタグ。計測で指定したときは `main` |
 | Icarus Verilog | 4 値 | 固定したコミットからビルド。実行するだけ |
 | Verilator | 2 値、1 スレッドと複数スレッド | 固定したコミットからビルド。実行するだけ |
-| Lyra | kirimasim の BENCHMARKS.md の説明のとおり | x86-64 の Linux だけ。`LICENSE` は Apache License 2.0 with LLVM Exceptions（2026-12-07 に確認） |
+| Lyra | 4 値で宣言された設計は 4 値。既定のオプションと `-O3` | x86-64 の Linux だけ。`LICENSE` は Apache License 2.0 with LLVM Exceptions（2026-12-07 に確認） |
 | Xezim | 4 値 | 固定したリリースからビルド。`LICENSE` は Apache License 2.0（2026-12-12 に確認）。[Xezim の提案](notes/xezim-proposal.ja.md)で加えた |
 
-ほかのオープンソースのシミュレータは、提案によって加えられます。これらのワークロードに足りるだけの SystemVerilog を動かせるものがほかにあるかは未確認です。
+実行ツールがいま測るのは、このうちの一部だけです。kirimasim は既定の 4 値の VM、Verilator は 1 スレッドです。ほかのモードに専用の列を設ける方法は、レビューの R1 で提案しています。Icarus のフォークの iverilog-uvm は、UVM のワークロードだけの候補です（[UVM の提案](notes/uvm-proposal.ja.md)の U6）。ほかのオープンソースのシミュレータは、提案によって加えられます。これらのワークロードに足りるだけの SystemVerilog を動かせるものがほかにあるかは未確認です。
 
 ## ワークロード
 
@@ -44,12 +46,12 @@ kirimasim は、自分の作業を判定する測定を持ち続けます。Perf
 | --- | --- | --- | --- |
 | W1 | 一つの仕組みずつを使う小さな設計 | 28：common 25 と fourstate 3、kirimasim から 12 と kirimasim-tests から 16 | そろっている |
 | W2 | 自前のプログラムと CoreMark を動かす Ibex | 2：`ibex_sort` と `ibex_coremark` | そろっている |
-| W3 | UVM のテストベンチ | 数えない | 後で |
+| W3 | 自前の UVM のテストベンチ。後で検証環境の全体 | 第 1 段：7 | 2026-12-24 に提案 |
 | W4 | RTLMeter のプロセッサ | 第 1 段：3。XuanTie-C906 と XuanTie-C910 の `memcpy`、VeeR-EL2 の `dhry`。第 2 段：8。OpenTitan の `sha`、`aes`、`rsa`、VeeR-EH1 の `dhry`、VeeR-EH2 の `dhry` と `dhry_mt`、XuanTie-E902 と XuanTie-E906 の `memcpy`。第 3 段：3。XiangShan の `dhry`、Vortex の `sgemm` と `saxpy` | 第 1 段から第 3 段までがそろっている |
 
 - W1、小さな設計：それぞれ一つの仕組み（ノンブロッキング代入、幅の広い演算、動的なキュー、文字列など）を使います。kirimasim の `bench/` の設計と、kirimasim-tests の `bench/daily.json` にある 28 のケース（うち 12 は kirimasim のもの）から始めます。設計はこの 2 つのリポジトリの固定したコミットから取得し、SHA-256 で確かめます。写しは一つにします（M0 の P5）。
 - W2、プロセッサ：プログラムを動かす Ibex です。公開する結果には、商標を使わないよう、並べ替えや CRC などの自前のプログラムを使います（M0 の P8）。2026-12-12 からは CoreMark（EEMBC の商標）も含めることができます。本体ファイルは変えず、移植は自前で、EEMBC の商標の表示を付け、シミュレータの秒数だけを示し、CoreMark のスコアは示しません（[CoreMark の提案](notes/coremark-proposal.ja.md)）。CoreMark を使った kirimasim の数字は、M4 まで kirimasim 自身のものとして BENCHMARKS.md に残ります。その数字はシミュレータの実時間だけを示し、CoreMark のスコアは示しません。CoreMark の `LICENSE.md` は COREMARK の商標についての利用規約を加えており、変更したソフトウェアと一緒に商標を使うことを認めていないためです。Ibex は固定したコミットで取得し、そのライセンスは使う前に読みます（ここでは未確認）。
-- W3、後で：kirimasim-uvm-tests や lsi-verification-handbook の UVM テストベンチ。十分な数のシミュレータが UVM を動かせるようになってから。
+- W3、UVM：Accellera のライブラリを変えずに使うテストベンチです（[UVM の提案](notes/uvm-proposal.ja.md)）。2026-12-07 の計画は、十分な数のシミュレータが UVM を動かせるようになるまで W3 を待つとしていました。今はその条件を満たしています。[kirimasim-uvm-tests](https://github.com/kurochan001/kirimasim-uvm-tests) の記録では、kirimasim、Verilator、Xezim、Lyra がそれぞれ 2,200 件を超えるテストで一致しています。第 1 段は自前のテストベンチ 7 つです。空のテスト、小さなバスの環境、レジスタモデルと、設定データベース、オブジェクト、レポート、乱数化を一つずつ使うものです。同じシードでもシミュレータごとに引く値が違うため、刺激はテストベンチの中の生成器で作ります。第 2 段は検証環境の全体、第 3 段は一つのシミュレータの上での UVM ライブラリどうしの比較です。
 - W4、より大きなプロセッサ：Verilator の RTLMeter の設計、テストベンチ、ビルド済みのプログラムを固定したコミットで取得し、ファイルごとに SHA-256 で確かめます。各設計のライセンスは使う前に読んで記録します（[RTLMeter の提案](notes/rtlmeter-proposal.ja.md)）。第 1 段は XuanTie-C906、XuanTie-C910、VeeR-EL2 です。第 2 段で OpenTitan、VeeR-EH1、VeeR-EH2、XuanTie-E902、XuanTie-E906 を加えます。第 3 段で XiangShan `mini-chisel6` と Vortex `mini` を加え、シミュレータはその C++ のファイルを DPI-C で呼びます（[第 3 段の提案](notes/rtlmeter-stage3-proposal.ja.md)、2026-12-12 に承認）。W4 は CoreMark を動かさず、Dhrystone の数字も示さず、シミュレータの秒数とメモリだけを示します。
 
 ## 構成
@@ -65,19 +67,34 @@ kirimasim は、自分の作業を判定する測定を持ち続けます。Perf
 ## マイルストーン
 
 - M0、提案：構成、ロックファイルと結果の形式、アダプタのインターフェース、規則（CONTRIBUTING、AGENTS）、文書の検査、kirimasim から何をどう移すか。`docs/notes/m0-proposal.md` とその日本語版に書き、2026-12-07 に承認されました。
-- M1、最初の仕組み：W1 での kirimasim、Icarus Verilog、Verilator。Ubuntu と macOS の CI で、各ワークロードを各シミュレータで一度ずつ動かし、結果の一致を確かめます。最初の計測は macOS arm64 と x86-64 の Linux で取ります。
-- M2、プロセッサ：Ibex のライセンスを読んだ後の W2 と、Linux での Lyra。M2c で W1 と W2 に Xezim を加えます（[提案](notes/xezim-proposal.ja.md)、2026-12-12 に承認）。
+- M1、最初の仕組み：W1 での kirimasim、Icarus Verilog、Verilator。Ubuntu と macOS の CI で、各ワークロードを各シミュレータで一度ずつ動かし、結果の一致を確かめます。最初の計測は macOS arm64 と x86-64 の Linux で取り、あわせて `docs/METHOD.md`（M0 の P1）を書きます。
+- M2、プロセッサ：Ibex による W2 と、Linux での Lyra。M2c で W1 と W2 に Xezim を加えます（[提案](notes/xezim-proposal.ja.md)、2026-12-12 に承認）。
 - M3、報告：英語と日本語の図と、kirimasim のリリースごとの推移。
 - M4、移行：kirimasim の README と BENCHMARKS.md は、ほかのシミュレータとの比較についてここへリンクし、kirimasim の「一緒に動かした版」の表にこのリポジトリの行を加えます。
 - M5、より大きなプロセッサ：段ごとの、RTLMeter による W4（[提案](notes/rtlmeter-proposal.ja.md)、2026-12-12 に承認）。M3 も M4 も待ちません。
+- M6、UVM：段ごとの W3（[提案](notes/uvm-proposal.ja.md)、まだ承認されていません）。M3 も M4 も待ちません。
 
-![マイルストーン。M0 は承認済み。M1 は途中で、実装はそろい、次は最初の CI の実行と最初の計測。M2 はプロセッサで、Ibex のライセンスを待ち、Linux で Lyra を動かす。M3 は報告、M4 は比較を kirimasim から移すこと。](diagrams/milestones.ja.svg)
+| マイルストーン | 2026-12-24 の状態 | 完了の条件 |
+| --- | --- | --- |
+| M0 | 完了 | 提案が承認される |
+| M1 | 実行ツールと CI はそろっている。計測はまだなく、`docs/METHOD.md` も書かれていない | 2 つのプラットフォームの W1 の計測が一つずつ、`docs/METHOD.md` とともに `main` にある |
+| M2 | 実行ツールと CI はそろっている。最初の計測は失われた。やり直しは承認済みだが、ここには記録がない | 検査を通るすべてのシミュレータの W2 の計測が `main` にある |
+| M3 | 始めていない。計測が要る | 2 回以上の計測から図が生成される |
+| M4 | 始めていない。M3 が要る | kirimasim のページがここへリンクし、同じ比較が 2 か所に残らない |
+| M5 | 第 1 段から第 3 段が Ubuntu の CI を通る。計測はまだない | W4 の計測が `main` にある |
+| M6 | 提案 | 第 1 段の W3 の計測が `main` にある |
+
+レビューは順序も提案しています（R9）。ほかの新しいシミュレータや設計より先に W1 の最初の計測を行い、M6 のコードはそれと並べて書けることにします。
+
+![2026-12-24 のマイルストーン。M0 は完了。M1、M2、M5 は実行ツールがそろい、最初の計測を待つ。報告の M3 と、比較を kirimasim から移す M4 には、その計測が要る。UVM の M6 は提案中。](diagrams/milestones.ja.svg)
 
 ## この計画に必要な承認
 
-保守者が決めるもの：この計画、ライセンス（シリーズのほかと同じ Apache-2.0 WITH LLVM-exception を提案しており、いま `LICENSE` にあります）、規則、各依存、ファイルの形式、シミュレータとワークロードの一覧、kirimasim から何を移すか。
+保守者が決めるもの：この計画、ライセンス（シリーズのほかと同じ Apache-2.0 WITH LLVM-exception を提案しており、いま `LICENSE` にあります）、規則、各依存、ファイルの形式、シミュレータとワークロードの一覧、UVM のライブラリとその版、kirimasim から何を移すか。いま判断を待っているのは、[レビュー](notes/plan-review-2026-12-24.ja.md)の R1 から R9 と、[UVM の提案](notes/uvm-proposal.ja.md)の U1 から U8 です。
 
 ## 検討事項
 
 - 報告を GitHub Pages にも公開するか。
 - 基準の計測をどの機械で取るか（CPU の型と OS だけで示す）。
+- 後のワークロードで、機能を使うときの費用を測るか。波形ファイル、コードカバレッジ、アサーション、SDF によるゲートレベルのタイミングについて、各シミュレータを、その機能を使わないときの自分と比べます。回帰ではこれらを使うことがありますが、その費用を測るワークロードはここにありません。
+- 回帰のように、いくつかの実行を同時に動かす計測もするか。1 本だけの実行では、キャッシュとメモリを分け合う費用がわかりません。

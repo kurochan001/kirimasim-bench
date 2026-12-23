@@ -2,7 +2,7 @@
 
 [日本語](PLAN.ja.md) · This English text is the main version; the Japanese version follows it, and where they differ, this text holds.
 
-Written on 2026-12-07 at the maintainer's request. The maintainer approved making the repository and its direction, and approved the decisions of the [M0 proposal](notes/m0-proposal.md) on 2026-12-07. Nothing here has been built or run yet.
+Written on 2026-12-07 at the maintainer's request. The maintainer approved making the repository and its direction, and approved the decisions of the [M0 proposal](notes/m0-proposal.md) on 2026-12-07. On 2026-12-24 the whole plan was [reviewed](notes/plan-review-2026-12-24.md) at the maintainer's request. What was out of date is corrected here; what needs a decision is in the review and is marked here as proposed.
 
 ## Purpose
 
@@ -24,6 +24,8 @@ kirimasim keeps the measurements that judge its own work: the counts of PerfCoun
 8. Results are kept as they were measured. Each session is a dated folder with every run in a JSON file and a summary; figures are generated from it and never drawn by hand. A session that turns out to be wrong is marked, not rewritten.
 9. Every document is written in English, with a Japanese version beside it.
 
+The [review](notes/plan-review-2026-12-24.md) proposes additions to principles 3 to 6: a time budget and a shortest time for each run (R3), a limit on the load of the machine (R4), the cores that a run uses (R5), and how the simulators are built and with which options (R6). None of them is approved yet.
+
 ![The method. A warm-up run with +n=1 starts the program. Then --runs times, a run with +n=1 and a run with +n=N. The medians of each are taken, and the simulation time is the difference. The order of the tools rotates from one design to the next.](diagrams/method.svg)
 
 ## Simulators to start with
@@ -33,10 +35,10 @@ kirimasim keeps the measurements that judge its own work: the counts of PerfCoun
 | kirimasim | The four-state VM; native mode in four-state and two-state | Release tags, and `main` when a session says so |
 | Icarus Verilog | Four-state | Built from a pinned commit; run only |
 | Verilator | Two-state, one thread and several threads | Built from a pinned commit; run only |
-| Lyra | As kirimasim's BENCHMARKS.md describes | x86-64 Linux only. Its `LICENSE` says Apache License 2.0 with LLVM Exceptions (read on 2026-12-07) |
+| Lyra | Four-state for designs declared four-state; its default options, and `-O3` | x86-64 Linux only. Its `LICENSE` says Apache License 2.0 with LLVM Exceptions (read on 2026-12-07) |
 | Xezim | Four-state | Built from a pinned release. Its `LICENSE` is the Apache License 2.0 (read on 2026-12-12). Added by the [Xezim proposal](notes/xezim-proposal.md) |
 
-Other open-source simulators may be added by a proposal; which others run enough SystemVerilog for these workloads is not confirmed.
+The runners measure only some of these modes so far: kirimasim with its default, the four-state VM, and Verilator with one thread. R1 of the review proposes how the other modes get columns of their own. The Icarus fork iverilog-uvm is a candidate for the UVM workloads only ([UVM proposal](notes/uvm-proposal.md), U6). Other open-source simulators may be added by a proposal; which others run enough SystemVerilog for these workloads is not confirmed.
 
 ## Workloads
 
@@ -44,12 +46,12 @@ Other open-source simulators may be added by a proposal; which others run enough
 | --- | --- | --- | --- |
 | W1 | Small designs, one mechanism each | 28: 25 common and 3 four-state, 12 from kirimasim and 16 from kirimasim-tests | In place |
 | W2 | Ibex with a program of our own, and with CoreMark | 2: `ibex_sort` and `ibex_coremark` | In place |
-| W3 | UVM testbenches | Not counted | Later |
+| W3 | UVM testbenches of our own; later a whole verification environment | Stage 1: 7 | Proposed on 2026-12-24 |
 | W4 | Processors from RTLMeter | Stage 1: 3, `memcpy` of XuanTie-C906 and XuanTie-C910 and `dhry` of VeeR-EL2; stage 2: 8, `sha`, `aes` and `rsa` of OpenTitan, `dhry` of VeeR-EH1, `dhry` and `dhry_mt` of VeeR-EH2 and `memcpy` of XuanTie-E902 and XuanTie-E906; stage 3: 3, `dhry` of XiangShan and `sgemm` and `saxpy` of Vortex | In place: stages 1 to 3 |
 
 - W1, small designs: each exercises one mechanism (non-blocking assignment, wide arithmetic, dynamic queues, strings and so on). They start from the designs under kirimasim's `bench/` and the 28 cases listed in kirimasim-tests' `bench/daily.json` (12 of them are kirimasim's). The designs are fetched at pinned commits of those two repositories and checked by SHA-256, so that each has one copy (M0, P5).
 - W2, a processor: Ibex running a program. Published results use a program of our own, for example sorting and CRC, so that no trademark is involved (M0, P8). Since 2026-12-12 they may also include CoreMark, a trademark of EEMBC, with its core files unchanged, a port of our own, EEMBC's trademark notice and only simulator seconds, never a CoreMark score ([CoreMark proposal](notes/coremark-proposal.md)). kirimasim's BENCHMARKS.md keeps its figure with CoreMark as kirimasim's own until M4; that figure reports the simulator's wall time, never a CoreMark score, because CoreMark's `LICENSE.md` adds an acceptable use agreement for the COREMARK trademark that among other things does not allow the trademark to be used with a modified copy of the software. Ibex is fetched at a pinned commit; its licence is to be read before use (not confirmed here).
-- W3, later: UVM testbenches, from kirimasim-uvm-tests or lsi-verification-handbook, once enough of the simulators run UVM.
+- W3, UVM: testbenches that use the Accellera library unchanged ([UVM proposal](notes/uvm-proposal.md)). The plan of 2026-12-07 left W3 until enough of the simulators run UVM. They now do: [kirimasim-uvm-tests](https://github.com/kurochan001/kirimasim-uvm-tests) records kirimasim, Verilator, Xezim and Lyra each matching more than 2,200 of its tests. Stage 1 has seven testbenches of our own: an empty test, a small bus environment, a register model, and one each for the configuration database, objects, reports and randomization. The stimulus comes from a generator in the testbench, because two simulators draw different values from the same seed. Stage 2 is a whole environment, and stage 3 compares UVM libraries on one simulator.
 - W4, larger processors: designs, testbenches and prebuilt programs from Verilator's RTLMeter at a pinned commit, each file checked by SHA-256, with the licences of each design read and recorded before it is used ([RTLMeter proposal](notes/rtlmeter-proposal.md)). Stage 1 is XuanTie-C906, XuanTie-C910 and VeeR-EL2; stage 2 adds OpenTitan, VeeR-EH1, VeeR-EH2, XuanTie-E902 and XuanTie-E906; stage 3 adds XiangShan `mini-chisel6` and Vortex `mini`, whose C++ files the simulators call through DPI-C ([stage 3 proposal](notes/rtlmeter-stage3-proposal.md), approved on 2026-12-12). W4 runs no CoreMark and reports no Dhrystone figure, only the simulators' seconds and memory.
 
 ## Layout
@@ -65,19 +67,34 @@ Other open-source simulators may be added by a proposal; which others run enough
 ## Milestones
 
 - M0, the proposal: the layout, the formats of the lock file and of the results, the interface of an adapter, the rules (CONTRIBUTING, AGENTS), a check of the documents, and what moves from kirimasim and how. Written as `docs/notes/m0-proposal.md` with its Japanese version, and approved on 2026-12-07.
-- M1, the first harness: kirimasim, Icarus Verilog and Verilator on W1. CI on Ubuntu and macOS runs every workload once on every simulator and checks that they agree. The first sessions are measured on macOS arm64 and on x86-64 Linux.
-- M2, the processor: W2 once Ibex's licence is read, and Lyra on Linux; M2c adds Xezim on W1 and W2 ([proposal](notes/xezim-proposal.md), approved on 2026-12-12).
+- M1, the first harness: kirimasim, Icarus Verilog and Verilator on W1. CI on Ubuntu and macOS runs every workload once on every simulator and checks that they agree. The first sessions are measured on macOS arm64 and on x86-64 Linux, and `docs/METHOD.md` (M0, P1) is written with them.
+- M2, the processor: W2 with Ibex, and Lyra on Linux; M2c adds Xezim on W1 and W2 ([proposal](notes/xezim-proposal.md), approved on 2026-12-12).
 - M3, the reports: figures in English and Japanese, and the trend over kirimasim's releases.
 - M4, the move: kirimasim's README and BENCHMARKS.md link here for comparisons with other simulators, and kirimasim's table of revisions run together gets the row of this repository.
 - M5, the larger processors: W4 from RTLMeter, stage by stage ([proposal](notes/rtlmeter-proposal.md), approved on 2026-12-12). It does not wait for M3 or M4.
+- M6, UVM: W3, stage by stage ([proposal](notes/uvm-proposal.md), not approved yet). It does not wait for M3 or M4.
 
-![Milestones. M0 is approved. M1 is in progress: the implementation is in place, and the first CI run and the first session are next. M2 is the processor, which waits for Ibex's licence and runs Lyra on Linux. M3 is the reports, and M4 is the move of the comparisons from kirimasim.](diagrams/milestones.svg)
+| Milestone | State on 2026-12-24 | Done when |
+| --- | --- | --- |
+| M0 | Done | The proposal is approved |
+| M1 | The runner and CI are in place; no session is measured, and `docs/METHOD.md` is not written | A W1 session from each of the two platforms is on `main`, with `docs/METHOD.md` |
+| M2 | The runner and CI are in place. The first session was lost, and its rerun is approved but not recorded here | A W2 session with every simulator that passes the check is on `main` |
+| M3 | Not started; it needs sessions | The figures are generated from two or more sessions |
+| M4 | Not started; it needs M3 | kirimasim's pages link here, and no comparison is kept in two places |
+| M5 | Stages 1 to 3 pass CI on Ubuntu; no session is measured | A W4 session is on `main` |
+| M6 | Proposed | A W3 session of stage 1 is on `main` |
+
+The review proposes the order (R9): the first W1 session comes before any other new simulator or design, and the code of M6 may be written beside it.
+
+![Milestones on 2026-12-24. M0 is done. M1, M2 and M5 have their runners in place and wait for their first sessions. M3, the reports, and M4, the move of the comparisons from kirimasim, need those sessions. M6, UVM, is proposed.](diagrams/milestones.svg)
 
 ## Approvals this plan needs
 
-The maintainer decides: this plan; the licence (Apache-2.0 WITH LLVM-exception is proposed, as in the rest of the series, and is in `LICENSE` now); the rules; each dependency; the formats of files; the list of simulators and of workloads; and what moves from kirimasim.
+The maintainer decides: this plan; the licence (Apache-2.0 WITH LLVM-exception is proposed, as in the rest of the series, and is in `LICENSE` now); the rules; each dependency; the formats of files; the list of simulators and of workloads; the UVM library and its version; and what moves from kirimasim. Waiting now: R1 to R9 of the [review](notes/plan-review-2026-12-24.md) and U1 to U8 of the [UVM proposal](notes/uvm-proposal.md).
 
 ## Open points
 
 - Whether the reports are also published on GitHub Pages.
 - Which machines make the reference sessions, described by CPU model and OS only.
+- Whether later workloads measure the cost of a feature, each simulator against itself without it: waveform files, code coverage, assertions, and gate-level timing with SDF. Regressions turn some of these on, and no workload here measures what they cost.
+- Whether a session also measures several runs at the same time, as a regression makes them. One run alone does not show what a shared cache and memory cost.

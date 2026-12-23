@@ -6,7 +6,7 @@ These rules were written on 2026-12-07 as a start, from those of kirimasim-regre
 
 ## What we accept for now
 
-kirimasim-bench is at the planning stage: it has the [plan](docs/PLAN.md) and no code yet. For now it accepts issues: questions about the plan, proposals of simulators or workloads, and reports of a measurement that looks wrong. Pull requests are not accepted; collaborators push to `main`.
+kirimasim-bench has its [plan](docs/PLAN.md), its runners and three of its workloads, and no result yet. For now it accepts issues: questions about the plan, proposals of simulators or workloads, and reports of a measurement that looks wrong. Pull requests are not accepted; collaborators push to `main`.
 
 In an issue, do not paste the output of a commercial simulator, the text, figures or example code of IEEE 1800, code written by others, or confidential information of an employer. Cite clause numbers, describe things in your own words, and write your own small examples.
 
