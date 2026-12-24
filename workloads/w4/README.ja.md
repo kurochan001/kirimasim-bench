@@ -38,7 +38,7 @@
 
 XiangShan の C++ のコードは、8 GB のアドレス空間を一度に求めます。その機械はこれを拒んだので、メモリを予約せずに求める小さなライブラリを挟んで動かしました。
 
-表は固定した版のものです。その日は、Icarus Verilog と Lyra は動かしていません。
+表は固定した版のものです。同じ日に、Icarus Verilog も含めて、Ubuntu の CI がこの版で通りました。Lyra では、W4 をまだ動かしていません。
 
 | 設計 | kirimasim | Icarus Verilog | Verilator | Xezim |
 | --- | --- | --- | --- | --- |

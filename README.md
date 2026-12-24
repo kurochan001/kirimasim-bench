@@ -12,7 +12,7 @@ As of 2026-12-24 the runners and the checks of W1, W2 and W4 are in place, and n
 | --- | --- | --- | --- |
 | W1 | 28 small designs | CI: kirimasim and Icarus run all 28, Verilator and Lyra 25, and Xezim 27; the rest are recorded skips. Lyra runs on Ubuntu only, the others on macOS too | Not yet |
 | W2 | Ibex, with the cases `ibex_sort` and `ibex_coremark` ([README](workloads/w2/README.md)) | CI on Ubuntu: kirimasim, Icarus, Verilator and Xezim. Lyra passed before the testbench was fixed on 2026-12-12 ([record](docs/notes/m2b-wsl2-lyra-result.md)), and its check runs again on the maintainer's machine | Not yet: the first session was lost to a restart, and is run again by the [rerun proposal](docs/notes/m2b-rerun-proposal.md) |
-| W3 | 7 UVM cases with Accellera UVM 2020.3.2 ([README](workloads/w3/README.md)) | Written on 2026-12-24. CI on Ubuntu runs kirimasim, Verilator, Xezim and Lyra; its first run is still to come | Not yet |
+| W3 | 7 UVM cases with Accellera UVM 2020.3.2 ([README](workloads/w3/README.md)) | CI on Ubuntu: kirimasim, Verilator, Xezim and Lyra run all 7. Icarus is skipped, with the reason recorded | Not yet |
 | W4 | 10 processor designs from Verilator's RTLMeter ([README](workloads/w4/README.md)) | CI on Ubuntu: kirimasim, Icarus, Verilator and Xezim, with recorded skips. Lyra has not run them | Not yet: the [trial of 2026-12-13](docs/notes/w4-full-count-trial-2026-12-13.md) gives reference values, not results |
 
 CoreMark is a trademark of EEMBC. The case `ibex_coremark` ([proposal](docs/notes/coremark-proposal.md)) runs its core files unchanged with a port of our own, and reports the seconds of simulators, never a CoreMark score.

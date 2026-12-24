@@ -55,8 +55,9 @@ On 2026-12-24, on x86-64 Linux, outside CI and with UVM 2020.3.1, because that m
 - kirimasim, its saved mode and Xezim 0.11.8 printed the listed lines of the same cases for a count of 1 and for the smaller count.
 - `uvm_rand` ended with every constraint met on all of them, with a count of 1 and of 1,000.
 
+The first run of CI on the same day used UVM 2020.3.2 on Ubuntu with a count of 1. kirimasim, its saved mode, Verilator, Xezim and Lyra printed the listed line of every case.
+
 ## Not confirmed
 
-- The cases with UVM 2020.3.2. The first run of CI will show it.
-- Lyra on any case. Its job in CI will show it.
+- The lines for the larger and the smaller count with UVM 2020.3.2, and on Lyra. `--record` shows them.
 - Whether the counts fit the maintainer's machines. The first session will show it.

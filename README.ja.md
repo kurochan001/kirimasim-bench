@@ -12,7 +12,7 @@ kirimasim-bench は、オープンソースの SystemVerilog シミュレータ�
 | --- | --- | --- | --- |
 | W1 | 小さな設計 28 | CI で、kirimasim と Icarus は 28 すべて、Verilator と Lyra は 25、Xezim は 27 を動かす。残りは理由付きの skip。Lyra は Ubuntu だけ、ほかは macOS でも動かす | まだ |
 | W2 | Ibex。ケースは `ibex_sort` と `ibex_coremark`（[README](workloads/w2/README.ja.md)） | Ubuntu の CI で kirimasim、Icarus、Verilator、Xezim。Lyra は 2026-12-12 にテストベンチを直す前に通っており（[記録](docs/notes/m2b-wsl2-lyra-result.ja.md)）、保守者の機械で確認をやり直す | まだ。最初の計測は再起動で失われ、[やり直しの提案](docs/notes/m2b-rerun-proposal.ja.md)に従って動かし直す |
-| W3 | Accellera UVM 2020.3.2 を使う UVM のケース 7（[README](workloads/w3/README.ja.md)） | 2026-12-24 に作成。Ubuntu の CI で kirimasim、Verilator、Xezim、Lyra を動かす。その最初の実行はこれから | まだ |
+| W3 | Accellera UVM 2020.3.2 を使う UVM のケース 7（[README](workloads/w3/README.ja.md)） | Ubuntu の CI で、kirimasim、Verilator、Xezim、Lyra は 7 つすべてを動かす。Icarus は理由付きの skip | まだ |
 | W4 | Verilator の RTLMeter のプロセッサ 10 設計（[README](workloads/w4/README.ja.md)） | Ubuntu の CI で kirimasim、Icarus、Verilator、Xezim。理由付きの skip がある。Lyra ではまだ動かしていない | まだ。[2026-12-13 の試行](docs/notes/w4-full-count-trial-2026-12-13.ja.md)は参考値で、結果ではない |
 
 CoreMark は EEMBC の商標です。ケース `ibex_coremark`（[提案](docs/notes/coremark-proposal.ja.md)）は本体ファイルを変えずに自前の移植で動かし、シミュレータの秒数だけを示し、CoreMark のスコアは示しません。

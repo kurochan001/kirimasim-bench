@@ -38,7 +38,7 @@ The pins moved to kirimasim 0.7.1 and Xezim 0.11.8 on 2026-12-24. The checks of 
 
 XiangShan's C++ code asks for 8 GB of address space at once, which that machine refused, so there it ran with a small library that asks without reserving the memory.
 
-The table shows the pinned versions. Icarus Verilog and Lyra were not run that day.
+The table shows the pinned versions. CI passed on Ubuntu with them on the same day, Icarus Verilog included. Lyra has not run W4.
 
 | Design | kirimasim | Icarus Verilog | Verilator | Xezim |
 | --- | --- | --- | --- | --- |
