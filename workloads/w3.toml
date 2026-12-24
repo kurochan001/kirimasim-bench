@@ -1,0 +1,85 @@
+# The UVM cases of W3 (docs/notes/uvm-proposal.md, stage 1, approved on
+# 2026-12-24). The testbench is ours; the library is fetched and checked by
+# simulators/lock.toml. The stimulus comes from a generator in the testbench,
+# so that every simulator does the same work and prints the same line; only
+# uvm_rand calls randomize, and it has a table of its own.
+#
+# "count" is for the modes that do not compile the design, and "count_fast"
+# for those that do (docs/METHOD.md). The counts are a first choice, made
+# without a timed session; a session that shows "too short" changes them.
+
+schema = 1
+kind = "uvm"
+library = "uvm"
+testbench = "workloads/w3/uvm_cases.sv"
+testbench_sha256 = "696a7c67d6f9ddaba7bddd4ea9cf96ac6695927550e7f4b4272464b773a1ae1f"
+top = "uvm_cases"
+timescale = "1ns/1ps"
+defines = ["UVM_NO_DPI"]
+
+[[skip]]
+simulator = "icarus"
+reason = "Icarus Verilog 13.0 compiled none of the UVM tests of kirimasim-uvm-tests"
+
+[[cases]]
+name = "uvm_empty"
+expected_small = "uvm_empty n=1 errors=0"
+
+[[cases]]
+name = "uvm_bus"
+unit = "transfers"
+per = 1000
+count = 5000
+expected = "uvm_bus n=5000 seen=5000 bad=0 hash=05e61961 time=100040000 errors=0"
+count_fast = 100000
+expected_fast = "uvm_bus n=100000 seen=100000 bad=0 hash=ee82c59d time=2000040000 errors=0"
+expected_small = "uvm_bus n=1 seen=1 bad=0 hash=4d834169 time=60000 errors=0"
+
+[[cases]]
+name = "uvm_ral"
+unit = "register accesses"
+per = 1000
+count = 3000
+expected = "uvm_ral n=3000 seen=3000 bad=0 hash=b96bde39 time=60040000 errors=0"
+count_fast = 50000
+expected_fast = "uvm_ral n=50000 seen=50000 bad=0 hash=a60e9866 time=1000040000 errors=0"
+expected_small = "uvm_ral n=1 seen=1 bad=0 hash=595807cf time=60000 errors=0"
+
+[[cases]]
+name = "uvm_config"
+unit = "lookups"
+per = 1000
+count = 10000
+expected = "uvm_config n=10000 hash=798b3228 errors=0"
+count_fast = 500000
+expected_fast = "uvm_config n=500000 hash=239e4043 errors=0"
+expected_small = "uvm_config n=1 hash=9e3779da errors=0"
+
+[[cases]]
+name = "uvm_objects"
+unit = "rounds"
+per = 1000
+count = 3000
+expected = "uvm_objects n=3000 hash=5cc299fe errors=0"
+count_fast = 250000
+expected_fast = "uvm_objects n=250000 hash=69f9901d errors=0"
+expected_small = "uvm_objects n=1 hash=823eebd3 errors=0"
+
+[[cases]]
+name = "uvm_reports"
+unit = "messages"
+per = 1000
+count = 200000
+expected = "uvm_reports n=200000 printed=20000 errors=0"
+count_fast = 3000000
+expected_fast = "uvm_reports n=3000000 printed=300000 errors=0"
+expected_small = "uvm_reports n=1 printed=0 errors=0"
+
+[[cases]]
+name = "uvm_rand"
+table = "randomize"
+unit = "calls"
+per = 1000
+count = 1000
+expected = "uvm_rand n=1000 met=1000 errors=0"
+expected_small = "uvm_rand n=1 met=1 errors=0"
