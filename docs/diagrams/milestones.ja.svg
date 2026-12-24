@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xml:lang="ja" role="img" aria-labelledby="title desc" width="800" height="300" viewBox="0 0 800 300">
   <title id="title">マイルストーンと、それぞれが待つもの</title>
-  <desc id="desc">2026-12-24 の状態。M0 は完了。M1、M2、M5 は実行ツールがそろい、最初の計測を待つ。報告の M3 と、比較を kirimasim から移す M4 には、その計測が要る。UVM の M6 は提案中。M5 と M6 は M1 の実行ツールの上に作る。</desc>
+  <desc id="desc">2026-12-24 の状態。M0 は完了。M1、M2、M5、M6 は実行ツールがそろい、最初の計測を待つ。報告の M3 と、比較を kirimasim から移す M4 には、その計測が要る。M5 と M6 は M1 の実行ツールの上に作る。</desc>
   <defs>
     <style>
       text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; fill: #203649; }
@@ -43,10 +43,10 @@
   <text x="186" y="198" class="heading">M5</text>
   <text x="186" y="222" class="small">より大きなプロセッサ</text>
   <text x="186" y="243" class="small">次は最初の計測</text>
-  <rect x="358" y="172" width="164" height="84" rx="8" fill="#e7f2f8" stroke="#84aabc"/>
+  <rect x="358" y="172" width="164" height="84" rx="8" fill="#fbf5e4" stroke="#cdb572"/>
   <text x="370" y="198" class="heading">M6</text>
   <text x="370" y="222" class="small">UVM</text>
-  <text x="370" y="243" class="small">提案中</text>
+  <text x="370" y="243" class="small">次は最初の計測</text>
   <path d="M230 142v30" class="arrow"/>
   <path d="M290 142v15h150v15" class="arrow"/>
   <text x="20" y="284" class="small">緑：完了。黄：実行ツールはあり、計測はまだ。青：始めていない。</text>

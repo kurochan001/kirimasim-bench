@@ -113,3 +113,19 @@ M3 will want one number for a table. Until it proposes another rule, the review 
 - How the memory of child processes is best read on Linux, and whether that works under WSL2.
 - Whether the work of W2 and W4 is the same for each unit at both counts of R3. The cycle counts at the two counts will show it.
 - Whether the W2 rerun has started on the WSL2 machine. Nothing newer than 2026-12-12 is on the branch.
+
+## Decisions of 2026-12-24
+
+The maintainer approved every recommended choice on 2026-12-24: A of R1 to R9. The rules for a figure that sums up a table stay suggestions for M3.
+
+What the implementation settled, within those choices:
+
+| Point | What was settled |
+| --- | --- |
+| R1 | The modes are tables of `simulators/lock.toml`. `--mode all` runs every mode, and without `--mode` a runner uses the one with each tool's name. Verilator with several threads has 4 of them, on W2 and W4 only, because the designs of W1 are small. kirimasim's native modes compile in their first run, which counts as their build |
+| R2 | Lyra prints no version, so a session records its SHA-256 and says that the version is not confirmed. `--any-version` measures another version and says so in the results |
+| R3 | W1 has new counts for both kinds of simulator, and W2 and W4 a smaller one for those that do not compile the design. The counts come from single runs, not from a session. A session that shows "too short" changes them |
+| R4 | A session waits up to 10 minutes after a build until the load falls under the limit, because the build itself raises it |
+| R5 | Without `--core`, the runner takes the core with the highest frequency that is not core 0. Runs with several threads are not fixed |
+| R7 | kirimasim v0.7.1, Xezim 0.11.8 and Lyra `b36e07b9f1e0`. CI and sessions use the binary of kirimasim's release, as P6 of the [M0 proposal](m0-proposal.md) planned for the time when there is one |
+| R8 | A run of the computed table has the smaller count of the case for every simulator, so that its columns compare |

@@ -112,3 +112,13 @@ Recommended: approve stage 1 now, and decide stages 2 and 3 after its first sess
 - How long Verilator needs to compile the library on GitHub's runners, and how much memory. The first CI run will show it.
 - The memory of `uvm_rand` on Verilator. The program starts the solver z3 as a child process, which the runner does not count today (R8).
 - Whether the cost of one unit is the same at every count. Two counts on one simulator will show it.
+
+## Decisions of 2026-12-24
+
+The maintainer approved every recommended choice on 2026-12-24: A of U1 to U6, U7 as written, and stage 1 of U8. Stages 2 and 3 are decided after the first session of stage 1.
+
+What the implementation settled, within those choices:
+
+- The testbench lets one nanosecond pass after every hundredth unit in the four cases that have nothing to wait for. Without it, kirimasim 0.7.1 stops `uvm_config` at its limit of instructions in one time step, between 10,000 and 50,000 lookups.
+- The counts of U7 are a first choice from single runs on another machine than the maintainer's. The first session shows whether they fit.
+- `uvm_rand` on Verilator needs the program z3, which CI installs from Ubuntu's packages.

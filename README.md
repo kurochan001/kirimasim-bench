@@ -6,13 +6,13 @@ kirimasim-bench compares the speed and memory use of open-source SystemVerilog s
 
 ## Status
 
-As of 2026-12-24 the runners and the checks of W1, W2 and W4 are in place, and no result is committed yet. Until the first results, the comparisons are in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md). The whole plan was [reviewed on 2026-12-24](docs/notes/plan-review-2026-12-24.md); the first W1 session comes next.
+As of 2026-12-24 the runners and the checks of W1, W2 and W4 are in place, and no result is committed yet. Until the first results, the comparisons are in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md). The whole plan was [reviewed on 2026-12-24](docs/notes/plan-review-2026-12-24.md), and the runners follow its decisions. The [first W1 sessions](docs/notes/w1-first-session.md) come next.
 
 | Workload | Designs | Checked with a count of 1 | Measured |
 | --- | --- | --- | --- |
 | W1 | 28 small designs | CI: kirimasim and Icarus run all 28, Verilator and Lyra 25, and Xezim 27; the rest are recorded skips. Lyra runs on Ubuntu only, the others on macOS too | Not yet |
 | W2 | Ibex, with the cases `ibex_sort` and `ibex_coremark` ([README](workloads/w2/README.md)) | CI on Ubuntu: kirimasim, Icarus, Verilator and Xezim. Lyra passed before the testbench was fixed on 2026-12-12 ([record](docs/notes/m2b-wsl2-lyra-result.md)), and its check runs again on the maintainer's machine | Not yet: the first session was lost to a restart, and is run again by the [rerun proposal](docs/notes/m2b-rerun-proposal.md) |
-| W3 | UVM testbenches ([proposal](docs/notes/uvm-proposal.md)) | Proposed on 2026-12-24 | Not yet |
+| W3 | 7 UVM cases with Accellera UVM 2020.3.2 ([README](workloads/w3/README.md)) | Written on 2026-12-24. CI on Ubuntu runs kirimasim, Verilator, Xezim and Lyra; its first run is still to come | Not yet |
 | W4 | 10 processor designs from Verilator's RTLMeter ([README](workloads/w4/README.md)) | CI on Ubuntu: kirimasim, Icarus, Verilator and Xezim, with recorded skips. Lyra has not run them | Not yet: the [trial of 2026-12-13](docs/notes/w4-full-count-trial-2026-12-13.md) gives reference values, not results |
 
 CoreMark is a trademark of EEMBC. The case `ibex_coremark` ([proposal](docs/notes/coremark-proposal.md)) runs its core files unchanged with a port of our own, and reports the seconds of simulators, never a CoreMark score.
@@ -33,16 +33,18 @@ CI and a session do different work:
 | Where | What it does | Keeps timing |
 | --- | --- | --- |
 | CI, GitHub's runners | Builds the pinned simulators, runs each case once with `+n=1`, and checks the `expected_small` line | No |
-| A session, the maintainer's machine | Runs a warm-up, then the count and 1 several times, and writes `results.json` and `summary.md` | Yes |
+| A session, the maintainer's machine | Runs a warm-up, then 1 and the count several times, and writes `results.json` and `summary.md` | Yes |
 
 ## Documents
 
 - [Plan](docs/PLAN.md): purpose, principles, simulators, workloads, milestones and open points.
+- [Method](docs/METHOD.md): how a session measures, and what its tables show.
 - [User manual](docs/USER_MANUAL.md): how to run a session and commit its results.
 - [W2 workload](workloads/w2/README.md): the Ibex firmware, the CoreMark port, the testbench and the runner.
+- [W3 workload](workloads/w3/README.md): the UVM cases, the library and the runner.
 - [W4 workload](workloads/w4/README.md): the designs from RTLMeter, their lists, the cycle counter and the runner.
 - [Results](results/README.md): how measured sessions are stored and marked.
-- [Review of the plan](docs/notes/plan-review-2026-12-24.md) and [UVM proposal](docs/notes/uvm-proposal.md): written on 2026-12-24, waiting for the maintainer's decision.
+- [Review of the plan](docs/notes/plan-review-2026-12-24.md) and [UVM proposal](docs/notes/uvm-proposal.md): written and approved on 2026-12-24.
 - [M0 proposal](docs/notes/m0-proposal.md): the choices for the formats, the runner, the workloads and CI, approved on 2026-12-07.
 - [Handoff to opencode](docs/notes/opencode-handoff-2026-12-07.md): what to do next; the [first handoff](docs/notes/claude-code-handoff-2026-12-07.md) gives the background.
 - [Contributing](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md).

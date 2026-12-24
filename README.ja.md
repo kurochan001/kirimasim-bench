@@ -6,13 +6,13 @@ kirimasim-bench は、オープンソースの SystemVerilog シミュレータ�
 
 ## 状態
 
-2026-12-24 の時点で、W1、W2、W4 の実行ツールと検査がそろっています。コミット済みの結果はまだありません。最初の結果が出るまで、比較は kirimasim の [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md) にあります。[2026-12-24 に計画全体をレビュー](docs/notes/plan-review-2026-12-24.ja.md)しました。次は W1 の最初の計測です。
+2026-12-24 の時点で、W1、W2、W4 の実行ツールと検査がそろっています。コミット済みの結果はまだありません。最初の結果が出るまで、比較は kirimasim の [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md) にあります。[2026-12-24 に計画全体をレビュー](docs/notes/plan-review-2026-12-24.ja.md)し、実行ツールをその決定に合わせました。次は [W1 の最初の計測](docs/notes/w1-first-session.ja.md)です。
 
 | ワークロード | 設計 | 仕事の量 1 での確認 | 計測 |
 | --- | --- | --- | --- |
 | W1 | 小さな設計 28 | CI で、kirimasim と Icarus は 28 すべて、Verilator と Lyra は 25、Xezim は 27 を動かす。残りは理由付きの skip。Lyra は Ubuntu だけ、ほかは macOS でも動かす | まだ |
 | W2 | Ibex。ケースは `ibex_sort` と `ibex_coremark`（[README](workloads/w2/README.ja.md)） | Ubuntu の CI で kirimasim、Icarus、Verilator、Xezim。Lyra は 2026-12-12 にテストベンチを直す前に通っており（[記録](docs/notes/m2b-wsl2-lyra-result.ja.md)）、保守者の機械で確認をやり直す | まだ。最初の計測は再起動で失われ、[やり直しの提案](docs/notes/m2b-rerun-proposal.ja.md)に従って動かし直す |
-| W3 | UVM のテストベンチ（[提案](docs/notes/uvm-proposal.ja.md)） | 2026-12-24 に提案 | まだ |
+| W3 | Accellera UVM 2020.3.2 を使う UVM のケース 7（[README](workloads/w3/README.ja.md)） | 2026-12-24 に作成。Ubuntu の CI で kirimasim、Verilator、Xezim、Lyra を動かす。その最初の実行はこれから | まだ |
 | W4 | Verilator の RTLMeter のプロセッサ 10 設計（[README](workloads/w4/README.ja.md)） | Ubuntu の CI で kirimasim、Icarus、Verilator、Xezim。理由付きの skip がある。Lyra ではまだ動かしていない | まだ。[2026-12-13 の試行](docs/notes/w4-full-count-trial-2026-12-13.ja.md)は参考値で、結果ではない |
 
 CoreMark は EEMBC の商標です。ケース `ibex_coremark`（[提案](docs/notes/coremark-proposal.ja.md)）は本体ファイルを変えずに自前の移植で動かし、シミュレータの秒数だけを示し、CoreMark のスコアは示しません。
@@ -33,16 +33,18 @@ CI と計測は別の仕事をします。
 | どこで | 何をするか | 時間を残すか |
 | --- | --- | --- |
 | CI、GitHub のランナー | 固定したシミュレータをビルドし、各ケースを `+n=1` で一度ずつ動かし、`expected_small` の行を確かめる | いいえ |
-| 計測、保守者の機械 | ウォームアップのあと、その量と 1 で数回ずつ動かし、`results.json` と `summary.md` を書く | はい |
+| 計測、保守者の機械 | ウォームアップのあと、量 1 と全部の量で数回ずつ動かし、`results.json` と `summary.md` を書く | はい |
 
 ## 文書
 
 - [計画](docs/PLAN.ja.md)：目的、原則、シミュレータ、ワークロード、マイルストーン、検討事項。
+- [方法](docs/METHOD.ja.md)：計測がどう測り、表が何を示すか。
 - [ユーザーマニュアル](docs/USER_MANUAL.ja.md)：計測を行い、その結果をコミットする手順。
 - [W2 のワークロード](workloads/w2/README.ja.md)：Ibex のファームウェア、CoreMark の移植、テストベンチ、実行ツール。
+- [W3 のワークロード](workloads/w3/README.ja.md)：UVM のケース、ライブラリ、実行ツール。
 - [W4 のワークロード](workloads/w4/README.ja.md)：RTLMeter の設計、その一覧、サイクルの計数器、実行ツール。
 - [結果](results/README.ja.md)：計測したセッションの保存と、誤った計測の印の付け方。
-- [計画のレビュー](docs/notes/plan-review-2026-12-24.ja.md)と [UVM の提案](docs/notes/uvm-proposal.ja.md)：2026-12-24 に書き、保守者の判断を待っています。
+- [計画のレビュー](docs/notes/plan-review-2026-12-24.ja.md)と [UVM の提案](docs/notes/uvm-proposal.ja.md)：2026-12-24 に書き、同じ日に承認されました。
 - [M0 の提案](docs/notes/m0-proposal.ja.md)：形式、実行ツール、ワークロード、CI の選択肢。2026-12-07 に承認。
 - [opencode へのハンドオフ](docs/notes/opencode-handoff-2026-12-07.ja.md)：次にすること。経緯は[最初のハンドオフ](docs/notes/claude-code-handoff-2026-12-07.ja.md)にあります。
 - [参加の規則](CONTRIBUTING.ja.md)、[行動規範](CODE_OF_CONDUCT.ja.md)、[セキュリティポリシー](SECURITY.ja.md)。
