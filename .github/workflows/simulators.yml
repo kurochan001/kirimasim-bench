@@ -17,29 +17,34 @@ on:
       - tools/local_ci.py
       - tools/build_w2.py
       - tools/run_w2.py
+      - tools/run_w3.py
       - tools/run_w4.py
       - workloads/w1.toml
       - workloads/w2.toml
       - workloads/w2-coremark.toml
       - workloads/w2/**
+      - workloads/w3.toml
+      - workloads/w3/**
       - workloads/w4/**
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   check:
-    name: ${{ matrix.os }}${{ matrix.part == 'w4' && ' (W4)' || matrix.part == 'w4-cpp' && ' (W4 stage 3)' || '' }}
+    name: ${{ matrix.os }}${{ matrix.part == 'w3' && ' (W3)' || matrix.part == 'w4' && ' (W4)' || matrix.part == 'w4-cpp' && ' (W4 stage 3)' || '' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        # W4 has two legs of their own on Ubuntu, so that W1 and W2, the W4
-        # designs of stages 1 and 2, and those of stage 3, whose testbenches
-        # call C++ files, each fit the limit of 120 minutes.
+        # W3 and W4 have legs of their own on Ubuntu, so that W1 and W2, the
+        # UVM cases, the W4 designs of stages 1 and 2, and those of stage 3,
+        # whose testbenches call C++ files, each fit the limit of 120 minutes.
         include:
           - os: ubuntu-24.04
             part: w1-w2
+          - os: ubuntu-24.04
+            part: w3
           - os: ubuntu-24.04
             part: w4
           - os: ubuntu-24.04
@@ -60,6 +65,12 @@ jobs:
           for name, tool in lock["tools"].items():
               print(f"{name}_repository={tool['repository']}")
               print(f"{name}_commit={tool['commit']}")
+          platform = "macos-arm64" if "${{ runner.os }}" == "macOS" else "linux-x86_64"
+          kirimasim = lock["tools"]["kirimasim"]
+          archive = kirimasim["archives"][platform]
+          releases = kirimasim["repository"].removesuffix(".git") + "/releases/download"
+          print(f"kirimasim_url={releases}/{kirimasim['tag']}/{archive['file']}")
+          print(f"kirimasim_sha256={archive['sha256']}")
           PY
       - name: Install the build tools
         run: |
@@ -78,7 +89,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/tools
-          key: simulators-v2-${{ matrix.os }}-${{ hashFiles('simulators/lock.toml') }}
+          key: simulators-v3-${{ matrix.os }}-${{ hashFiles('simulators/lock.toml') }}
       - name: Build Icarus Verilog
         env:
           REPOSITORY: ${{ steps.pins.outputs.icarus_repository }}
@@ -119,32 +130,30 @@ jobs:
           ./configure --prefix="$prefix"
           make -j"$(getconf _NPROCESSORS_ONLN)"
           make install
-      - name: Build kirimasim
+      # The binary of the pinned release, checked by the SHA-256 of the lock file.
+      - name: Fetch kirimasim
         env:
-          REPOSITORY: ${{ steps.pins.outputs.kirimasim_repository }}
-          COMMIT: ${{ steps.pins.outputs.kirimasim_commit }}
+          URL: ${{ steps.pins.outputs.kirimasim_url }}
+          SHA256: ${{ steps.pins.outputs.kirimasim_sha256 }}
         run: |
           set -euo pipefail
-          binary="$RUNNER_TEMP/tools/bin/kirimasim"
-          if [ -x "$binary" ]; then exit 0; fi
-          src="$RUNNER_TEMP/src/kirimasim"
-          rm -rf "$src"
-          git init -q "$src"
-          git -C "$src" remote add origin "$REPOSITORY"
-          git -C "$src" fetch -q --depth 1 origin "$COMMIT"
-          git -C "$src" checkout -q FETCH_HEAD
-          cd "$src"
-          cmake --preset release
-          cmake --build --preset release
-          mkdir -p "$(dirname "$binary")"
-          cp build/release/src/driver/kirimasim "$binary"
+          prefix="$RUNNER_TEMP/tools/kirimasim"
+          if [ -x "$prefix/bin/kirimasim" ]; then exit 0; fi
+          archive="$RUNNER_TEMP/kirimasim.tar.gz"
+          curl -sSfL --retry 3 -o "$archive" "$URL"
+          python -c 'import hashlib, sys; sys.exit(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest() != sys.argv[2])' \
+            "$archive" "$SHA256"
+          mkdir -p "$prefix"
+          tar -xzf "$archive" -C "$prefix" --strip-components 1
+          "$prefix/bin/kirimasim" --version
       - name: Check every case once
         if: matrix.part == 'w1-w2'
         run: |
           python tools/run_session.py \
-            --exe "kirimasim=$RUNNER_TEMP/tools/bin/kirimasim" \
+            --exe "kirimasim=$RUNNER_TEMP/tools/kirimasim/bin/kirimasim" \
             --exe "icarus=$RUNNER_TEMP/tools/iverilog/bin/iverilog" \
             --exe "verilator=$RUNNER_TEMP/tools/verilator/bin/verilator" \
+            --mode kirimasim kirimasim-native kirimasim-native-2state icarus verilator \
             --check
       - name: Check W2 once
         if: runner.os == 'Linux' && matrix.part == 'w1-w2'
@@ -152,11 +161,27 @@ jobs:
           sudo apt-get install -y --no-install-recommends gcc-riscv64-unknown-elf
           for config in workloads/w2.toml workloads/w2-coremark.toml; do
             python tools/run_w2.py --config "$config" \
-              --exe "kirimasim=$RUNNER_TEMP/tools/bin/kirimasim" \
+              --exe "kirimasim=$RUNNER_TEMP/tools/kirimasim/bin/kirimasim" \
               --exe "icarus=$RUNNER_TEMP/tools/iverilog/bin/iverilog" \
               --exe "verilator=$RUNNER_TEMP/tools/verilator/bin/verilator" \
               --check
           done
+      # The UVM library that the lock file pins, and the cases of W3
+      # (docs/notes/uvm-proposal.md); uvm_rand needs z3 on Verilator.
+      - name: Cache the UVM library
+        if: matrix.part == 'w3'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/uvm
+          key: uvm-${{ hashFiles('simulators/lock.toml') }}
+      - name: Check W3 once
+        if: matrix.part == 'w3'
+        run: |
+          sudo apt-get install -y --no-install-recommends z3
+          python tools/run_w3.py --mode kirimasim kirimasim-saved verilator \
+            --exe "kirimasim=$RUNNER_TEMP/tools/kirimasim/bin/kirimasim" \
+            --exe "verilator=$RUNNER_TEMP/tools/verilator/bin/verilator" \
+            --check
       # The files of the W4 designs, fetched from RTLMeter and checked by SHA-256
       # (docs/notes/rtlmeter-proposal.md); the runner checks them again from the cache.
       - name: Cache the W4 designs
@@ -180,7 +205,7 @@ jobs:
             if [ "$part" = "$PART" ]; then lists+=(--list "$list"); fi
           done
           python tools/run_w4.py "${lists[@]}" \
-            --exe "kirimasim=$RUNNER_TEMP/tools/bin/kirimasim" \
+            --exe "kirimasim=$RUNNER_TEMP/tools/kirimasim/bin/kirimasim" \
             --exe "icarus=$RUNNER_TEMP/tools/iverilog/bin/iverilog" \
             --exe "verilator=$RUNNER_TEMP/tools/verilator/bin/verilator" \
             --timeout 3600 --check
@@ -225,10 +250,13 @@ jobs:
           git -C "$src" fetch -q --depth 1 origin "$COMMIT"
           git -C "$src" checkout -q FETCH_HEAD
           cd "$src"
-          bazel build //:lyra
+          bazel build -c opt //:lyra
       - name: Check every case once
         run: |
-          python tools/run_session.py --exe "lyra=$RUNNER_TEMP/src/lyra/bazel-bin/lyra" --check
+          python tools/run_session.py --exe "lyra=$RUNNER_TEMP/src/lyra/bazel-bin/lyra" --mode all --check
+      - name: Check W3 once
+        run: |
+          python tools/run_w3.py --exe "lyra=$RUNNER_TEMP/src/lyra/bazel-bin/lyra" --check
 
   # Xezim is built with Cargo from its pinned release and the Cargo.lock kept
   # beside the adapter, with a pinned Rust (docs/notes/xezim-proposal.md, M2c).
@@ -302,6 +330,10 @@ jobs:
           for config in workloads/w2.toml workloads/w2-coremark.toml; do
             python tools/run_w2.py --config "$config" --exe "xezim=$RUNNER_TEMP/tools/xezim/xezim" --check
           done
+      - name: Check W3 once
+        if: runner.os == 'Linux'
+        run: |
+          python tools/run_w3.py --exe "xezim=$RUNNER_TEMP/tools/xezim/xezim" --check
       # The files of the W4 designs, fetched from RTLMeter and checked by SHA-256
       # (docs/notes/rtlmeter-proposal.md); the runner checks them again from the cache.
       - name: Cache the W4 designs
