@@ -12,7 +12,13 @@ source_commit = "404977691e8496126a607dba4398b91b5a770326"
 source_prefix = "flow/designs/src/ibex"
 testbench = "workloads/w2/tb.sv"
 testbench_sha256 = "dc62342b38c222e3fb8fd024cbb9a7200a0b7216a5a9576f44c764c852d52b74"
+# A round is one sort and one CRC, 13,028 cycles. "count" is for the simulators
+# that compile the design, and "count_slow" for the others (docs/METHOD.md).
+unit = "rounds"
+per = 1000
 count = 1000
+count_slow = 100
+expected_slow = "ibex_sort n=100 crc=008ea04f sum=c2010250"
 cycles = 100000000
 image_base = 1048576
 image_origin = 1048704

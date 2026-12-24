@@ -34,6 +34,8 @@ class AdapterTests(unittest.TestCase):
         module = run_session.adapter("kirimasim")
         self.assertIsNone(module.build("kirimasim", DESIGN, WORK))
         self.assertEqual(module.command("kirimasim", DESIGN, WORK, 7), ["kirimasim", "bench/design.sv", "+n=7"])
+        self.assertEqual(module.command("kirimasim", DESIGN, WORK, 7, ["--tier=native"])[:2],
+                         ["kirimasim", "--tier=native"])
 
     def test_icarus_builds_then_runs_vvp(self):
         module = run_session.adapter("icarus")
@@ -44,12 +46,15 @@ class AdapterTests(unittest.TestCase):
     def test_verilator_builds_then_runs_the_program(self):
         module = run_session.adapter("verilator")
         self.assertIn("--binary", module.build("bin/verilator", DESIGN, WORK)[0])
+        self.assertIn("--threads", module.build("bin/verilator", DESIGN, WORK, ["--threads", "4"])[0])
+        self.assertEqual([p.name for p in module.programs("bin/verilator")], ["verilator", "verilator_bin"])
         self.assertEqual(module.command("bin/verilator", DESIGN, WORK, 7), ["/tmp/work/obj/Vbench", "+n=7"])
 
     def test_lyra_builds_then_runs_the_program(self):
         module = run_session.adapter("lyra")
         steps = module.build("bin/lyra", DESIGN, WORK)
         self.assertEqual(steps[0][:4], ["bin/lyra", "build", "--top", "design"])
+        self.assertEqual(module.build("bin/lyra", DESIGN, WORK, ["-O3"])[0][:3], ["bin/lyra", "build", "-O3"])
         self.assertEqual(module.command("bin/lyra", DESIGN, WORK, 7), ["/tmp/work/program", "+n=7"])
 
     def test_xezim_reads_the_design_each_run_without_its_cache(self):

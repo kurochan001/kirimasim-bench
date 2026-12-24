@@ -2,8 +2,8 @@
 # pinned commit. tools/w4_list.py writes this file from the design's
 # descriptor.yaml; it keeps the settings above [[origin]] that are ours
 # (the keys before descriptor_sha256, [[defines]], [[options]], [[skip]],
-# and the names and cycles_small of [[tests]]), and tools/check_lists.py
-# checks it.
+# and the names, cycles_small, count_slow and cycles_slow of [[tests]]), and
+# tools/check_lists.py checks it.
 
 schema = 1
 kind = "rtlmeter"
@@ -29,7 +29,7 @@ reason = "RTLMeter's copy runs on Verilator, which defines VERILATOR. ahb_sif.sv
 
 [[skip]]
 simulator = "kirimasim"
-reason = "The testbench reads the program with $readmemh into an associative array (tb_top.sv, line 418), which kirimasim 0.6.1 does not implement."
+reason = "The testbench reads the program with $readmemh into an associative array (tb_top.sv, line 418), which kirimasim 0.7.1 does not implement."
 
 [[skip]]
 simulator = "icarus"
@@ -56,6 +56,8 @@ name = "dhry"
 count = 38000
 expected_cycles = 11338857
 cycles_small = 13990
+count_slow = 1000
+cycles_slow = 312493
 files = [
   { path = "tests/dhry/program.hex", sha256 = "ed91fc0d3ecfbc2990047f5da343cec758ae2aadfe05bee4a4c8acb1e0003799" },
 ]

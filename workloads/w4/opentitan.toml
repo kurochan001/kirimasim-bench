@@ -2,8 +2,8 @@
 # pinned commit. tools/w4_list.py writes this file from the design's
 # descriptor.yaml; it keeps the settings above [[origin]] that are ours
 # (the keys before descriptor_sha256, [[defines]], [[options]], [[skip]],
-# and the names and cycles_small of [[tests]]), and tools/check_lists.py
-# checks it.
+# and the names, cycles_small, count_slow and cycles_slow of [[tests]]), and
+# tools/check_lists.py checks it.
 
 schema = 1
 kind = "rtlmeter"
@@ -29,7 +29,7 @@ reason = "RTLMeter's copy runs on Verilator, which defines VERILATOR. prim_asser
 
 [[skip]]
 simulator = "kirimasim"
-reason = "kirimasim 0.6.1 stops at chip_earlgrey_verilator.sv, line 596, where scanmode, an implicit net of one bit, is connected to the port scanmode_i of the enum type mubi4_t without a cast. With --compat=vcs, which W4 does not use, it stops instead at tlul_adapter_sram.sv, line 414, at a part-select whose lower bound calls the function prim_util_pkg::vbits, which it reports as not implemented."
+reason = "kirimasim 0.7.1 stops at chip_earlgrey_verilator.sv, line 596, where scanmode, an implicit net of one bit, is connected to the port scanmode_i of the enum type mubi4_t without a cast. With --compat=vcs, which W4 does not use, 0.6.1 stopped instead at tlul_adapter_sram.sv, line 414, at a part-select whose lower bound calls the function prim_util_pkg::vbits, which it reported as not implemented."
 
 [[skip]]
 simulator = "icarus"
@@ -37,7 +37,7 @@ reason = "Icarus Verilog reports a syntax error at an assignment pattern with me
 
 [[skip]]
 simulator = "xezim"
-reason = "Xezim 0.11.7 stops before the first cycle with \"array 'mem' dimension size must be greater than zero\", from an indexed part-select of zero width. Which instance it comes from is not confirmed."
+reason = "Xezim 0.11.8 stops with \"indexed part-select has zero width\". Which instance it comes from is not confirmed."
 
 [[origin]]
 repository = "https://github.com/lowRISC/opentitan.git"

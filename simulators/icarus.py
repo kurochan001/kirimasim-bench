@@ -18,12 +18,17 @@ DISPLAY = "Icarus Verilog"
 VERSION_OPTION = "-V"
 
 
-def build(exe: str, design, work) -> list[list[str]]:
-    return [[exe, "-g2012", "-o", str(Path(work) / "bench.vvp"), str(design)]]
+def build(exe: str, design, work, options=()) -> list[list[str]]:
+    return [[exe, "-g2012", *options, "-o", str(Path(work) / "bench.vvp"), str(design)]]
 
 
-def command(exe: str, design, work, n: int) -> list[str]:
+def command(exe: str, design, work, n: int, options=()) -> list[str]:
     return [str(Path(exe).with_name("vvp")), "-n", str(Path(work) / "bench.vvp"), f"+n={n}"]
+
+
+def programs(exe: str) -> list[Path]:
+    """The files whose SHA-256 a session records."""
+    return [Path(exe), Path(exe).with_name("vvp")]
 
 
 def result_line(stdout: str, name: str) -> str | None:

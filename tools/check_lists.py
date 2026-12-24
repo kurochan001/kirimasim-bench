@@ -2,18 +2,21 @@
 # Copyright (c) 2026 The kirimasim-bench Authors
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-"""Check the lock file and the workload list, and fetch every design.
+"""Check the lock file and the workload lists, and fetch every design.
 
 simulators/lock.toml pins each simulator at a commit and a tag or ref, with the
 pattern of the version line that its build must print. A tool built with Cargo
 names the Cargo.lock kept beside the lock file, with its SHA-256, so that the
-lock file's own digest covers the crates too. workloads/w1.toml names
-each case, its source, its SHA-256, the count of work, its class and the result
-lines for that count and for 1.
+lock file's own digest covers the crates too. It also names the modes, which
+are the ways that a simulator is run, and the libraries of a workload.
+workloads/w1.toml names each case, its source, its SHA-256, the count of work, its class and the result
+lines for that count and for 1. A case may have a second count, with its line,
+for the modes of one speed (docs/METHOD.md). workloads/w3.toml, the UVM cases,
+and the lists of W2 are checked too.
 
 The check fails if a field is missing or wrong, and, unless --no-fetch is
 given, if a file at its pinned commit has a different SHA-256. A case's skip
-names a simulator of the lock file, and why it is skipped.
+names a simulator or a mode of the lock file, and why it is skipped.
 
 The design lists of W4 under workloads/w4/ (docs/notes/rtlmeter-proposal.md)
 are checked too, with the C++ files of a design whose testbench calls them
@@ -36,6 +39,8 @@ from pathlib import Path
 
 SCHEMAS = {1}
 CLASSES = {"common", "fourstate"}
+SPEEDS = {"slow", "fast"}
+WORKLOADS = {"w1", "w2", "w3", "w4"}
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 REPOSITORY = re.compile(r"^https://github\.com/[\w.-]+/[\w.-]+\.git$")
@@ -83,16 +88,84 @@ def check_lock(path, data, problems):
         if not isinstance(tool, dict):
             problems.append((path, f"{where} is not a table"))
             continue
-        for key in ("kind", "repository", "commit", "version_pattern"):
+        for key in ("kind", "repository", "commit", "version_pattern", "build"):
             if not text(tool.get(key)):
                 problems.append((path, f"{where}.{key} is missing or empty"))
+        for platform, archive in tool.get("archives", {}).items():
+            if not text(archive.get("file")) or not SHA256.match(str(archive.get("sha256"))):
+                problems.append((path, f"{where}.archives.{platform} needs a file and a sha256"))
         check_repository(path, f"{where}.repository", tool.get("repository"), problems)
         check_commit(path, f"{where}.commit", tool.get("commit"), problems)
         if not text(tool.get("tag")) and not text(tool.get("ref")):
             problems.append((path, f"{where} has neither a tag nor a ref"))
         if "cargo_lock" in tool or "cargo_lock_sha256" in tool:
             check_cargo_lock(path, where, tool, problems)
+    check_modes(path, data.get("modes"), set(tools), problems)
+    check_libraries(path, data.get("libraries", {}), problems)
     return set(tools)
+
+
+def check_modes(path, modes, tools, problems):
+    """Every mode names a tool, its states, its threads and its speed; every tool has a mode of its own name."""
+    if not isinstance(modes, dict) or not modes:
+        problems.append((path, "modes is missing or empty"))
+        return
+    for name, mode in modes.items():
+        where = f"modes.{name}"
+        if not isinstance(mode, dict):
+            problems.append((path, f"{where} is not a table"))
+            continue
+        if mode.get("tool") not in tools:
+            problems.append((path, f"{where}.tool is {mode.get('tool')!r}, which the lock file does not pin"))
+        if not text(mode.get("display")):
+            problems.append((path, f"{where}.display is missing or empty"))
+        if mode.get("state") not in (2, 4):
+            problems.append((path, f"{where}.state is {mode.get('state')!r}, and a mode has 2 or 4"))
+        if not positive(mode.get("threads")):
+            problems.append((path, f"{where}.threads is not a positive integer"))
+        if mode.get("speed") not in SPEEDS:
+            problems.append((path, f"{where}.speed is {mode.get('speed')!r}, and the speeds are {sorted(SPEEDS)}"))
+        options = mode.get("options")
+        if not isinstance(options, list) or not all(text(option) for option in options):
+            problems.append((path, f"{where}.options is not a list of options"))
+        workloads = mode.get("workloads")
+        if not isinstance(workloads, list) or not workloads or not set(workloads) <= WORKLOADS:
+            problems.append((path, f"{where}.workloads is not a list of {sorted(WORKLOADS)}"))
+    for tool in sorted(tools - {name for name, mode in modes.items()
+                                if isinstance(mode, dict) and mode.get("tool") == name}):
+        problems.append((path, f"modes has no mode named {tool}, for the defaults of that tool"))
+
+
+def check_libraries(path, libraries, problems):
+    for name, library in libraries.items():
+        where = f"libraries.{name}"
+        for key in ("version", "archive", "licence"):
+            if not text(library.get(key)):
+                problems.append((path, f"{where}.{key} is missing or empty"))
+        for key in ("archive_sha256", "content_sha256"):
+            if not SHA256.match(str(library.get(key))):
+                problems.append((path, f"{where}.{key} is not 64 lowercase hex digits"))
+        if text(library.get("archive")) and not library["archive"].startswith("https://"):
+            problems.append((path, f"{where}.archive is not an https URL"))
+        if not positive(library.get("files")):
+            problems.append((path, f"{where}.files is not a positive integer"))
+
+
+def check_counts(path, where, name, case, problems):
+    """The unit of work, and the count and line of a case for the modes of one speed."""
+    for speed in sorted(SPEEDS):
+        count, line = case.get(f"count_{speed}"), case.get(f"expected_{speed}")
+        if count is None and line is None:
+            continue
+        if not positive(count) or count < 2:
+            problems.append((path, f"{where}.count_{speed} is not an integer above 1: {count!r}"))
+        if not text(line) or not line.startswith(f"{name} "):
+            problems.append((path, f'{where}.expected_{speed} does not start with "{name} "'))
+
+
+def check_unit(path, data, problems):
+    if not text(data.get("unit")) or not positive(data.get("per")):
+        problems.append((path, "the list needs a unit of work, and per, how many of them a table counts"))
 
 
 def check_cargo_lock(path, where, tool, problems):
@@ -114,6 +187,7 @@ def check_cargo_lock(path, where, tool, problems):
 def check_workloads(path, data, tools, problems):
     """Check the fields of workloads/w1.toml, and return its cases."""
     check_schema(path, data, problems)
+    check_unit(path, data, problems)
     sources = data.get("sources")
     if not isinstance(sources, dict) or not sources:
         problems.append((path, "sources is missing or empty"))
@@ -163,15 +237,65 @@ def check_workloads(path, data, tools, problems):
             line = case.get(key)
             if text(name) and text(line) and not line.startswith(name + " "):
                 problems.append((path, f'{where}.{key} does not start with "{name} "'))
-        skip = case.get("skip", [])
-        if not isinstance(skip, list):
-            problems.append((path, f"{where}.skip is not an array"))
-            skip = []
-        for position, entry in enumerate(skip, 1):
-            if not isinstance(entry, dict) or not text(entry.get("simulator")) or not text(entry.get("reason")):
-                problems.append((path, f"{where}.skip[{position}] needs a simulator and a reason"))
-            elif entry["simulator"] not in tools:
-                problems.append((path, f"{where}.skip names {entry['simulator']}, which the lock file does not pin"))
+        check_counts(path, where, name, case, problems)
+        check_skip(path, f"{where}.skip", case.get("skip", []), tools, problems)
+    return cases
+
+
+def check_skip(path, where, skip, tools, problems):
+    if not isinstance(skip, list):
+        problems.append((path, f"{where} is not an array"))
+        return
+    for position, entry in enumerate(skip, 1):
+        if not isinstance(entry, dict) or not text(entry.get("simulator")) or not text(entry.get("reason")):
+            problems.append((path, f"{where}[{position}] needs a simulator and a reason"))
+        elif entry["simulator"] not in tools:
+            problems.append((path, f"{where} names {entry['simulator']}, which the lock file does not pin"))
+
+
+def check_w2_list(path, data, problems):
+    """The counts of a W2 list; tools/run_w2.py checks its files when it fetches them."""
+    check_schema(path, data, problems)
+    check_unit(path, data, problems)
+    check_counts(path, "the list", data.get("name"), data, problems)
+
+
+def check_w3_list(path, data, tools, libraries, problems):
+    """Check the fields of workloads/w3.toml, the UVM cases, and return them."""
+    check_schema(path, data, problems)
+    if data.get("kind") != "uvm":
+        problems.append((path, f"kind is {data.get('kind')!r}, and the W3 list has \"uvm\""))
+    if data.get("library") not in libraries:
+        problems.append((path, f"library is {data.get('library')!r}, which the lock file does not have"))
+    for key in ("top", "testbench", "timescale"):
+        if not text(data.get(key)):
+            problems.append((path, f"{key} is missing or empty"))
+    testbench = path.parents[1] / str(data.get("testbench"))
+    if not SHA256.match(str(data.get("testbench_sha256"))):
+        problems.append((path, "testbench_sha256 is not 64 lowercase hex digits"))
+    elif not testbench.is_file():
+        problems.append((path, f"testbench names {data.get('testbench')}, which does not exist"))
+    elif hashlib.sha256(testbench.read_bytes()).hexdigest() != data["testbench_sha256"]:
+        problems.append((path, "testbench_sha256 does not match the testbench"))
+    check_skip(path, "skip", data.get("skip", []), tools, problems)
+    cases = table_list(path, data, "cases", problems, required=True)
+    names = set()
+    for index, case in enumerate(cases, 1):
+        name = case.get("name")
+        where = f"cases[{index}]" + (f" ({name})" if text(name) else "")
+        if not text(name) or name in names:
+            problems.append((path, f"{where}.name is missing, or used twice"))
+        names.add(name)
+        if not text(case.get("expected_small")) or not case["expected_small"].startswith(f"{name} "):
+            problems.append((path, f'{where}.expected_small does not start with "{name} "'))
+        if "count" in case:
+            check_unit(path, case, problems)
+            if not positive(case["count"]) or case["count"] < 2:
+                problems.append((path, f"{where}.count is not an integer above 1: {case['count']!r}"))
+            if not text(case.get("expected")) or not case["expected"].startswith(f"{name} "):
+                problems.append((path, f'{where}.expected does not start with "{name} "'))
+        check_counts(path, where, name, case, problems)
+        check_skip(path, f"{where}.skip", case.get("skip", []), tools, problems)
     return cases
 
 
@@ -294,6 +418,11 @@ def check_w4_list(path, data, tools, problems):
             small = test.get("cycles_small")
             if not isinstance(small, int) or isinstance(small, bool) or small < 0:
                 problems.append((path, f"{where}.cycles_small is not a count of cycles"))
+            if "count_slow" in test or "cycles_slow" in test:
+                if not positive(test.get("count_slow")) or not 1 < test["count_slow"] < (test["count"] or 0):
+                    problems.append((path, f"{where}.count_slow is not between 1 and the count"))
+                if not positive(test.get("cycles_slow")):
+                    problems.append((path, f"{where}.cycles_slow is not a count of cycles"))
         files = test.get("files")
         if not isinstance(files, list) or not files:
             problems.append((path, f"{where}.files is missing or empty"))
@@ -337,15 +466,18 @@ def check_w4(root, tools, problems, fetch_files):
 
 
 def check(root, fetch_files=True):
-    """The problems, the numbers of tools and cases, of files fetched, and of W4 designs and tests."""
+    """The problems, the numbers of tools, of W1 and UVM cases, of files fetched, and of W4 designs and tests."""
     root = Path(root).resolve()
     problems = []
     lock_path = root / "simulators/lock.toml"
     list_path = root / "workloads/w1.toml"
     lock = load(lock_path, problems)
     tools = check_lock(lock_path, lock, problems) if lock is not None else set()
+    # A skip names a tool, or one mode of it.
+    modes = lock.get("modes") if lock is not None and isinstance(lock.get("modes"), dict) else {}
+    names = tools | set(modes)
     workloads = load(list_path, problems)
-    cases = check_workloads(list_path, workloads, tools, problems) if workloads is not None else []
+    cases = check_workloads(list_path, workloads, names, problems) if workloads is not None else []
     fetched = 0
     if fetch_files and workloads is not None:
         sources = workloads.get("sources") if isinstance(workloads.get("sources"), dict) else {}
@@ -364,8 +496,16 @@ def check(root, fetch_files=True):
                 problems.append((list_path, problem))
             else:
                 fetched += 1
-    designs, tests, w4_fetched = check_w4(root, tools, problems, fetch_files)
-    return problems, len(tools), len(cases), fetched + w4_fetched, (designs, tests)
+    for path in sorted((root / "workloads").glob("w2*.toml")):
+        data = load(path, problems)
+        if data is not None:
+            check_w2_list(path, data, problems)
+    w3_path = root / "workloads/w3.toml"
+    w3 = load(w3_path, problems) if w3_path.exists() else None
+    libraries = lock.get("libraries", {}) if lock is not None else {}
+    uvm = len(check_w3_list(w3_path, w3, names, libraries, problems)) if w3 is not None else 0
+    designs, tests, w4_fetched = check_w4(root, names, problems, fetch_files)
+    return problems, len(tools), (len(cases), uvm), fetched + w4_fetched, (designs, tests)
 
 
 def main(argv=None):
@@ -375,7 +515,7 @@ def main(argv=None):
     p.add_argument("--no-fetch", action="store_true", help="check the fields only, without fetching the designs")
     a = p.parse_args(argv)
     root = a.root.resolve()
-    problems, tools, cases, fetched, (designs, tests) = check(root, fetch_files=not a.no_fetch)
+    problems, tools, (cases, uvm), fetched, (designs, tests) = check(root, fetch_files=not a.no_fetch)
     prefix = str(root) + "/"
     for path, message in problems:
         name = str(path)
@@ -383,7 +523,7 @@ def main(argv=None):
     if problems:
         print(f"{len(problems)} problems in the lock file and the workload list", file=sys.stderr)
         return 1
-    print(f"pins: {tools} tools; workloads: {cases} cases, {designs} W4 designs with {tests} tests, "
+    print(f"pins: {tools} tools; workloads: {cases} cases, {uvm} UVM cases, {designs} W4 designs with {tests} tests, "
           f"{fetched} files fetched")
     return 0
 

@@ -1,16 +1,30 @@
-# The simulators, at exact versions (docs/notes/m0-proposal.md, P2).
+# The simulators, at exact versions (docs/notes/m0-proposal.md, P2), the ways
+# that they are run, and the libraries that the workloads need.
 # Every field is checked by tools/check_lists.py. A build fetches the commit,
-# not the tag, so that a moved tag cannot change a session.
+# not the tag, so that a moved tag cannot change a session. "build" is the
+# optimized build that the tool's own documents give; CI and sessions use the
+# same one (docs/notes/plan-review-2026-12-24.md, R6). A measured session stops
+# if a program's version line does not match "version_pattern" (R2).
 
 schema = 1
 
 [tools.kirimasim]
 kind = "kirimasim"
 repository = "https://github.com/kurochan001/kirimasim.git"
-tag = "v0.6.1"
-tag_object = "b47889eed4a7a8785feb147c13cf14cdf592e640"
-commit = "fe2d808db8f6f63cefe6d3110cae3403909ddc7f"
-version_pattern = 'kirimasim 0\.6\.1'
+tag = "v0.7.1"
+tag_object = "5e5f4245f73cc65e50ef891572e6f8adc906aa37"
+commit = "e7a1e0c8ec14e071816d09c5d89eeeda22cd0157"
+version_pattern = 'kirimasim 0\.7\.1 \(commit e7a1e0c8ec14\)'
+build = "the release's own binary, or cmake --preset release && cmake --build --preset release"
+
+# The release's binaries, from its page on GitHub.
+[tools.kirimasim.archives.linux-x86_64]
+file = "kirimasim-0.7.1-linux-x86_64.tar.gz"
+sha256 = "519766c8ed36c442f60888ff780b67a783336b5c8b47191a53305f7ecc62266b"
+
+[tools.kirimasim.archives.macos-arm64]
+file = "kirimasim-0.7.1-macos-arm64.tar.gz"
+sha256 = "c24d41842d17dd37e31e8648b81b1d945b7067ec92673bae42bf89ad82633c4f"
 
 [tools.icarus]
 kind = "icarus"
@@ -19,6 +33,7 @@ tag = "v13_0"
 tag_object = "30a7d1a11b7586aa0fc868e509f04f514effc0ad"
 commit = "dfeee909ed9f20b4870dd93423156c0170c0e1ff"
 version_pattern = 'version 13\.0'
+build = "sh autoconf.sh && ./configure && make CFLAGS='-g -O2 -std=gnu17'"
 
 [tools.verilator]
 kind = "verilator"
@@ -26,24 +41,145 @@ repository = "https://github.com/verilator/verilator.git"
 tag = "v5.054"
 commit = "bbb60a403932a9f695cb6ff001ceb73de6ad9234"
 version_pattern = 'Verilator 5\.054'
+build = "autoconf && ./configure && make"
 
 [tools.lyra]
 kind = "lyra"
 repository = "https://github.com/hankhsu1996/lyra.git"
 ref = "refs/heads/main"
-commit = "101094e077f965ac867ba15d385b53bd856c50f2"
-# Lyra has no --version; the runner records this commit instead.
-version_pattern = 'commit 101094e077f9'
+commit = "b36e07b9f1e09be7b7e32c52105b9262fa35cb72"
+# Lyra has no --version, so the runner records this commit and the SHA-256 of
+# the program, and cannot compare the two.
+version_pattern = 'commit b36e07b9f1e0'
+# Without -c opt, Bazel builds its default mode, which is not optimized.
+build = "bazel build -c opt //:lyra"
 
 [tools.xezim]
 kind = "xezim"
 repository = "https://github.com/aionhw/xezim.git"
-tag = "0.11.7"
-tag_object = "31674d0ec44e99320411f601113645d058073cbb"
-commit = "76251c0944e711b69c714ae98bee1e0fe636d98d"
-# Built with the Rust below and cargo build --release --locked, from the
-# Cargo.lock kept beside this file (docs/notes/xezim-proposal.md, P3).
+tag = "0.11.8"
+tag_object = "2867b0b08665917163a8f9db9582a23577c30473"
+commit = "535e2ee81fd1dc5cd2fd7abe6e623cc8d768b46e"
+# Built with the Rust below, from the Cargo.lock kept beside this file
+# (docs/notes/xezim-proposal.md, P3).
 rust = "1.100.1"
 cargo_lock = "xezim.Cargo.lock"
-cargo_lock_sha256 = "e0423beb7e71f3e4b50f4c979dda7b095843763570228add2d5a4fd465379de1"
-version_pattern = 'xezim version 0\.11\.7'
+cargo_lock_sha256 = "783d981ec251da867003165d85e211e7fe22ca9848d5c2877a39794e99b513b1"
+version_pattern = 'xezim version 0\.11\.8'
+build = "cargo build --release --locked"
+
+# The modes: the columns of the tables (docs/notes/plan-review-2026-12-24.md,
+# R1 and R6). "state" is the number of values of a bit and "threads" the
+# threads of a run; each pair of them is a table of its own. A mode with
+# speed = "fast" compiles the design into a program and takes the larger count
+# where a case has two (R3). "options" go to the simulator, and {work} in them
+# is the folder of the case. The mode with a tool's own name runs its defaults.
+
+[modes.kirimasim]
+tool = "kirimasim"
+display = "kirimasim, VM"
+state = 4
+threads = 1
+speed = "slow"
+options = []
+workloads = ["w1", "w2", "w3", "w4"]
+
+# The first run compiles the design into the cache, and counts as its build.
+[modes.kirimasim-native]
+tool = "kirimasim"
+display = "kirimasim, native"
+state = 4
+threads = 1
+speed = "slow"
+options = ["--tier=native", "--cache-dir={work}/native"]
+first_run_builds = true
+workloads = ["w1", "w2", "w4"]
+
+[modes.kirimasim-native-2state]
+tool = "kirimasim"
+display = "kirimasim, native, two-state"
+state = 2
+threads = 1
+speed = "slow"
+options = ["--tier=native", "--state=2", "--cache-dir={work}/native"]
+first_run_builds = true
+workloads = ["w1", "w2", "w4"]
+
+# UVM only: the design is saved once, which counts as its build, and each run
+# reads the saved design (docs/notes/uvm-proposal.md, U6).
+[modes.kirimasim-saved]
+tool = "kirimasim"
+display = "kirimasim, VM, saved design"
+state = 4
+threads = 1
+speed = "slow"
+options = []
+workloads = ["w3"]
+
+[modes.icarus]
+tool = "icarus"
+display = "Icarus Verilog"
+state = 4
+threads = 1
+speed = "slow"
+options = []
+workloads = ["w1", "w2", "w4"]
+
+[modes.lyra]
+tool = "lyra"
+display = "Lyra"
+state = 4
+threads = 1
+speed = "slow"
+options = []
+workloads = ["w1", "w2", "w3", "w4"]
+
+[modes.lyra-o3]
+tool = "lyra"
+display = "Lyra, -O3"
+state = 4
+threads = 1
+speed = "slow"
+options = ["-O3"]
+workloads = ["w1", "w2", "w4"]
+
+[modes.xezim]
+tool = "xezim"
+display = "Xezim"
+state = 4
+threads = 1
+speed = "slow"
+options = []
+workloads = ["w1", "w2", "w3", "w4"]
+
+[modes.verilator]
+tool = "verilator"
+display = "Verilator"
+state = 2
+threads = 1
+speed = "fast"
+options = ["--threads", "1"]
+workloads = ["w1", "w2", "w3", "w4"]
+
+[modes.verilator-threads]
+tool = "verilator"
+display = "Verilator, 4 threads"
+state = 2
+threads = 4
+speed = "fast"
+options = ["--threads", "4"]
+workloads = ["w2", "w4"]
+
+# Libraries that a workload reads, at exact versions. The files are fetched and
+# checked, and never copied here (docs/notes/uvm-proposal.md, U4).
+
+[libraries.uvm]
+version = "2020.3.2"
+page = "https://www.accellera.org/downloads/standards/uvm"
+archive = "https://www.accellera.org/images/downloads/standards/uvm/1800.2-2020.3.2%20Release.gz"
+archive_sha256 = "4664ac015f23c72106dd785906aa874d70932ea63f74b85de1e32fa5339c15eb"
+# The digest of the extracted files, as tools/fetch_uvm.py of
+# kirimasim-uvm-tests computes it.
+content_sha256 = "ffba52873952b4a6ecff5518d6cc1b84168d9f5b1ad3838c180dbc80ac1fc8ec"
+files = 339
+licence = "Apache-2.0"

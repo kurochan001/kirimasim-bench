@@ -2,8 +2,8 @@
 # pinned commit. tools/w4_list.py writes this file from the design's
 # descriptor.yaml; it keeps the settings above [[origin]] that are ours
 # (the keys before descriptor_sha256, [[defines]], [[options]], [[skip]],
-# and the names and cycles_small of [[tests]]), and tools/check_lists.py
-# checks it.
+# and the names, cycles_small, count_slow and cycles_slow of [[tests]]), and
+# tools/check_lists.py checks it.
 
 schema = 1
 kind = "rtlmeter"
@@ -21,6 +21,11 @@ main_clock = "tb.clk"
 verilog_defines = []
 # The descriptor's options of Verilator, kept to show what they were; W4 does not use them (P7).
 verilator_arguments = ["--autoflush", "-Wno-CASEINCOMPLETE", "-Wno-IMPLICIT", "-Wno-WIDTHEXPAND", "-Wno-WIDTHTRUNC"]
+
+[[options]]
+simulator = "kirimasim"
+arguments = ["-Wno-error=explicit-static"]
+reason = "An initial block of tb.v, line 96, declares a variable with an initializer and without the keyword static, which kirimasim reports as an error since 0.6.2 (IEEE 1800-2023, 6.21). The option makes it a warning again; the variable is static either way."
 
 [[origin]]
 repository = "https://github.com/XUANTIE-RV/opene906.git"
@@ -43,6 +48,8 @@ name = "memcpy"
 count = 21000
 expected_cycles = 15445464
 cycles_small = 32170
+count_slow = 700
+cycles_slow = 545264
 files = [
   { path = "tests/memcpy/case.pat", sha256 = "8f97949a83a5672f2c114c8e7b202ee99b76504692a287cb2a85f630ee26af36" },
 ]

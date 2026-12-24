@@ -46,13 +46,15 @@ The script writes `build/ram.hex` as 32-bit little-endian words for `$readmemh`,
 python3 tools/run_w2.py --exe icarus=/path/to/iverilog --record
 python3 tools/run_w2.py --exe icarus=/path/to/iverilog --check
 python3 tools/run_w2.py --exe icarus=/path/to/iverilog \
-  --exe verilator=/path/to/verilator --measure --runs 5 \
-  --out results/<date>-linux-x86_64
+  --exe verilator=/path/to/verilator --mode all --measure \
+  --out results/<date>-linux-x86_64-w2
 python3 tools/run_w2.py --config workloads/w2-coremark.toml \
   --exe icarus=/path/to/iverilog --check
 ```
 
-`--record` prints the firmware's result line without comparing it. `--check` runs with `+n=1` and compares the line with `expected_small`. The expected lines were recorded again on 2026-12-12, after the testbench fix below, with Verilator 5.054 and GCC 16.2.0 on macOS arm64. Xezim 0.11.7 printed the same lines for 1 and for 1000, and a local Icarus 14.0 (devel) build the same `+n=1` line; no timing was kept. The Ubuntu CI passed the `+n=1` check of both cases on 2026-12-12 with GCC 13.2.0, Icarus 13.0, Verilator, kirimasim and Xezim. `--measure` runs a warm-up and `--runs` pairs with the count and 1, and writes `results.json` and `summary.md`; it uses the W1 measurement method, and no CI timing is kept.
+`--record` prints the firmware's result line without comparing it. `--check` runs with `+n=1` and compares the line with `expected_small`. The expected lines were recorded again on 2026-12-12, after the testbench fix below, with Verilator 5.054 and GCC 16.2.0 on macOS arm64. Xezim 0.11.7 printed the same lines for 1 and for 1000, and a local Icarus 14.0 (devel) build the same `+n=1` line; no timing was kept. The Ubuntu CI passed the `+n=1` check of both cases on 2026-12-12 with GCC 13.2.0, Icarus 13.0, Verilator, kirimasim and Xezim. `--measure` runs a session as the [method](../../docs/METHOD.md) describes, and no CI timing is kept.
+
+Since 2026-12-24 each case has a smaller count for the simulators that do not compile the design: 100 rounds of `ibex_sort`, 1,304,000 cycles or so, and 2 iterations of `ibex_coremark`. Their lines were recorded with Verilator 5.054 and GCC 13.2.0 on x86-64 Linux, and kirimasim 0.7.1 printed the same ones in its native mode.
 
 ## The testbench fix of 2026-12-12
 

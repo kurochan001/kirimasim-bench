@@ -18,13 +18,23 @@ import shutil
 import sys
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("run_w4", ROOT / "tools/run_w4.py")
 run_w4 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(run_w4)
+
+INFO = {"machine": {"cpu": "c", "cores": 1, "memory_gib": 1, "os": "o", "load_average": [0]}, "runs": 1,
+        "timeout_seconds": 30, "load_limit": 1000, "core": None, "tools": {}}
+
+
+def mode(name="kirimasim", **changes):
+    base = {"tool": name, "display": name, "state": 4, "threads": 1, "speed": "slow", "options": []}
+    return SimpleNamespace(name=name, **{**base, **changes})
 
 COMMIT = "fedcba9876543210fedcba9876543210fedcba98"
 
@@ -98,8 +108,9 @@ class ModelTests(unittest.TestCase):
             self.assertEqual(steps[0][:5], ["/i/bin/iverilog", "-g2012", "-s", "tb", "-o"])
             self.assertNotIn("--timescale=1ns/1ps", steps[0])
             self.assertEqual(start, ["/i/bin/vvp", "-n", str(work / "image.vvp")])
-            steps, start = run_w4.model("verilator", "verilator", config, given, work)
+            steps, start = run_w4.model("verilator", "verilator", config, given, work, None, ["--threads", "4"])
             self.assertIn("-Wno-fatal", steps[0])
+            self.assertEqual(steps[0][3:5], ["--threads", "4"])
             self.assertEqual(start, [str(work / "obj" / "Vtb")])
             steps, start = run_w4.model("xezim", "xezim", config, given, work)
             self.assertIsNone(steps)
@@ -229,19 +240,39 @@ class FetchTests(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in target.parent.iterdir()), ["m.v", "m.v.1.partial"])
             self.assertEqual(other.read_bytes(), b"another run's\n")
 
+    def test_a_refused_download_is_tried_again(self):
+        def refused(code):
+            return urllib.error.HTTPError("https://example.com/m.v", code, "no", {}, None)
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b"m"
+        with mock.patch.object(run_w4.time, "sleep") as slept:
+            with mock.patch.object(run_w4.urllib.request, "urlopen", side_effect=[refused(429), refused(503), response]):
+                self.assertEqual(run_w4.download("https://example.com/m.v", (1, 2, 3)), b"m")
+            self.assertEqual([call.args[0] for call in slept.call_args_list], [1, 2])
+            with mock.patch.object(run_w4.urllib.request, "urlopen", side_effect=refused(404)) as opened:
+                with self.assertRaises(urllib.error.HTTPError):
+                    run_w4.download("https://example.com/m.v", (1, 2, 3))
+            self.assertEqual(opened.call_count, 1)
+            with mock.patch.object(run_w4.urllib.request, "urlopen", side_effect=refused(429)) as opened:
+                with self.assertRaises(urllib.error.HTTPError):
+                    run_w4.download("https://example.com/m.v", (1, 2, 3))
+            self.assertEqual(opened.call_count, 4)
+
     def test_raw_url(self):
         self.assertEqual(run_w4.raw_url("https://github.com/a/b.git", "c", "designs/X/f.v"),
                          "https://raw.githubusercontent.com/a/b/c/designs/X/f.v")
 
 
 class RunTests(unittest.TestCase):
-    def run_check(self, cycles: str, check: bool = True):
+    def run_check(self, cycles: str, check: bool = True, counts: str = "one", slow: bool = False):
         with tempfile.TemporaryDirectory() as directory:
             config, cache, fake = design(Path(directory), cycles)
+            if slow:
+                config["tests"][1].update({"count_slow": 5, "cycles_slow": 150})
             out, err = io.StringIO(), io.StringIO()
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-                status = run_w4.check_or_record([config], run_w4.cases_of([config], set()),
-                                                {"kirimasim": str(fake)}, cache, 30, check, False)
+                status = run_w4.check_or_record([config], run_w4.cases_of([config], set()), [mode()],
+                                                {"kirimasim": str(fake)}, cache, 30, check, counts)
         return status, out.getvalue(), err.getvalue()
 
     def test_check_compares_the_line_and_the_cycles(self):
@@ -259,26 +290,34 @@ class RunTests(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertIn("cycles=200 (expected 110)", out)
 
+    def test_record_full_uses_the_count_of_the_mode_s_speed(self):
+        cycles = "50 if n is None else 100 + 10 * n"
+        self.assertIn("n=20 pass=1 cycles=300 (expected 300)", self.run_check(cycles, False, "full")[1])
+        self.assertIn("n=5 pass=1 cycles=150 (expected 150)", self.run_check(cycles, False, "full", True)[1])
+        self.assertIn("n=5 pass=1 cycles=150 (expected 150)", self.run_check(cycles, False, "slow", True)[1])
+
     def test_a_skipped_simulator_is_not_run(self):
         with tempfile.TemporaryDirectory() as directory:
             config, cache, _ = design(Path(directory))
             config["skip"] = [{"simulator": "kirimasim", "reason": "a reason"}]
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
-                status = run_w4.check_or_record([config], run_w4.cases_of([config], set()),
-                                                {"kirimasim": "/does/not/exist"}, cache, 30, True, False)
+                status = run_w4.check_or_record([config], run_w4.cases_of([config], set()), [mode()],
+                                                {"kirimasim": "/does/not/exist"}, cache, 30, True)
         self.assertEqual(status, 0)
         self.assertIn("core_sort: kirimasim: skipped (a reason)", out.getvalue())
 
-    def measure(self, cycles: str):
+    def measure(self, cycles: str, slow: bool = False):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             config, cache, fake = design(root, cycles)
             config["notice"] = "A notice."
+            if slow:
+                config["tests"][1].update({"count_slow": 5, "cycles_slow": 150})
             out = root / "out"
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                status = run_w4.measure_session([config], run_w4.cases_of([config], set()),
-                                                {"kirimasim": str(fake)}, cache, 1, 30, out)
+                status = run_w4.measure_session([config], run_w4.cases_of([config], set()), [mode()],
+                                                {"kirimasim": str(fake)}, cache, INFO, out)
             document = json.loads((out / "results.json").read_text(encoding="utf-8"))
             summary = (out / "summary.md").read_text(encoding="utf-8")
         return status, document, summary
@@ -293,6 +332,15 @@ class RunTests(unittest.TestCase):
         self.assertEqual([r["cycles"] for r in record["runs"]["large"]], [300])
         self.assertEqual(document["workload"]["lists"]["core"]["commit"], COMMIT)
         self.assertTrue(summary.startswith("A notice.\n\n## Four-state simulators\n"))
+        self.assertEqual((record["count"], record["units"]), (20, 190))
+        self.assertIn("| core_sort | 1,000 cycles | 20 | too short |", summary)
+
+    def test_a_smaller_count_has_cycles_of_its_own(self):
+        status, document, summary = self.measure("50 if n is None else 100 + 10 * n", slow=True)
+        self.assertEqual(status, 0)
+        record = document["results"]["kirimasim"]["core_sort"]
+        self.assertEqual((record["count"], record["units"]), (5, 40))
+        self.assertIn("| core_sort | 1,000 cycles | 5 | too short |", summary)
 
     def test_measure_session_marks_a_wrong_cycle_count(self):
         status, document, _ = self.measure("50 if n is None else 110 if n == 1 else 290")
@@ -305,8 +353,8 @@ class RunTests(unittest.TestCase):
             config, cache, fake = design(Path(directory))
             config["tests"][1]["cycles_small"] = 0
             with self.assertRaises(SystemExit):
-                run_w4.measure_session([config], run_w4.cases_of([config], set()), {"kirimasim": str(fake)},
-                                       cache, 1, 30, Path(directory) / "out")
+                run_w4.measure_session([config], run_w4.cases_of([config], set()), [mode()],
+                                       {"kirimasim": str(fake)}, cache, INFO, Path(directory) / "out")
 
 
 class ListsTests(unittest.TestCase):

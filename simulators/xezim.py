@@ -19,13 +19,13 @@ VERSION_OPTION = "-V"
 OPTIONS = ["--no-cache", "--max-time", "1000s"]
 
 
-def build(exe: str, design, work):
+def build(exe: str, design, work, options=()):
     """No build step: Xezim reads the design on every run."""
     return None
 
 
-def command(exe: str, design, work, n: int) -> list[str]:
-    return [exe, *OPTIONS, "-s", Path(design).stem, str(design), f"+n={n}"]
+def command(exe: str, design, work, n: int, options=()) -> list[str]:
+    return [exe, *OPTIONS, *options, "-s", Path(design).stem, str(design), f"+n={n}"]
 
 
 def result_line(stdout: str, name: str) -> str | None:

@@ -107,6 +107,8 @@ name = "hello"
 [[tests]]
 name = "sort"
 cycles_small = 321
+count_slow = 5
+cycles_slow = 400
 """
 
 COMMIT = "fedcba9876543210fedcba9876543210fedcba98"
@@ -193,6 +195,7 @@ class WriteTests(unittest.TestCase):
         sort = data["tests"][1]
         self.assertEqual((sort["count"], sort["arguments"], sort["expected_cycles"], sort["cycles_small"]),
                          (20, ["+common"], 4000, 321))
+        self.assertEqual((sort["count_slow"], sort["cycles_slow"]), (5, 400))
         self.assertNotIn("count", data["tests"][0])
         self.assertEqual(data["sources"][1], {"path": "src/core.v",
                                               "sha256": hashlib.sha256(b"src/core.v\n").hexdigest()})

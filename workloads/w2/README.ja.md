@@ -46,13 +46,15 @@ python3 tools/build_w2.py --gcc riscv64-unknown-elf-gcc
 python3 tools/run_w2.py --exe icarus=/path/to/iverilog --record
 python3 tools/run_w2.py --exe icarus=/path/to/iverilog --check
 python3 tools/run_w2.py --exe icarus=/path/to/iverilog \
-  --exe verilator=/path/to/verilator --measure --runs 5 \
-  --out results/<date>-linux-x86_64
+  --exe verilator=/path/to/verilator --mode all --measure \
+  --out results/<date>-linux-x86_64-w2
 python3 tools/run_w2.py --config workloads/w2-coremark.toml \
   --exe icarus=/path/to/iverilog --check
 ```
 
-`--record` はファームウェアの結果の行を、比較せずに出力します。`--check` は `+n=1` で実行し、`expected_small` の行と比べます。期待する行は、下に書いたテストベンチの修正のあと、2026-12-12 に macOS arm64 の Verilator 5.054 と GCC 16.2.0 で記録し直しました。Xezim 0.11.7 は 1 と 1000 で同じ行を出し、手元でビルドした Icarus 14.0（devel）も同じ `+n=1` の行を出しました。時間は残していません。Ubuntu の CI は 2026-12-12 に、GCC 13.2.0、Icarus 13.0、Verilator、kirimasim、Xezim で、両方のケースの `+n=1` の確認を通りました。`--measure` はウォームアップと、その量と 1 の `--runs` 組を実行し、`results.json` と `summary.md` を書きます。W1 と同じ計測方法を使い、CI の時間は残しません。
+`--record` はファームウェアの結果の行を、比較せずに出力します。`--check` は `+n=1` で実行し、`expected_small` の行と比べます。期待する行は、下に書いたテストベンチの修正のあと、2026-12-12 に macOS arm64 の Verilator 5.054 と GCC 16.2.0 で記録し直しました。Xezim 0.11.7 は 1 と 1000 で同じ行を出し、手元でビルドした Icarus 14.0（devel）も同じ `+n=1` の行を出しました。時間は残していません。Ubuntu の CI は 2026-12-12 に、GCC 13.2.0、Icarus 13.0、Verilator、kirimasim、Xezim で、両方のケースの `+n=1` の確認を通りました。`--measure` は[方法](../../docs/METHOD.ja.md)のとおりに計測します。CI の時間は残しません。
+
+2026-12-24 から、どちらのケースにも、設計をコンパイルしないシミュレータのための小さな量があります。`ibex_sort` は 100 周（およそ 1,304,000 サイクル）、`ibex_coremark` は 2 反復です。その行は x86-64 の Linux の Verilator 5.054 と GCC 13.2.0 で記録しました。kirimasim 0.7.1 もネイティブモードで同じ行を出しました。
 
 ## 2026-12-12 のテストベンチの修正
 

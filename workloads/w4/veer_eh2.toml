@@ -2,8 +2,8 @@
 # pinned commit. tools/w4_list.py writes this file from the design's
 # descriptor.yaml; it keeps the settings above [[origin]] that are ours
 # (the keys before descriptor_sha256, [[defines]], [[options]], [[skip]],
-# and the names and cycles_small of [[tests]]), and tools/check_lists.py
-# checks it.
+# and the names, cycles_small, count_slow and cycles_slow of [[tests]]), and
+# tools/check_lists.py checks it.
 
 schema = 1
 kind = "rtlmeter"
@@ -29,15 +29,11 @@ reason = "RTLMeter's copy runs on Verilator, which defines VERILATOR. The testbe
 
 [[skip]]
 simulator = "kirimasim"
-reason = "The testbench reads the program with $readmemh into an associative array (tb_top.sv, line 418), which kirimasim 0.6.1 does not implement."
+reason = "The testbench reads the program with $readmemh into an associative array (tb_top.sv, line 418), which kirimasim 0.7.1 does not implement."
 
 [[skip]]
 simulator = "icarus"
 reason = "Icarus Verilog reports a syntax error at the parameter pt of a struct type, which an assignment pattern with member names sets (eh2_param.vh, line 2)."
-
-[[skip]]
-simulator = "xezim"
-reason = "Xezim 0.11.7 prints nothing after its banner for more than ten minutes with hello, which ends after 2,325 cycles on Verilator; a sample of the process shows it in its event loop. Where it stops is not confirmed."
 
 [[origin]]
 repository = "https://github.com/chipsalliance/Cores-VeeR-EH2.git"
@@ -60,6 +56,8 @@ name = "dhry"
 count = 7700
 expected_cycles = 1945683
 cycles_small = 12820
+count_slow = 100
+cycles_slow = 37916
 files = [
   { path = "tests/dhry/program.hex", sha256 = "950ee823899969d194e4c5b5be8e6c45674792508cdcf5b7ceff6ab7117f5c9c" },
 ]
@@ -69,6 +67,8 @@ name = "dhry_mt"
 count = 6300
 expected_cycles = 1872247
 cycles_small = 13662
+count_slow = 100
+cycles_slow = 43135
 files = [
   { path = "tests/dhry_mt/program.hex", sha256 = "55661db3a77c219806f7a277ac4a3c2d54601a6417ffad3fca2901bbc6ca5145" },
 ]

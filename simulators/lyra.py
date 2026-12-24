@@ -8,7 +8,7 @@ the same licence.
 
 Lyra builds a design into a native program and then runs it. It runs only on
 x86-64 Linux, and it has no --version, so the runner records the commit of
-the lock file.
+the lock file. The options of a mode, such as -O3, go to the build.
 """
 
 from pathlib import Path
@@ -18,13 +18,13 @@ DISPLAY = "Lyra"
 VERSION_OPTION = None
 
 
-def build(exe: str, design, work) -> list[list[str]]:
+def build(exe: str, design, work, options=()) -> list[list[str]]:
     program = Path(work) / "program"
-    return [[exe, "build", "--top", Path(design).stem, "--cache-dir", str(Path(work) / "cache"),
+    return [[exe, "build", *options, "--top", Path(design).stem, "--cache-dir", str(Path(work) / "cache"),
              "-o", str(program), str(design)]]
 
 
-def command(exe: str, design, work, n: int) -> list[str]:
+def command(exe: str, design, work, n: int, options=()) -> list[str]:
     return [str(Path(work) / "program"), f"+n={n}"]
 
 

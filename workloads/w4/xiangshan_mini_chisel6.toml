@@ -2,8 +2,8 @@
 # pinned commit. tools/w4_list.py writes this file from the design's
 # descriptor.yaml; it keeps the settings above [[origin]] that are ours
 # (the keys before descriptor_sha256, [[defines]], [[options]], [[skip]],
-# and the names and cycles_small of [[tests]]), and tools/check_lists.py
-# checks it.
+# and the names, cycles_small, count_slow and cycles_slow of [[tests]]), and
+# tools/check_lists.py checks it.
 
 schema = 1
 kind = "rtlmeter"
@@ -48,6 +48,8 @@ name = "dhry"
 count = 975
 expected_cycles = 341981
 cycles_small = 39337
+count_slow = 20
+cycles_slow = 45487
 files = [
   { path = "tests/dhry/program.bin", sha256 = "37c8964dc5dcb1c34237abe266ba87934f524b177b70da3463c3f8122eb099e6" },
 ]

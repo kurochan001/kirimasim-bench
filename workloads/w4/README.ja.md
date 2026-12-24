@@ -30,33 +30,44 @@
 
 2026-12-12 に macOS arm64 のマシンで、`+iterations=1` で、kirimasim 0.6.1、手元でビルドした Icarus Verilog 14.0（devel）、Verilator 5.054、Xezim 0.11.7 を使って確かめました。2026-12-12 に Ubuntu の CI でも、固定した版の Icarus 13.0、Verilator 5.054、kirimasim 0.6.1、Xezim 0.11.7 で第 1 段の同じ確認を通り、サイクル数も同じでした。ジョブの上限の 120 分に収まっています。その後 W4 は Ubuntu の CI に専用の脚を持ち、その上限を W4 だけで使うようになりました。2026-12-12 にその脚は第 1 段と第 2 段を約 40 分で通り、サイクル数も同じで、固定した版の Icarus 13.0 も XuanTie-E902 と XuanTie-E906 を通りました。第 3 段は、2026-12-12 に同じ macOS のマシンで、そこでビルドした固定した版の Icarus 13.0 も使って確かめ、Ubuntu の CI に専用の脚を持ちます。2026-12-12 にその脚は、Verilator による XiangShan のビルドを含めて約 30 分で通り、サイクル数も同じでした。Xezim のジョブも Ubuntu で XiangShan を通りました。
 
-| 設計 | kirimasim 0.6.1 | Icarus Verilog | Verilator | Xezim 0.11.7 |
+固定する版は 2026-12-24 に kirimasim 0.7.1 と Xezim 0.11.8 に進めました。その日の確認は、CI の外の x86-64 の Linux で、`+iterations=1` で行いました。
+
+- kirimasim 0.7.1 は、XuanTie の四つのコアと XiangShan を、0.6.1 と同じサイクル数で通りました。ネイティブモードは C906、E902、E906 を通りました。C910 では、そこから起動する C++ コンパイラが、その機械の 8 GB のメモリを使い切りました。XiangShan は、このモードでは動かしていません。
+- Xezim 0.11.8 は、0.11.7 が通った設計をすべて同じサイクル数で通り、VeeR-EH2 も通りました。
+- kirimasim の skip と、OpenTitan と Vortex での Xezim の skip は、今も当てはまります。
+
+XiangShan の C++ のコードは、8 GB のアドレス空間を一度に求めます。その機械はこれを拒んだので、メモリを予約せずに求める小さなライブラリを挟んで動かしました。
+
+表は固定した版のものです。その日は、Icarus Verilog と Lyra は動かしていません。
+
+| 設計 | kirimasim | Icarus Verilog | Verilator | Xezim |
 | --- | --- | --- | --- | --- |
 | XuanTie-C906 | 動く | 動く | 動く | 動く |
 | XuanTie-C910 | `--timescale=1ns/100ps` で動く | 動く | 動く | 動く |
 | VeeR-EL2 | skip | skip | 動く | 動く |
 | OpenTitan | skip | skip | 動く | skip |
 | VeeR-EH1 | skip | skip | 動く | 動く |
-| VeeR-EH2 | skip | skip | 動く | skip |
+| VeeR-EH2 | skip | skip | 動く | 動く |
 | XuanTie-E902 | 動く | 動く | 動く | 動く |
 | XuanTie-E906 | 動く | 動く | 動く | 動く |
 | XiangShan `mini-chisel6` | 動く | skip | 動く | 動く |
 | Vortex `mini` | skip | skip | 動く | skip |
 
 - C910：`` `timescale `` があるのは `tb.v` だけで、kirimasim は、ある設計要素にはあり、ほかにはないときに止まります。このオプションで、ほかの要素に `tb.v` のタイムスケールを与えます。
-- kirimasim での VeeR-EL2、VeeR-EH1、VeeR-EH2：テストベンチは `$readmemh` でプログラムを連想配列に読み込み、kirimasim 0.6.1 はこれを実装していません。
+- kirimasim での C906、C910、E902、E906：`tb.v` の initial ブロックが、キーワード `static` なしで、初期値の付いた変数を宣言しています。kirimasim は 0.6.2 からこれをエラーにします（IEEE 1800-2023 の 6.21）。一覧で `-Wno-error=explicit-static` を渡し、警告に戻します。どちらでも変数は静的です。
+- kirimasim での VeeR-EL2、VeeR-EH1、VeeR-EH2：テストベンチは `$readmemh` でプログラムを連想配列に読み込み、kirimasim は 0.7.1 でもこれを実装していません。
 - Icarus での VeeR-EL2 と VeeR-EH1：Icarus は、`default:` を使う代入パターンで構文エラーを報告します。`el2_pic_ctrl.sv` と `pic_ctrl.sv` の `localparam int` の配列と、VeeR-EL2 のテストベンチの中です。
 - Icarus での VeeR-EH2：Icarus は、構造体の型を持つパラメータ `pt` で構文エラーを報告します。メンバーの名前を使う代入パターンで値を決めているところです（`eh2_param.vh`）。
-- kirimasim での OpenTitan：1 ビットの暗黙のネット `scanmode` が、enum 型 `mubi4_t` のポート `scanmode_i` にキャストなしでつながるところで止まります。W4 では使わない `--compat=vcs` を付けると、代わりに、下限で関数 `prim_util_pkg::vbits` を呼ぶ部分選択で止まり、未実装と報告します。
+- kirimasim での OpenTitan：0.7.1 でも、1 ビットの暗黙のネット `scanmode` が、enum 型 `mubi4_t` のポート `scanmode_i` にキャストなしでつながるところで止まります。W4 では使わない `--compat=vcs` を付けると、0.6.1 は代わりに、下限で関数 `prim_util_pkg::vbits` を呼ぶ部分選択で止まり、未実装と報告しました。
 - Icarus での OpenTitan：Icarus は、構造体の型の `localparam` にあるメンバーの名前を使う代入パターン（`ibex_pkg.sv`）で構文エラーを、文字列を既定値に持つマクロの引数（`dv_macros.svh`）で不正な `` `define `` を報告します。
-- Xezim での OpenTitan：Xezim は最初のサイクルの前に止まり、幅 0 のインデックス付き部分選択から、大きさ 0 の配列の次元ができたと報告します。
-- Xezim での VeeR-EH2：`hello` で、Xezim は版の表示のあと 10 分を超えて何も出しません。プロセスのサンプルでは、イベントループの中にいます。
+- Xezim での OpenTitan：Xezim は止まり、0.11.8 は、幅 0 のインデックス付き部分選択があると報告します。
+- Xezim での VeeR-EH2：0.11.7 は版の表示のあと 10 分を超えて何も出しませんでしたが、0.11.8 では動きます。
 - Icarus での XiangShan と Vortex：テストベンチは `import "DPI-C"` で C++ のファイルを呼び、固定した版の Icarus 13.0 はそこで構文エラーを報告します。自前の小さな例で確かめました。
-- kirimasim での Vortex：kirimasim は `Vortex.sv` と `VX_cache_wrap.sv` で止まります。マクロ `UNUSED_VAR` がインタフェースの配列の要素を通る名前に `$bits` を使うところで、`$bits` の呼び出しに階層参照は使えないと報告します。
-- Xezim での Vortex：時刻 5 から、Xezim は設計自身のメッセージ「missed mshr replay」と「invalid write enable mask」を出します。`hello` は、Verilator が 40,897 サイクルで終えるところ、103,516 サイクル、10 分を超えても終わりませんでした。
+- kirimasim での Vortex：kirimasim は 0.7.1 でも、`VX_cache_wrap.sv` などのファイルで止まります。マクロ `UNUSED_VAR` がインタフェースの配列の要素を通る名前に `$bits` を使うところで、`$bits` の呼び出しに階層参照は使えないと報告します。
+- Xezim での Vortex：時刻 5 から、Xezim は設計自身のメッセージ「missed mshr replay」と「invalid write enable mask」を出します。`hello` は、Verilator が 40,897 サイクルで終えるところ、103,516 サイクル、10 分を超えても終わりませんでした。0.11.8 でも、15 分の中では終わりませんでした。
 - Lyra：2026-12-12 から、実行ツールに Lyra のモデルがあります。固定したコミットの Lyra の `src/lyra/cli/main.cpp` は、kirimasim と同じく slang のドライバーの標準のオプションを登録しています。そこで Lyra にも同じ `-I`、`-D`、`--single-unit` を渡し、C910 には `--timescale=1ns/100ps` も渡します。Lyra は x86-64 の Linux でしか動かないので、まだ W4 を動かしていません。最初の確認は、W2 と同じくメンテナーの Linux マシンで行います。
 - `+iterations=1` のサイクル数は 1 サイクルの違いの中で一致します。C906 の `memcpy` は Verilator と Icarus で 19,222、kirimasim と Xezim で 19,221。C910 の `memcpy` は 10,197 と 10,196。VeeR-EL2 の `dhry` は両方で 16,751 です。第 2 段では、XuanTie-E902 の `memcpy` は Verilator と Icarus で 24,100、kirimasim と Xezim で 24,099。XuanTie-E906 の `memcpy` は 32,170 と 32,169。VeeR-EH1 の `dhry` は Verilator と Xezim で 13,990 です。OpenTitan（`sha` 433,515、`aes` 428,316、`rsa` 440,313）と VeeR-EH2（`dhry` 12,820、`dhry_mt` 13,662）は Verilator だけで動きました。RTLMeter の量では、Verilator は計測する 11 のテストすべてで `expectedCycles` とちょうど同じ数を出します。第 3 段では、XiangShan の `dhry` は Verilator と kirimasim で 39,337、Xezim で 39,336、`hello` は 4,804 と 4,803 です。Vortex（`sgemm` 1,395,496、`saxpy` 1,282,262）は Verilator だけで動きました。RTLMeter の量では、Verilator は第 3 段の計測する 3 つのテストでも `expectedCycles` とちょうど同じ数を出します。2026-12-13 には macOS での試行ですべてのシミュレータを RTLMeter の量で動かし、終わったケースはどれも `expectedCycles` との違いが 1 サイクルの中に入りました。Icarus はちょうど同じ数を出し、kirimasim は XuanTie の 4 つのケースで 1 サイクル少なく、XiangShan でちょうど同じ数を出し、Xezim は終えたケースのうち VeeR-EH1 の `dhry` ではちょうど同じ数を、ほかではどれでも 1 サイクル少ない数を出しました。Xezim は VeeR-EL2 の `dhry` を 10 時間の中で終えませんでした。サイクル数と、参考値としての秒数は[ノート](../../docs/notes/w4-full-count-trial-2026-12-13.ja.md)にあります。
-- OpenTitan、VeeR-EH2、Vortex は Verilator だけで動くので、計測ではこの 3 つには 2 値の表しかありません。
+- OpenTitan と Vortex は Verilator だけで動くので、計測ではこの 2 つには 2 値の表しかありません。
 
 ## 一覧
 
@@ -110,7 +121,7 @@ XiangShan と Vortex のテストベンチは、DPI-C で C++ のファイルを
 - Lyra：C++ のファイルごとに `--dpi-link`。Lyra にはそのフラグのオプションがありません。
 - Icarus Verilog：上のとおり skip します。
 
-Vortex の `memory.cpp` は `svdpi.h` を include します。このヘッダーは IEEE 1800（附属書 I）から来ているので、このリポジトリには写しを置きません。Verilator と Xezim は自分のものを使います。実行ツールが kirimasim のために作るライブラリには、`--dpi-include kirimasim=<folder>` で kirimasim 自身の写しのフォルダを渡します。kirimasim 0.6.1 のソースでは `src/kernel/include/` です。kirimasim では Vortex を skip し、XiangShan の C++ のファイルは `svdpi.h` を include しないので、CI はこのオプションを使いません。
+Vortex の `memory.cpp` は `svdpi.h` を include します。このヘッダーは IEEE 1800（附属書 I）から来ているので、このリポジトリには写しを置きません。Verilator と Xezim は自分のものを使います。実行ツールが kirimasim のために作るライブラリには、`--dpi-include kirimasim=<folder>` で kirimasim 自身の写しのフォルダを渡します。kirimasim のリリースでは `include`、ソースでは `src/kernel/include/` です。kirimasim では Vortex を skip し、XiangShan の C++ のファイルは `svdpi.h` を include しないので、CI はこのオプションを使いません。
 
 ## 実行
 
@@ -119,14 +130,33 @@ python3 tools/run_w4.py --exe verilator=/path/to/verilator --record
 python3 tools/run_w4.py --exe lyra=/path/to/lyra --check
 python3 tools/run_w4.py --exe kirimasim=/path/to/kirimasim --exe icarus=/path/to/iverilog \
   --exe verilator=/path/to/verilator --exe xezim=/path/to/xezim --check
-python3 tools/run_w4.py --exe kirimasim=/path/to/kirimasim --dpi-include kirimasim=/path/to/kirimasim/src/kernel/include \
+python3 tools/run_w4.py --exe kirimasim=/path/to/kirimasim --dpi-include kirimasim=/path/to/kirimasim-0.7.1/include \
   --list workloads/w4/vortex_mini.toml --check
-python3 tools/run_w4.py --exe ... --measure --runs 5 --timeout 10800 --out results/<date>-linux-x86_64-w4
+python3 tools/run_w4.py --exe verilator=/path/to/verilator --record --slow
+python3 tools/run_w4.py --exe ... --mode all --measure --out results/<date>-linux-x86_64-w4
 ```
 
-実行ツールは、ケースが一つ終わるごとに `results.json` と `summary.md` を書きます。実行ごとのサイクル数は `results.json` にあります。サマリーでは、4 値のシミュレータ（kirimasim、Icarus、Xezim）と 2 値のもの（Verilator）を別の表にします（原則 4）。
+実行ツールは、ケースが一つ終わるごとに `results.json` と `summary.md` を書きます。実行ごとのサイクル数は `results.json` にあります。表は 1,000 クロックサイクルあたりの秒数で、読み方は[計測の方法](../../docs/METHOD.ja.md)にあります。
 
-RTLMeter の量の XiangShan の `dhry` は、kirimasim では 1 回におよそ 2 時間かかる見込みです。`+iterations=1` での速さからの見積もりです。そのため、これを計測するときは、上のように既定の 3600 秒より長い `--timeout` が要ります。
+## 二つの量
+
+RTLMeter の量は Verilator に合わせて選ばれています。その量では、ほかのシミュレータの 1 回が何時間にもなることがあります（[2026-12-13 の試行](../../docs/notes/w4-full-count-trial-2026-12-13.ja.md)）。そこで九つのテストに、設計をコンパイルしないシミュレータのための小さい量 `count_slow` を置きます（[レビュー](../../docs/notes/plan-review-2026-12-24.ja.md) の R3）。
+
+| テスト | RTLMeter の量 | 小さい量 | そのサイクル数 |
+| --- | --- | --- | --- |
+| XuanTie-C906 `memcpy` | 7,000 | 500 | 211,422 |
+| XuanTie-C910 `memcpy` | 900 | 30 | 17,881 |
+| XuanTie-E902 `memcpy` | 60,000 | 1,000 | 934,189 |
+| XuanTie-E906 `memcpy` | 21,000 | 700 | 545,264 |
+| VeeR-EL2 `dhry` | 17,500 | 60 | 36,991 |
+| VeeR-EH1 `dhry` | 38,000 | 1,000 | 312,493 |
+| VeeR-EH2 `dhry` | 7,700 | 100 | 37,916 |
+| VeeR-EH2 `dhry_mt` | 6,300 | 100 | 43,135 |
+| XiangShan `dhry` | 975 | 20 | 45,487 |
+
+- サイクル数は 2026-12-24 に Verilator 5.054 で記録しました。Verilator の数は正確に一致する必要があります。ほかのシミュレータは、ほかの量のときと同じく 1 サイクル違ってもかまいません。
+- 量は、試行での速さをもとに、1 回が 10 分を超えないことを目安に決めました。XiangShan は例外です。試行と同じ条件なら、kirimasim では `+iterations=1` の 1 回だけでおよそ 12 分かかります。
+- OpenTitan と Vortex は Verilator だけで動くため、小さい量はありません。
 
 ## Dhrystone
 
@@ -138,7 +168,8 @@ VeeR-EL2、VeeR-EH1、VeeR-EH2 の `dhry` と、VeeR-EH2 の `dhry_mt` のテス
 - 静かな機械で、RTLMeter の量に各シミュレータがかかる時間。2026-12-13 の参考値は、ほかの作業をしていた機械のものです。最初の計測で分かります。
 - Lyra がこのオプションで設計を動かせるか、C910 に `--timescale` が要るか。メンテナーの Linux マシンでの `--check` で分かります。
 - ビルド済みの各プログラムと、Dhrystone 2.1 のライセンス（提案を見てください）。
-- Xezim 0.11.7 が VeeR-EH2 でどこで止まるか、OpenTitan でのエラーがどの配列のものか。Xezim の診断をもっと出して動かせば分かります。
+- OpenTitan での Xezim のエラーが、どの部分選択のものか。Xezim の診断をもっと出して動かせば分かります。
+- kirimasim のネイティブモードが、メモリの多い機械で C910 と XiangShan をビルドできるか。保守者の機械で動かせば分かります。
 - Lyra が `--dpi-link` で XiangShan と Vortex を動かせるか。メンテナーの Linux マシンでの `--check` で分かります。
 - Xezim の計測の実行が、XiangShan の C++ のファイルのコンパイルを含むか、キャッシュから読み込むか。最初の計測で分かります。
 - Xezim が Vortex でエラーを報告する理由。後の版か、その診断をもっと出せば分かります。

@@ -2,8 +2,8 @@
 # pinned commit. tools/w4_list.py writes this file from the design's
 # descriptor.yaml; it keeps the settings above [[origin]] that are ours
 # (the keys before descriptor_sha256, [[defines]], [[options]], [[skip]],
-# and the names and cycles_small of [[tests]]), and tools/check_lists.py
-# checks it.
+# and the names, cycles_small, count_slow and cycles_slow of [[tests]]), and
+# tools/check_lists.py checks it.
 
 schema = 1
 kind = "rtlmeter"
@@ -24,8 +24,8 @@ verilator_arguments = ["--autoflush", "-Wno-CASEINCOMPLETE", "-Wno-IMPLICIT", "-
 
 [[options]]
 simulator = "kirimasim"
-arguments = ["--timescale=1ns/100ps"]
-reason = "Only tb.v has a `timescale, and kirimasim stops when some design elements have one and others do not. The option gives the others the time scale of tb.v."
+arguments = ["--timescale=1ns/100ps", "-Wno-error=explicit-static"]
+reason = "Only tb.v has a `timescale, and kirimasim stops when some design elements have one and others do not. The first option gives the others the time scale of tb.v. An initial block of tb.v, line 119, declares a variable with an initializer and without the keyword static, which kirimasim reports as an error since 0.6.2 (IEEE 1800-2023, 6.21). The second option makes it a warning again; the variable is static either way."
 
 [[options]]
 simulator = "lyra"
@@ -54,6 +54,8 @@ name = "memcpy"
 count = 900
 expected_cycles = 232771
 cycles_small = 10197
+count_slow = 30
+cycles_slow = 17881
 files = [
   { path = "tests/memcpy/data.pat", sha256 = "4bc08dd513e96959658677aad33529d5c2b746ce2ea713f81bdd210f5b751efb" },
   { path = "tests/memcpy/inst.pat", sha256 = "b376a61ca7b2e1386506a8109e3404fd1704462fe92dedb1f26da2ae4854d3e1" },

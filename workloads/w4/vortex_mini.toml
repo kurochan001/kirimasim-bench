@@ -2,8 +2,8 @@
 # pinned commit. tools/w4_list.py writes this file from the design's
 # descriptor.yaml; it keeps the settings above [[origin]] that are ours
 # (the keys before descriptor_sha256, [[defines]], [[options]], [[skip]],
-# and the names and cycles_small of [[tests]]), and tools/check_lists.py
-# checks it.
+# and the names, cycles_small, count_slow and cycles_slow of [[tests]]), and
+# tools/check_lists.py checks it.
 
 schema = 1
 kind = "rtlmeter"
@@ -29,7 +29,7 @@ reason = "RTLMeter's copy runs on Verilator, which defines VERILATOR. VX_platfor
 
 [[skip]]
 simulator = "kirimasim"
-reason = "kirimasim 0.6.1 stops at Vortex.sv, line 112, and VX_cache_wrap.sv, line 154, where UNUSED_VAR of VX_platform.vh applies $bits to a name through an element of an array of interfaces, and reports that hierarchical references are not allowed in calls to '$bits'."
+reason = "kirimasim 0.7.1 stops at VX_cache_wrap.sv, line 160, and at other lines where UNUSED_VAR of VX_platform.vh applies $bits to a name through an element of an array of interfaces, and reports that hierarchical references are not allowed in calls to '$bits'."
 
 [[skip]]
 simulator = "icarus"
@@ -37,7 +37,7 @@ reason = "The testbench calls its C++ file through import \"DPI-C\", at which Ic
 
 [[skip]]
 simulator = "xezim"
-reason = "From time 5, Xezim 0.11.7 prints the design's own messages \"missed mshr replay\" and \"invalid write enable mask\", and hello had not ended after more than ten minutes, at 103,516 cycles, where Verilator ends it at 40,897. Why is not confirmed."
+reason = "From time 5, Xezim 0.11.7 prints the design's own messages \"missed mshr replay\" and \"invalid write enable mask\", and hello had not ended after more than ten minutes, at 103,516 cycles, where Verilator ends it at 40,897. With 0.11.8, hello had not ended after 15 minutes either. Why is not confirmed."
 
 [[origin]]
 repository = "https://github.com/vortexgpgpu/vortex.git"

@@ -290,6 +290,8 @@ def describe(settings: dict, checkout: Path) -> dict:
         entry["expected_cycles"] = found["expectedCycles"]
         if "count" in entry:
             entry["cycles_small"] = test.get("cycles_small", 0)
+            if "count_slow" in test:
+                entry.update({"count_slow": test["count_slow"], "cycles_slow": test.get("cycles_slow", 0)})
         entry["files"] = [files_entry(folder, p) for p in found.get("files") or []]
         chosen.append(entry)
     data["tests"] = chosen
@@ -301,8 +303,8 @@ HEADER = """\
 # pinned commit. tools/w4_list.py writes this file from the design's
 # descriptor.yaml; it keeps the settings above [[origin]] that are ours
 # (the keys before descriptor_sha256, [[defines]], [[options]], [[skip]],
-# and the names and cycles_small of [[tests]]), and tools/check_lists.py
-# checks it.
+# and the names, cycles_small, count_slow and cycles_slow of [[tests]]), and
+# tools/check_lists.py checks it.
 """
 
 
@@ -344,6 +346,8 @@ def render(settings: dict, data: dict) -> str:
         out.append(f"expected_cycles = {test['expected_cycles']}")
         if "count" in test:
             out.append(f"cycles_small = {test['cycles_small']}")
+        if "count_slow" in test:
+            out += [f"count_slow = {test['count_slow']}", f"cycles_slow = {test['cycles_slow']}"]
         out.append("files = [")
         out += [f"  {{ path = {string(f['path'])}, sha256 = {string(f['sha256'])} }}," for f in test["files"]]
         out.append("]")

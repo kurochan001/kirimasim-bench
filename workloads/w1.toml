@@ -1,11 +1,27 @@
-# The workloads of W1 (docs/PLAN.md): the 28 cases of kirimasim-tests'
+# The workloads of W1 (docs/PLAN.md): the 28 designs of kirimasim-tests'
 # bench/daily.json at ee849e95, 12 from kirimasim and 16 from kirimasim-tests.
 # A case names its source, its SHA-256 and its results. A two-state
 # simulator skips the four-state cases, with the reason.
 # tools/check_lists.py checks the fields and fetches every file at the
 # pinned commit, so that the list fails if a file differs.
+#
+# The counts are ours since 2026-12-24 (docs/notes/plan-review-2026-12-24.md,
+# R3): "count" is for the simulators that do not compile the design, and
+# "count_fast" for those that do, so that each difference lasts longer than a
+# second. Verilator 5.054 and kirimasim 0.7.1 printed the same line for every
+# "count" of the common cases, and kirimasim and Xezim 0.11.8 for the
+# four-state ones. The lines of "count_fast" are Verilator's, and kirimasim
+# agreed on 20 of the 24; not checked on func_call, hierarchy_fanout,
+# memory_scatter, large_hierarchy.
+# packed_slice needs a count below 40,518,560: from there its int i * 53
+# overflows, the index is negative, and a four-state simulator reads x.
+# nba_burst puts all its work into one time step, so its count is limited by
+# memory and it stays too short.
 
 schema = 1
+# A table shows the seconds for "per" units of work, which here are steps of +n.
+unit = "steps"
+per = 1000000
 
 [sources.kirimasim]
 repository = "https://github.com/kurochan001/kirimasim.git"
@@ -20,9 +36,11 @@ name = "casez_struct"
 source = "kirimasim"
 path = "bench/casez_struct.sv"
 sha256 = "2ebc587a689537d4f25bfe1790197388b41c721595e1e115791efb3abd804d29"
-count = 5000000
+count = 10000000
 class = "common"
-expected = "casez_struct n=5000000 r0=001937a3 r7=ba163ebf r15=04cd903d"
+expected = "casez_struct n=10000000 r0=c9db031f r7=b83817c8 r15=c37b4bab"
+count_fast = 700000000
+expected_fast = "casez_struct n=700000000 r0=650f66d0 r7=020cf85d r15=0000ca1e"
 expected_small = "casez_struct n=1 r0=00000000 r7=00000077 r15=000000ff"
 
 [[cases]]
@@ -30,9 +48,11 @@ name = "comb_chain"
 source = "kirimasim"
 path = "bench/comb_chain.sv"
 sha256 = "2d652bdbef9f3871a706bfb105fcfa55643dcfb95772bb8783299bf75d194a1d"
-count = 3000000
+count = 12000000
 class = "common"
-expected = "comb_chain n=3000000 sum=d3369c10"
+expected = "comb_chain n=12000000 sum=040b0fc7"
+count_fast = 45000000
+expected_fast = "comb_chain n=45000000 sum=f6120654"
 expected_small = "comb_chain n=1 sum=0b114273"
 
 [[cases]]
@@ -43,6 +63,8 @@ sha256 = "14d0a0999fed5a890e5f090568f2cdebbc818d1819e05b20376dbf7a53fc67b3"
 count = 4000000
 class = "common"
 expected = "dyn_queue n=4000000 sum=3888724928"
+count_fast = 150000000
+expected_fast = "dyn_queue n=150000000 sum=206391768512"
 expected_small = "dyn_queue n=1 sum=1"
 
 [[cases]]
@@ -53,6 +75,8 @@ sha256 = "de86490b32e3a10d2a1d4f1f9e9ac906f8adf2d57e8a708fd74f09fe3fd3c20e"
 count = 4000000
 class = "common"
 expected = "fork_join n=4000000 a=4000000 b=8000002000000 c=84764928 d=13057792"
+count_fast = 10000000
+expected_fast = "fork_join n=10000000 a=10000000 b=50000005000000 c=234427392 d=67890048"
 expected_small = "fork_join n=1 a=1 b=1 c=1 d=0"
 
 [[cases]]
@@ -63,6 +87,8 @@ sha256 = "f7031f608bdb6bab89c04bd2cd30ffa139d8fc5a2a044db14e681e2582aecb0a"
 count = 1500000
 class = "common"
 expected = "func_call n=1500000 s=46234688 sum=-983312896"
+count_fast = 600000000
+expected_fast = "func_call n=600000000 s=2028866493 sum=508958720"
 expected_small = "func_call n=1 s=2 sum=1683697"
 
 [[cases]]
@@ -73,10 +99,12 @@ sha256 = "6cda61e63bfa60e158b4f833ee450dc4004e93b3330cad5d8873ff858de1d4db"
 count = 400000
 class = "common"
 expected = "gate_udp n=400000 acc=8bcfd518"
+count_fast = 28000000
+expected_fast = "gate_udp n=28000000 acc=c4f7da50"
 expected_small = "gate_udp n=1 acc=610673f5"
 skip = [
   { simulator = "lyra", reason = "gate and user-defined primitive instances are not supported" },
-  { simulator = "xezim", reason = "Xezim 0.11.7 drops the maj3 instances, whose input x[(g + 5) % 32] it does not resolve, and prints acc=00000000" },
+  { simulator = "xezim", reason = "Xezim 0.11.8 drops the maj3 instances, whose input x[(g + 5) % 32] it does not resolve, and prints acc=00000000" },
 ]
 
 [[cases]]
@@ -84,9 +112,11 @@ name = "mem_rw"
 source = "kirimasim"
 path = "bench/mem_rw.sv"
 sha256 = "586c4474d7872540e33c82984c9c33580a3dfa9a957a588ae4a1aa36601cf21e"
-count = 4000000
+count = 8000000
 class = "common"
-expected = "mem_rw n=4000000 acc=b55c516d wdata=4df93a12"
+expected = "mem_rw n=8000000 acc=e94fa6ff wdata=7d2a8588"
+count_fast = 18000000
+expected_fast = "mem_rw n=18000000 acc=1078cf33 wdata=0a147849"
 expected_small = "mem_rw n=1 acc=00000005 wdata=2468acf1"
 
 [[cases]]
@@ -107,6 +137,8 @@ sha256 = "5fbf012900e62be74a8382a43103bd8283c652f55a5e640769affae623a4b3c4"
 count = 1000000
 class = "common"
 expected = "nba_shift n=1000000 sum=1b0c71c3"
+count_fast = 14000000
+expected_fast = "nba_shift n=14000000 sum=9d54eb10"
 expected_small = "nba_shift n=1 sum=00000000"
 
 [[cases]]
@@ -117,6 +149,8 @@ sha256 = "88be699fa02c0485fdb9bd15120b21f2af2c6192816252aea19667144ad9dfed"
 count = 1000000
 class = "common"
 expected = "proc_wait n=1000000 sum=35376317874"
+count_fast = 1500000
+expected_fast = "proc_wait n=1500000 sum=53064489575"
 expected_small = "proc_wait n=1 sum=15255"
 
 [[cases]]
@@ -124,9 +158,11 @@ name = "string_fmt"
 source = "kirimasim"
 path = "bench/string_fmt.sv"
 sha256 = "cf79f868a04bbdbfa10414859e7b5fc10dd79613c8e85b852310efeab623596d"
-count = 500000
+count = 1000000
 class = "common"
-expected = "string_fmt n=500000 h=127126b0"
+expected = "string_fmt n=1000000 h=a44b9ec2"
+count_fast = 9000000
+expected_fast = "string_fmt n=9000000 h=12cd3d9c"
 expected_small = "string_fmt n=1 h=dcc025c8"
 
 [[cases]]
@@ -134,9 +170,11 @@ name = "wide_arith"
 source = "kirimasim"
 path = "bench/wide_arith.sv"
 sha256 = "6b3ec7499d88412fd57d45cffd78f199ada3f360f8930ef59332e25ae5432c21"
-count = 1500000
+count = 4500000
 class = "common"
-expected = "wide_arith n=1500000 c=3c456e9041369e70dd23de7f53da97b515a152693c1092d571a77a8f656bab94"
+expected = "wide_arith n=4500000 c=e1a4b4c9f0d29663ba91fd697d07c1a7f0b22638600bba01a36c5e0b59ea949f"
+count_fast = 50000000
+expected_fast = "wide_arith n=50000000 c=f7c82da2bd671a6a7cf1952f779ebc73b98e27fad3349dbb2b21e956db62f7a6"
 expected_small = "wide_arith n=1 c=6f79ffb97771774ef1c3681d4a7f2c201eb5a3b34d7d2b7f707734177073706e"
 
 [[cases]]
@@ -144,20 +182,25 @@ name = "fourstate_mix"
 source = "kirimasim-tests"
 path = "bench/fourstate_mix.sv"
 sha256 = "5bc715de2dd270531b8883bfd7e46ac3edac047b368fb8c76d33c84691208234"
-count = 1000000
+count = 6000000
 class = "fourstate"
-expected = "fourstate_mix n=1000000 checksum=a0ea5e58 unknowns=250000 x_hits=250000 z_hits=500000"
+expected = "fourstate_mix n=6000000 checksum=c25dba6f unknowns=1500000 x_hits=1500000 z_hits=3000000"
 expected_small = "fourstate_mix n=1 checksum=00008abc unknowns=0 x_hits=0 z_hits=0"
-skip = [{ simulator = "verilator", reason = "two-state engine" }]
+skip = [
+  { simulator = "verilator", reason = "two-state engine" },
+  { simulator = "kirimasim-native-2state", reason = "two-state mode" },
+]
 
 [[cases]]
 name = "fifo_stream"
 source = "kirimasim-tests"
 path = "bench/fifo_stream.sv"
 sha256 = "bba15f9677dbf028533187d1c52f6beec40dffb8da4a71fccfc0002e6ffede40"
-count = 200000
+count = 3000000
 class = "common"
-expected = "fifo_stream n=200000 checksum=6b5d551f reads=133333 pending=62"
+expected = "fifo_stream n=3000000 checksum=8788fa90 reads=1999999 pending=63"
+count_fast = 14000000
+expected_fast = "fifo_stream n=14000000 checksum=46d6619f reads=9333333 pending=62"
 expected_small = "fifo_stream n=1 checksum=00000000 reads=0 pending=1"
 skip = [{ simulator = "lyra", reason = "Lyra prints pending=x instead of pending=1" }]
 
@@ -166,9 +209,11 @@ name = "uart_loopback"
 source = "kirimasim-tests"
 path = "bench/uart_loopback.sv"
 sha256 = "894280323e5f3a024858185cd8048069748c21d22e85922420c658dc9cc44bf0"
-count = 20000
+count = 300000
 class = "common"
-expected = "uart_loopback n=20000 checksum=75f45cf0 frames=20000 errors=0"
+expected = "uart_loopback n=300000 checksum=32ad3210 frames=300000 errors=0"
+count_fast = 1200000
+expected_fast = "uart_loopback n=1200000 checksum=9fa16440 frames=1200000 errors=0"
 expected_small = "uart_loopback n=1 checksum=0000005c frames=1 errors=0"
 skip = [{ simulator = "lyra", reason = "Lyra prints errors=x instead of errors=0" }]
 
@@ -177,9 +222,11 @@ name = "bus_fabric"
 source = "kirimasim-tests"
 path = "bench/bus_fabric.sv"
 sha256 = "c98f5ddcd943c1a192ba26edf1985edd2e1c91e962da631811a1bbe3ab36a34c"
-count = 150000
+count = 1000000
 class = "common"
-expected = "bus_fabric n=150000 checksum=46f7a29b"
+expected = "bus_fabric n=1000000 checksum=2a9a803b"
+count_fast = 8000000
+expected_fast = "bus_fabric n=8000000 checksum=cd4bacfb"
 expected_small = "bus_fabric n=1 checksum=00000001"
 
 [[cases]]
@@ -187,9 +234,11 @@ name = "hierarchy_fanout"
 source = "kirimasim-tests"
 path = "bench/hierarchy_fanout.sv"
 sha256 = "beca9bd4124a6ac75f73fe283fafb92f5b349c2d473886e74a2b7d2f9cbcef14"
-count = 100000
+count = 200000
 class = "common"
-expected = "hierarchy_fanout n=100000 checksum=5e63f760"
+expected = "hierarchy_fanout n=200000 checksum=30b30fc0"
+count_fast = 16000000
+expected_fast = "hierarchy_fanout n=16000000 checksum=d5d92400"
 expected_small = "hierarchy_fanout n=1 checksum=dfea0208"
 
 [[cases]]
@@ -197,9 +246,11 @@ name = "event_fanout"
 source = "kirimasim-tests"
 path = "bench/event_fanout.sv"
 sha256 = "6cd53d026f5333b4dc40631a66fcc5ac94baef73ca959d27d99d5073c881af8e"
-count = 50000
+count = 200000
 class = "common"
-expected = "event_fanout n=50000 checksum=05c4563b"
+expected = "event_fanout n=200000 checksum=171155c2"
+count_fast = 5000000
+expected_fast = "event_fanout n=5000000 checksum=40b146ef"
 expected_small = "event_fanout n=1 checksum=000007f8"
 
 [[cases]]
@@ -207,9 +258,11 @@ name = "word_boundary"
 source = "kirimasim-tests"
 path = "bench/word_boundary.sv"
 sha256 = "69515a65e773e1b076f9ddcd223a0095578427e9dee580e585ef1922c0d5b82d"
-count = 4000000
+count = 8000000
 class = "common"
-expected = "word_boundary n=4000000 checksum=0f74bad8"
+expected = "word_boundary n=8000000 checksum=1119b962"
+count_fast = 450000000
+expected_fast = "word_boundary n=450000000 checksum=64d5a0a3"
 expected_small = "word_boundary n=1 checksum=9abcdef0"
 
 [[cases]]
@@ -217,9 +270,11 @@ name = "wide_divide"
 source = "kirimasim-tests"
 path = "bench/wide_divide.sv"
 sha256 = "0ebcabd5e6ff6a4dc38fe2fb1bc0ebf5f1120f1e0b560def6e84c6c690b2d68a"
-count = 80000
+count = 3000000
 class = "common"
-expected = "wide_divide n=80000 checksum=06154fbc"
+expected = "wide_divide n=3000000 checksum=6bbc6108"
+count_fast = 60000000
+expected_fast = "wide_divide n=60000000 checksum=05341c1a"
 expected_small = "wide_divide n=1 checksum=2e9c71e6"
 
 [[cases]]
@@ -227,9 +282,11 @@ name = "packed_slice"
 source = "kirimasim-tests"
 path = "bench/packed_slice.sv"
 sha256 = "4b68d62a366b33d6fcab6c7c99d145b872c4ebffad1164fe6c86aef2ccf9e95f"
-count = 1500000
+count = 4000000
 class = "common"
-expected = "packed_slice n=1500000 checksum=88ffc174"
+expected = "packed_slice n=4000000 checksum=506c242e"
+count_fast = 40000000
+expected_fast = "packed_slice n=40000000 checksum=4aa5e303"
 expected_small = "packed_slice n=1 checksum=3456789a"
 
 [[cases]]
@@ -237,9 +294,11 @@ name = "memory_scatter"
 source = "kirimasim-tests"
 path = "bench/memory_scatter.sv"
 sha256 = "a2ac869b2803a5691b0d80995faf828939d3a7eb0856ea0ba412bd6a5ee6e3e5"
-count = 5000000
+count = 15000000
 class = "common"
-expected = "memory_scatter n=5000000 checksum=55ef0184"
+expected = "memory_scatter n=15000000 checksum=528f90b4"
+count_fast = 2000000000
+expected_fast = "memory_scatter n=2000000000 checksum=cb4ee568"
 expected_small = "memory_scatter n=1 checksum=c4b9aa95"
 
 [[cases]]
@@ -247,9 +306,11 @@ name = "clock_domains"
 source = "kirimasim-tests"
 path = "bench/clock_domains.sv"
 sha256 = "5221487ef67645b333020a3e1a6b1ecf8d75554cb39a10a51bf4f11d6529aded"
-count = 20000
+count = 1000000
 class = "common"
-expected = "clock_domains n=20000 checksum=00071450"
+expected = "clock_domains n=1000000 checksum=016a45a0"
+count_fast = 1200000
+expected_fast = "clock_domains n=1200000 checksum=01d2bac0"
 expected_small = "clock_domains n=1 checksum=00000014"
 
 [[cases]]
@@ -257,22 +318,28 @@ name = "fourstate_arith"
 source = "kirimasim-tests"
 path = "bench/fourstate_arith.sv"
 sha256 = "660c1547fb6bde1577f8e01c845310f291124b4b70590b4a770ea9ffc218682c"
-count = 100000
+count = 3000000
 class = "fourstate"
-expected = "fourstate_arith n=100000 checksum=0185a828 unknowns=50000"
+expected = "fourstate_arith n=3000000 checksum=ca74e18e unknowns=1500000"
 expected_small = "fourstate_arith n=1 checksum=00000000 unknowns=1"
-skip = [{ simulator = "verilator", reason = "two-state engine" }]
+skip = [
+  { simulator = "verilator", reason = "two-state engine" },
+  { simulator = "kirimasim-native-2state", reason = "two-state mode" },
+]
 
 [[cases]]
 name = "resolved_bus"
 source = "kirimasim-tests"
 path = "bench/resolved_bus.sv"
 sha256 = "38bdcc87874d0a449605d4f86666daaa23a085b9a75dfea9a7cf3e57fb948c8c"
-count = 50000
+count = 1200000
 class = "fourstate"
-expected = "resolved_bus n=50000 checksum=28292930 x_bits=90000 z_bits=80000"
+expected = "resolved_bus n=1200000 checksum=68cf6d00 x_bits=2160000 z_bits=1920000"
 expected_small = "resolved_bus n=1 checksum=00000025 x_bits=0 z_bits=0"
-skip = [{ simulator = "verilator", reason = "two-state engine" }]
+skip = [
+  { simulator = "verilator", reason = "two-state engine" },
+  { simulator = "kirimasim-native-2state", reason = "two-state mode" },
+]
 
 [[cases]]
 name = "large_hierarchy"
@@ -282,6 +349,8 @@ sha256 = "66320f49a6828f6b02079ff63c882b512f904518f95487472ec462b86ad6b4fd"
 count = 20000
 class = "common"
 expected = "large_hierarchy n=20000 checksum=83e909b6"
+count_fast = 1500000
+expected_fast = "large_hierarchy n=1500000 checksum=85ef0712"
 expected_small = "large_hierarchy n=1 checksum=00e30c67"
 
 [[cases]]
@@ -292,6 +361,8 @@ sha256 = "10064164d8d848455fef95ccd31aed7f8532ed39efe616597b734a4586f0ae9b"
 count = 500000
 class = "common"
 expected = "large_memory n=500000 checksum=267c2644"
+count_fast = 14000000
+expected_fast = "large_memory n=14000000 checksum=69ca51bc"
 expected_small = "large_memory n=1 checksum=0000d2a0"
 
 [[cases]]
@@ -302,4 +373,6 @@ sha256 = "f21fd43d0fe1c1df1294fc2d283004a9971c16791ffd4f3b01631dc154e16324"
 count = 250000
 class = "common"
 expected = "stream_pipeline n=250000 checksum=741abec0 frames=171428"
+count_fast = 8000000
+expected_fast = "stream_pipeline n=8000000 checksum=b714c660 frames=5485714"
 expected_small = "stream_pipeline n=1 checksum=c1aa0550 frames=1"

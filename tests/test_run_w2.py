@@ -6,8 +6,10 @@
     python3 -m unittest discover -s tests
 """
 
+import contextlib
 import hashlib
 import importlib.util
+import io
 import json
 import sys
 import tempfile
@@ -20,6 +22,18 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("run_w2", ROOT / "tools/run_w2.py")
 run_w2 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(run_w2)
+
+CONFIG = {"name": "ibex_sort", "top": "top", "source_commit": "c", "testbench_sha256": "t", "count": 2,
+          "expected": "ibex_sort n=2", "expected_small": "ibex_sort n=1"}
+INFO = {"machine": {"cpu": "c", "cores": 1, "memory_gib": 1, "os": "o", "load_average": [0]}, "runs": 1,
+        "timeout_seconds": 10, "load_limit": 1000, "core": None, "tools": {}}
+RECORD = {"count": 2, "simulation_seconds": 1.0, "base_seconds": 1.0, "whole_seconds": 2.0, "units": 1,
+          "too_short": False, "build_seconds": None, "max_rss_mib": 1.0, "build_max_rss_mib": None}
+
+
+def mode(name, **changes):
+    base = {"tool": name, "display": name, "state": 4, "threads": 1, "speed": "slow", "options": []}
+    return SimpleNamespace(name=name, **{**base, **changes})
 
 
 class RunW2Tests(unittest.TestCase):
@@ -65,8 +79,10 @@ class RunW2Tests(unittest.TestCase):
             self.assertEqual(steps[0][:3], ["/x/iverilog", "-g2012", "-s"])
             self.assertEqual(command[0], "/x/vvp")
 
-            steps, command = run_w2.model("verilator", "/x/verilator", config, testbench, rtl, work, image, 7, 100)
+            steps, command = run_w2.model("verilator", "/x/verilator", config, testbench, rtl, work, image, 7, 100,
+                                          ["--threads", "4"])
             self.assertIn("--binary", steps[0])
+            self.assertEqual(steps[0][3:5], ["--threads", "4"])
             self.assertEqual(command[0].split("/")[-1], "Vtop")
 
             steps, command = run_w2.model("lyra", "/x/lyra", config, testbench, rtl, work, image, 7, 100)
@@ -143,14 +159,35 @@ class RunW2Tests(unittest.TestCase):
             run_w2.verify_file(source / entry["path"], entry["sha256"])
 
     def test_the_w2_adapter_uses_the_processor_model(self):
-        base = SimpleNamespace(DISPLAY="Icarus Verilog", VERSION_OPTION="-V")
-        adapter = run_w2.w2_adapter("icarus", base, {"top": "top"}, Path("/x/tb.sv"), [Path("/x/core.v")],
-                                    Path("/x/ram.hex"), 100)
+        adapter = run_w2.w2_adapter(mode("icarus"), {"top": "top"}, [Path("/x/core.v")], Path("/x/ram.hex"), 100)
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
             self.assertIn("-g2012", adapter.build("/x/iverilog", Path("/x/tb.sv"), work)[0])
             self.assertEqual(adapter.command("/x/iverilog", Path("/x/tb.sv"), work, 7)[-2:],
                              ["+n=7", "+cycles=100"])
+        native = run_w2.w2_adapter(mode("kirimasim-native", tool="kirimasim", options=["--cache-dir={work}/c"]),
+                                   {"top": "top"}, [], Path("/x/ram.hex"), 100)
+        self.assertEqual(native.command("k", Path("/x/tb.sv"), Path("/w"), 7)[:2], ["k", "--cache-dir=/w/c"])
+
+    def test_the_case_has_the_counts_of_the_list_or_one_count(self):
+        config = {**CONFIG, "count": 10, "expected": "ibex_sort n=10", "count_slow": 4,
+                  "expected_slow": "ibex_sort n=4", "unit": "rounds", "per": 10}
+        self.assertEqual(run_w2.case_of(config)["count_slow"], 4)
+        single = run_w2.case_of(config, 4)
+        self.assertEqual((single["count"], single["expected"]), (4, "ibex_sort n=4"))
+        self.assertNotIn("count_slow", single)
+        with self.assertRaisesRegex(SystemExit, "no expected line for a count of 5"):
+            run_w2.case_of(config, 5)
+
+    def session(self, root, modes, executables, **changes):
+        """measure_session with files of its own, and what it wrote."""
+        config = {**CONFIG, **changes}
+        (root / "ram.hex").write_bytes(b"x")
+        (root / "w2.toml").write_text("schema = 1\n", encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return run_w2.measure_session(config, root / "w2.toml", root / "tb.sv", [root / "core.v"],
+                                          root / "ram.hex", 100, run_w2.case_of(config), modes, executables, INFO,
+                                          root / "out")
 
     def test_measure_session_writes_results_with_a_fake_simulator(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -158,172 +195,64 @@ class RunW2Tests(unittest.TestCase):
             fake = root / "fake-kirimasim"
             fake.write_text(f"#!{sys.executable}\n"
                             "import sys\n"
-                            "if '--version' in sys.argv:\n"
-                            "    print('Fake 1')\n"
-                            "else:\n"
-                            "    n = next(int(a[3:]) for a in sys.argv if a.startswith('+n='))\n"
-                            "    print('ibex_sort n=' + str(n) + ' crc=23b144e7 sum=bbe259ff')\n", encoding="utf-8")
+                            "n = next(int(a[3:]) for a in sys.argv if a.startswith('+n='))\n"
+                            "print('ibex_sort n=' + str(n))\n", encoding="utf-8")
             fake.chmod(0o755)
-            image = root / "ram.hex"
-            image.write_bytes(b"x")
-            config_path = root / "w2.toml"
-            config_path.write_text("schema = 1\n", encoding="utf-8")
-            config = {"name": "ibex_sort", "top": "top", "source_commit": "c", "testbench_sha256": "t",
-                      "expected": "ibex_sort n=1 crc=23b144e7 sum=bbe259ff",
-                      "expected_small": "ibex_sort n=1 crc=23b144e7 sum=bbe259ff"}
-            out = root / "out"
-            status = run_w2.measure_session(config, config_path, root / "tb.sv", [root / "core.v"], image,
-                                            1, 100, {"kirimasim": str(fake)}, 1, 10, out)
-            self.assertEqual(status, 0)
-            document = json.loads((out / "results.json").read_text(encoding="utf-8"))
-            self.assertEqual(document["info"]["versions"]["kirimasim"], "Fake 1")
-            self.assertNotIn("error", document["results"]["kirimasim"]["ibex_sort"])
-            self.assertIn("simulation_seconds", document["results"]["kirimasim"]["ibex_sort"])
+            self.assertEqual(self.session(root, [mode("kirimasim")], {"kirimasim": str(fake)}), 0)
+            document = json.loads((root / "out/results.json").read_text(encoding="utf-8"))
+            summary = (root / "out/summary.md").read_text(encoding="utf-8")
+        self.assertEqual((document["status"], document["workload"]["name"]), ("ok", "ibex_sort"))
+        record = document["results"]["kirimasim"]["ibex_sort"]
+        self.assertNotIn("error", record)
+        self.assertEqual((record["count"], record["units"]), (2, 1))
+        self.assertIn("## Four-state simulators", summary)
 
-    def test_measure_session_keeps_each_finished_simulator(self):
+    def test_measure_session_keeps_each_finished_mode(self):
+        """The second mode stops the session, as a restart of the machine would."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            image = root / "ram.hex"
-            image.write_bytes(b"x")
-            config_path = root / "w2.toml"
-            config_path.write_text("schema = 1\n", encoding="utf-8")
-            config = {"name": "ibex_sort", "source_commit": "c", "testbench_sha256": "t",
-                      "expected": "ibex_sort n=1 crc=23b144e7 sum=bbe259ff",
-                      "expected_small": "ibex_sort n=1 crc=23b144e7 sum=bbe259ff"}
-            out = root / "out"
-            seen = []
-
-            def measure(*args):
-                # The second simulator stops the session, as a restart would.
-                if seen:
-                    document = json.loads((out / "results.json").read_text(encoding="utf-8"))
-                    seen.append(document)
-                    raise KeyboardInterrupt
-                seen.append("first")
-                return {"simulation_seconds": 1.0, "base_seconds": 1.0, "build_seconds": None,
-                        "max_rss_mib": 1.0}
-
-            base = SimpleNamespace(DISPLAY="Fake", VERSION_OPTION=None)
-            machine = {"cpu": "c", "cores": 1, "memory_gib": 1, "os": "o", "load_average": 0}
-            with mock.patch.object(run_w2.RUN_SESSION, "adapter", return_value=base), \
-                    mock.patch.object(run_w2.RUN_SESSION, "machine", return_value=machine), \
-                    mock.patch.object(run_w2.RUN_SESSION, "measure", side_effect=measure), \
-                    mock.patch.object(run_w2.RUN_SESSION, "version_of", return_value="Fake 1"), \
+            with mock.patch.object(run_w2.RUN_SESSION, "measure", side_effect=[RECORD, KeyboardInterrupt]), \
                     self.assertRaises(KeyboardInterrupt):
-                run_w2.measure_session(config, config_path, root / "tb.sv", [], image, 1, 100,
-                                       {"verilator": "a", "icarus": "b"}, 1, 10, out)
-            document = seen[1]
-            self.assertEqual(document["status"], "incomplete")
-            self.assertEqual(list(document["results"]), ["verilator"])
-            self.assertEqual(json.loads((out / "results.json").read_text(encoding="utf-8")), document)
-            self.assertTrue((out / "summary.md").read_text(encoding="utf-8").startswith(
-                "Incomplete session: 1 of 2 simulators finished; not run yet: icarus."))
-            self.assertEqual(sorted(p.name for p in out.iterdir()), ["results.json", "summary.md"])
+                self.session(root, [mode("verilator"), mode("icarus")], {"verilator": "a", "icarus": "b"})
+            document = json.loads((root / "out/results.json").read_text(encoding="utf-8"))
+            self.assertEqual((document["status"], list(document["results"])), ("incomplete", ["verilator"]))
+            self.assertTrue((root / "out/summary.md").read_text(encoding="utf-8").startswith(
+                "Incomplete session: 1 of 2 modes finished; not run yet: icarus."))
+            self.assertEqual(sorted(p.name for p in (root / "out").iterdir()), ["results.json", "summary.md"])
 
-    def test_measure_session_is_ok_when_every_simulator_finished(self):
+    def test_measure_session_is_ok_when_every_mode_finished(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            image = root / "ram.hex"
-            image.write_bytes(b"x")
-            config_path = root / "w2.toml"
-            config_path.write_text("schema = 1\n", encoding="utf-8")
-            config = {"name": "ibex_sort", "source_commit": "c", "testbench_sha256": "t",
-                      "expected": "ibex_sort n=1 crc=23b144e7 sum=bbe259ff",
-                      "expected_small": "ibex_sort n=1 crc=23b144e7 sum=bbe259ff"}
-            out = root / "out"
-            base = SimpleNamespace(DISPLAY="Fake", VERSION_OPTION=None)
-            machine = {"cpu": "c", "cores": 1, "memory_gib": 1, "os": "o", "load_average": 0}
-            with mock.patch.object(run_w2.RUN_SESSION, "adapter", return_value=base), \
-                    mock.patch.object(run_w2.RUN_SESSION, "machine", return_value=machine), \
-                    mock.patch.object(run_w2.RUN_SESSION, "measure",
-                                      return_value={"simulation_seconds": 1.0, "base_seconds": 1.0,
-                                                    "build_seconds": None, "max_rss_mib": 1.0}), \
-                    mock.patch.object(run_w2.RUN_SESSION, "version_of", return_value="Fake 1"):
-                status = run_w2.measure_session(config, config_path, root / "tb.sv", [], image, 1, 100,
-                                                {"verilator": "a", "icarus": "b"}, 1, 10, out)
-            self.assertEqual(status, 0)
-            document = json.loads((out / "results.json").read_text(encoding="utf-8"))
-            self.assertEqual(document["status"], "ok")
-            self.assertEqual(list(document["results"]), ["verilator", "icarus"])
-            self.assertFalse((out / "summary.md").read_text(encoding="utf-8").startswith("Incomplete"))
+            with mock.patch.object(run_w2.RUN_SESSION, "measure", return_value=RECORD):
+                status = self.session(root, [mode("verilator"), mode("icarus")], {"verilator": "a", "icarus": "b"})
+            document = json.loads((root / "out/results.json").read_text(encoding="utf-8"))
+        self.assertEqual((status, document["status"]), (0, "ok"))
+        self.assertEqual(list(document["results"]), ["verilator", "icarus"])
 
     def test_a_coremark_session_carries_the_notice_and_the_commit(self):
+        failure = {"error": "exit code 1", "stage": "large",
+                   "diagnostics": "Iterations/Sec   : 5\nTotal ticks      : 9\n"}
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            image = root / "ram.hex"
-            image.write_bytes(b"x")
-            config_path = root / "w2-coremark.toml"
-            config_path.write_text("schema = 1\n", encoding="utf-8")
-            config = {"name": "ibex_coremark", "source_commit": "c", "testbench_sha256": "t",
-                      "expected": "ibex_coremark n=1 seedcrc=e9f5", "expected_small": "ibex_coremark n=1 seedcrc=e9f5",
-                      "notice": "CoreMark is a trademark of EEMBC.\n", "coremark": {"commit": "d5fad6bd"}}
-            out = root / "out"
-            base = SimpleNamespace(DISPLAY="Fake", VERSION_OPTION=None)
-            machine = {"cpu": "c", "cores": 1, "memory_gib": 1, "os": "o", "load_average": 0}
-            failure = {"error": "exit code 1", "diagnostics": "Iterations/Sec   : 5\nTotal ticks      : 9\n",
-                       "simulation_seconds": None, "base_seconds": None, "build_seconds": None,
-                       "max_rss_mib": None}
-            with mock.patch.object(run_w2.RUN_SESSION, "adapter", return_value=base), \
-                    mock.patch.object(run_w2.RUN_SESSION, "machine", return_value=machine), \
-                    mock.patch.object(run_w2.RUN_SESSION, "measure", return_value=failure), \
-                    mock.patch.object(run_w2.RUN_SESSION, "summary", return_value="table\n"), \
-                    mock.patch.object(run_w2.RUN_SESSION, "version_of", return_value="Fake 1"), \
-                    mock.patch("sys.stderr"), mock.patch("sys.stdout"):
-                run_w2.measure_session(config, config_path, root / "tb.sv", [], image, 1, 100,
-                                       {"verilator": "a"}, 1, 10, out)
-            document = json.loads((out / "results.json").read_text(encoding="utf-8"))
-            self.assertEqual(document["workload"]["coremark_commit"], "d5fad6bd")
-            self.assertNotIn("Iterations/Sec", json.dumps(document))
-            self.assertEqual((out / "summary.md").read_text(encoding="utf-8"),
-                             "CoreMark is a trademark of EEMBC.\n\ntable\n")
+            with mock.patch.object(run_w2.RUN_SESSION, "measure", return_value=failure):
+                status = self.session(root, [mode("verilator")], {"verilator": "a"},
+                                      notice="CoreMark is a trademark of EEMBC.\n", coremark={"commit": "d5fad6bd"})
+            document = json.loads((root / "out/results.json").read_text(encoding="utf-8"))
+            summary = (root / "out/summary.md").read_text(encoding="utf-8")
+        self.assertEqual(status, 1)
+        self.assertEqual(document["workload"]["coremark_commit"], "d5fad6bd")
+        self.assertNotIn("Iterations/Sec", json.dumps(document))
+        self.assertTrue(summary.startswith("CoreMark is a trademark of EEMBC.\n\n"))
 
     def test_measure_session_keeps_an_existing_result(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            out = root / "out"
-            out.mkdir()
-            result = out / "results.json"
+            (root / "out").mkdir()
+            result = root / "out/results.json"
             result.write_text("original\n", encoding="utf-8")
             with self.assertRaises(SystemExit):
-                run_w2.measure_session({}, root / "w2.toml", root / "tb.sv", [], root / "ram.hex",
-                                       1, 100, {}, 1, 10, out)
+                self.session(root, [], {})
             self.assertEqual(result.read_text(encoding="utf-8"), "original\n")
-
-    def test_machine_info_is_sampled_before_the_runs(self):
-        events = []
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            image = root / "ram.hex"
-            image.write_bytes(b"x")
-            config_path = root / "w2.toml"
-            config_path.write_text("schema = 1\n", encoding="utf-8")
-            config = {"name": "ibex_sort", "source_commit": "c", "testbench_sha256": "t",
-                      "expected": "ibex_sort n=1 crc=23b144e7 sum=bbe259ff",
-                      "expected_small": "ibex_sort n=1 crc=23b144e7 sum=bbe259ff"}
-            base = SimpleNamespace(DISPLAY="Fake", VERSION_OPTION=None)
-            with mock.patch.object(run_w2.RUN_SESSION, "adapter", return_value=base), \
-                    mock.patch.object(run_w2.RUN_SESSION, "machine",
-                                      side_effect=lambda: events.append("machine") or {}), \
-                    mock.patch.object(run_w2.RUN_SESSION, "measure",
-                                      side_effect=lambda *args: events.append("measure") or {}), \
-                    mock.patch.object(run_w2.RUN_SESSION, "version_of", return_value="Fake 1"), \
-                    mock.patch.object(run_w2.RUN_SESSION, "summary", return_value=""):
-                status = run_w2.measure_session(config, config_path, root / "tb.sv", [], image,
-                                                1, 100, {"kirimasim": "fake"}, 1, 10, root / "out")
-            self.assertEqual(status, 0)
-        self.assertEqual(events, ["machine", "measure"])
-
-    def test_measure_session_rejects_a_tool_outside_the_lock(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            config_path = root / "w2.toml"
-            config_path.write_text("schema = 1\n", encoding="utf-8")
-            image = root / "ram.hex"
-            image.write_bytes(b"x")
-            with self.assertRaises(SystemExit):
-                run_w2.measure_session({"name": "ibex_sort", "source_commit": "c", "testbench_sha256": "t"},
-                                       config_path, root / "tb.sv", [], image, 1, 100, {"unknown": "x"},
-                                       1, 10, root / "out")
 
     def test_main_rejects_invalid_counts_and_runs(self):
         cases = [
@@ -334,12 +263,15 @@ class RunW2Tests(unittest.TestCase):
             ["--exe", "kirimasim=x", "--record", "--timeout", "0"],
             ["--exe", "kirimasim=x", "--measure", "--runs", "0", "--out", "x"],
             ["--exe", "kirimasim=x", "--measure"],
+            ["--exe", "kirimasim=x", "--measure", "--count", "1", "--out", "x"],
+            ["--exe", "kirimasim=x", "--measure", "--count", "7", "--out", "x"],
+            ["--exe", "kirimasim=x", "--mode", "verilator", "--record"],
             ["--exe", "kirimasim=x", "--exe", "kirimasim=y", "--record"],
             ["--exe", "unknown=x", "--record"],
             ["--exe", "kirimasim=x", "--check", "--count", "2"],
         ]
         for args in cases:
-            with self.subTest(args=args), self.assertRaises(SystemExit):
+            with self.subTest(args=args), self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
                 run_w2.main(args)
 
 

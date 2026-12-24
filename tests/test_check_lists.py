@@ -28,6 +28,7 @@ repository = "https://github.com/example/kirimasim.git"
 tag = "v1"
 commit = "{commit}"
 version_pattern = 'kirimasim 1'
+build = "make"
 
 [tools.verilator]
 kind = "verilator"
@@ -35,9 +36,38 @@ repository = "https://github.com/example/verilator.git"
 tag = "v1"
 commit = "{commit}"
 version_pattern = 'Verilator 1'
+build = "make"
+{tool}
+[modes.kirimasim]
+tool = "kirimasim"
+display = "kirimasim"
+state = 4
+threads = 1
+speed = "slow"
+options = []
+workloads = ["w1", "w3"]
+
+[modes.verilator]
+tool = "verilator"
+display = "Verilator"
+state = 2
+threads = 1
+speed = "fast"
+options = ["--threads", "1"]
+workloads = ["w1"]
+
+[libraries.uvm]
+version = "1"
+archive = "https://example.com/uvm.gz"
+archive_sha256 = "{sha}"
+content_sha256 = "{sha}"
+files = 3
+licence = "Apache-2.0"
 """
 
 WORKLOADS = """schema = 1
+unit = "steps"
+per = 1000
 
 [sources.kirimasim]
 repository = "https://github.com/example/kirimasim.git"
@@ -103,9 +133,11 @@ sha256 = "{sha}"
 
 
 class CheckListsTests(unittest.TestCase):
+    tool = ""  # lines that a test adds to the last tool of the lock file
+
     def tree(self, directory, change=None):
         """Write a valid pair of lists, then apply change(name, text) to each file."""
-        files = {"simulators/lock.toml": LOCK.format(commit=COMMIT),
+        files = {"simulators/lock.toml": LOCK.format(commit=COMMIT, sha=SHA, tool=self.tool),
                  "workloads/w1.toml": WORKLOADS.format(commit=COMMIT, sha=SHA)}
         for name, text in files.items():
             text = change(name, text) if change else text
@@ -122,7 +154,7 @@ class CheckListsTests(unittest.TestCase):
 
     def test_a_valid_pair_passes(self):
         with tempfile.TemporaryDirectory() as directory:
-            self.assertEqual(self.tree(Path(directory)), ([], 2, 1, 0, (0, 0)))
+            self.assertEqual(self.tree(Path(directory)), ([], 2, (1, 0), 0, (0, 0)))
 
     def test_1_both_files_exist(self):
         self.assert_problem(lambda n, t: None if n.endswith("lock.toml") else t, "the file does not exist")
@@ -142,20 +174,34 @@ class CheckListsTests(unittest.TestCase):
         digest = hashlib.sha256(content).hexdigest()
         entry = f'cargo_lock = "tool.Cargo.lock"\ncargo_lock_sha256 = "{digest}"\n'
 
-        def change(name, text):
-            return text + entry if name.endswith("lock.toml") else text
-
+        self.tool = entry
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "simulators").mkdir()
             (root / "simulators/tool.Cargo.lock").write_bytes(content)
-            self.assertEqual(self.tree(root, change)[0], [])
+            self.assertEqual(self.tree(root)[0], [])
             (root / "simulators/tool.Cargo.lock").write_bytes(content + b"changed\n")
-            problems = self.tree(root, change)[0]
+            problems = self.tree(root)[0]
         self.assertTrue(any("cargo_lock_sha256 does not match" in m for _, m in problems), problems)
-        self.assert_problem(change, "tools.verilator.cargo_lock names tool.Cargo.lock, which does not exist")
-        self.assert_problem(lambda n, t: t + 'cargo_lock = "../x.lock"\n' if n.endswith("lock.toml") else t,
-                            "tools.verilator.cargo_lock is not a file name")
+        self.assert_problem(None, "tools.verilator.cargo_lock names tool.Cargo.lock, which does not exist")
+        self.tool = 'cargo_lock = "../x.lock"\n'
+        self.assert_problem(None, "tools.verilator.cargo_lock is not a file name")
+
+    def test_2c_the_modes_and_the_libraries(self):
+        for old, new, expected in (
+                ('tool = "verilator"', 'tool = "lyra"', "modes.verilator.tool is 'lyra'"),
+                ("state = 2", "state = 3", "modes.verilator.state is 3"),
+                ("threads = 1\nspeed = \"fast\"", "threads = 0\nspeed = \"fast\"", "modes.verilator.threads is not"),
+                ('speed = "fast"', 'speed = "quick"', "modes.verilator.speed is 'quick'"),
+                ('options = ["--threads", "1"]', "options = 1", "modes.verilator.options is not a list"),
+                ('workloads = ["w1"]', 'workloads = ["w9"]', "modes.verilator.workloads is not a list"),
+                ("[modes.verilator]", "[modes.verilator-fast]", "modes has no mode named verilator"),
+                ("files = 3", "files = 0", "libraries.uvm.files is not a positive integer"),
+                ("https://example.com/uvm.gz", "uvm.gz", "libraries.uvm.archive is not an https URL"),
+                ('build = "make"\n\n[tools.verilator]', "\n[tools.verilator]", "tools.kirimasim.build is missing")):
+            with self.subTest(expected=expected):
+                self.assert_problem(lambda n, t, old=old, new=new: t.replace(old, new, 1)
+                                    if n.endswith("lock.toml") else t, expected)
 
     def test_3_the_fields_of_the_workloads(self):
         self.assert_problem(lambda n, t: t.replace('name = "a"', 'name = "b"')
@@ -172,6 +218,38 @@ class CheckListsTests(unittest.TestCase):
                             if n.endswith("w1.toml") else t, "path is not a path inside the source")
         self.assert_problem(lambda n, t: t.replace('simulator = "verilator"', 'simulator = "lyra"')
                             if n.endswith("w1.toml") else t, "skip names lyra")
+        self.assert_problem(lambda n, t: t.replace("per = 1000\n", "")
+                            if n.endswith("w1.toml") else t, "the list needs a unit of work")
+        self.assert_problem(lambda n, t: t + 'count_fast = 1\nexpected_fast = "a n=1 r=0"\n'
+                            if n.endswith("w1.toml") else t, "count_fast is not an integer above 1")
+        self.assert_problem(lambda n, t: t + 'count_fast = 100\n'
+                            if n.endswith("w1.toml") else t, 'expected_fast does not start with "a "')
+
+    def test_9_the_uvm_list(self):
+        content = b"module t; endmodule\n"
+        valid = (f'schema = 1\nkind = "uvm"\nlibrary = "uvm"\ntop = "t"\ntimescale = "1ns/1ps"\n'
+                 f'testbench = "workloads/w3/t.sv"\ntestbench_sha256 = "{hashlib.sha256(content).hexdigest()}"\n'
+                 '[[cases]]\nname = "uvm_a"\nexpected_small = "uvm_a n=1"\n'
+                 '[[cases]]\nname = "uvm_b"\nunit = "calls"\nper = 10\ncount = 5\n'
+                 'expected = "uvm_b n=5"\nexpected_small = "uvm_b n=1"\n')
+        for old, new, expected in (
+                ("", "", None),
+                ('library = "uvm"', 'library = "other"', "library is 'other'"),
+                ('kind = "uvm"', 'kind = "other"', "kind is 'other'"),
+                (hashlib.sha256(content).hexdigest(), SHA, "testbench_sha256 does not match"),
+                ("count = 5", "count = 1", "cases[2] (uvm_b).count is not an integer above 1"),
+                ('expected = "uvm_b n=5"', 'expected = "x"', 'expected does not start with "uvm_b "'),
+                ('name = "uvm_b"', 'name = "uvm_a"', "cases[2] (uvm_a).name is missing, or used twice")):
+            with self.subTest(expected=expected), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                (root / "workloads/w3").mkdir(parents=True)
+                (root / "workloads/w3/t.sv").write_bytes(content)
+                (root / "workloads/w3.toml").write_text(valid.replace(old, new, 1) if old else valid, encoding="utf-8")
+                result = self.tree(root)
+                if expected is None:
+                    self.assertEqual(result, ([], 2, (1, 2), 0, (0, 0)))
+                else:
+                    self.assertTrue(any(expected in m for _, m in result[0]), (expected, result[0]))
 
     def test_4_a_duplicate_case_name_fails(self):
         self.assert_problem(lambda n, t: t + t[t.index("[[cases]]"):] if n.endswith("w1.toml") else t,
@@ -199,6 +277,8 @@ class CheckListsTests(unittest.TestCase):
                 ('reason = "a reason"\n\n[[skip]]', '\n[[skip]]', "options[1] needs a simulator and a reason"),
                 ("count = 5", "count = 0", "tests[1] (sort).count is not a positive integer"),
                 ("cycles_small = 10", "cycles_small = -1", "cycles_small is not a count of cycles"),
+                ("cycles_small = 10", "cycles_small = 10\ncount_slow = 9", "count_slow is not between 1 and the count"),
+                ("cycles_small = 10", "cycles_small = 10\ncount_slow = 3", "cycles_slow is not a count of cycles"),
                 ("expected_cycles = 100", "expected_cycles = 0", "expected_cycles is not a positive integer"),
                 ('path = "src/core.v"', 'path = "../core.v"', "sources[1].path is not a path inside the design"),
                 ('pass_lines = ["TEST PASSED"]', "pass_lines = []", "pass_lines is not a list of lines"),
