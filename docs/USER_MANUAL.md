@@ -6,7 +6,7 @@ How to run a session of kirimasim-bench and commit its results. The [plan](PLAN.
 
 ## What you need
 
-- Python 3.11 or later, and git. The runners and their checks use only the standard library.
+- Python 3.12 or later, and git. The runners and their checks use only the standard library.
 - The simulators, at the versions of `simulators/lock.toml`. The runner builds each design for a simulator; it does not build the simulator itself.
 - A C++ compiler, for Verilator, Lyra and kirimasim's native modes. Lyra uses `clang++`.
 - For W2, `riscv64-unknown-elf-gcc`. For W3 on Verilator, the program z3.

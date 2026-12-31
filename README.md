@@ -24,6 +24,8 @@ kirimasim-bench compares the speed and memory use of open-source SystemVerilog s
 
 ## Status
 
+Running the benchmarks and checks requires Python 3.12 or later and Git.
+
 As of 2026-12-24 the runners and the checks of W1, W2 and W4 are in place, and no result is committed yet. Until the first results, the comparisons are in kirimasim's [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md). The whole plan was [reviewed on 2026-12-24](docs/notes/plan-review-2026-12-24.md), and the runners follow its decisions. The [first W1 sessions](docs/notes/w1-first-session.md) come next.
 
 | Workload | Designs | Checked with a count of 1 | Measured |

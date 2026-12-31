@@ -6,7 +6,7 @@ kirimasim-bench の計測を行い、その結果をコミットする手順で�
 
 ## 必要なもの
 
-- Python 3.11 以降と git。実行ツールとその検査は標準ライブラリだけを使います。
+- Python 3.12 以降と git。実行ツールとその検査は標準ライブラリだけを使います。
 - `simulators/lock.toml` の版のシミュレータ。実行ツールがビルドするのは各設計であり、シミュレータそのものではありません。
 - Verilator、Lyra、kirimasim のネイティブモードのための C++ コンパイラ。Lyra は `clang++` を使います。
 - W2 には `riscv64-unknown-elf-gcc`。W3 を Verilator で動かすには z3 のプログラム。

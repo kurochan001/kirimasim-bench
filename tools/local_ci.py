@@ -143,6 +143,8 @@ def step_docs(root):
 
 
 def main(argv=None):
+    if sys.version_info < (3, 12):
+        raise SystemExit("Python 3.12 or later is required")
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--skip-lint", action="store_true", help="pass when ruff is not installed")
     p.add_argument("--allow-skips", action="store_true", help="pass when a test is skipped")

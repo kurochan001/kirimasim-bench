@@ -24,6 +24,8 @@ kirimasim-bench は、オープンソースの SystemVerilog シミュレータ�
 
 ## 状態
 
+測定と検査には Python 3.12 以降と Git が必要です。
+
 2026-12-24 の時点で、W1、W2、W4 の実行ツールと検査がそろっています。コミット済みの結果はまだありません。最初の結果が出るまで、比較は kirimasim の [BENCHMARKS.md](https://github.com/kurochan001/kirimasim/blob/main/docs/BENCHMARKS.md) にあります。[2026-12-24 に計画全体をレビュー](docs/notes/plan-review-2026-12-24.ja.md)し、実行ツールをその決定に合わせました。次は [W1 の最初の計測](docs/notes/w1-first-session.ja.md)です。
 
 | ワークロード | 設計 | 仕事の量 1 での確認 | 計測 |
