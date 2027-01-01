@@ -2,6 +2,10 @@
 
 We use AI to assist development. People decide specifications and acceptance. [AI policy](AI_POLICY.md)
 
+[日本語](README.ja.md)
+
+[User manual](docs/USER_MANUAL.md) · [Measurement method](docs/METHOD.md) · [Development plan](docs/PLAN.md)
+
 ### Use of commercial simulators and other commercial EDA tools
 
 Commercial software licenses may restrict reverse engineering, use of a product to develop competing products, and publication of comparisons and evaluation results.
@@ -18,7 +22,7 @@ This prohibition also covers third-party results, anonymized excerpts and summar
 
 Base implementation and verification on published standards and specifications, minimal examples you create to reproduce the behavior, analytical solutions, independent reference models and open-source tools approved by the project.
 
-[日本語](README.ja.md)
+## Project overview
 
 kirimasim-bench compares the speed and memory use of open-source SystemVerilog simulators on the same designs, by one written method, and keeps the dated results. It starts with kirimasim, Icarus Verilog, Verilator, Lyra and Xezim.
 
