@@ -20,7 +20,7 @@ To avoid license violations, keep development independent and make verification 
 
 This prohibition also covers third-party results, anonymized excerpts and summaries. Sharing this material through file attachments or external links is also prohibited.
 
-Base implementation and verification on published standards and specifications, minimal examples you create to reproduce the behavior, analytical solutions, independent reference models and open-source tools approved by the project.
+Base implementation and verification on published standards and specifications, minimal examples you create to reproduce the behavior, analytical solutions, independent reference models and [open-source tools approved by the project](docs/OPEN_SOURCE_TOOLS.md).
 
 ## Project overview
 
@@ -60,6 +60,8 @@ CI and a session do different work:
 | A session, the maintainer's machine | Runs a warm-up, then 1 and the count several times, and writes `results.json` and `summary.md` | Yes |
 
 ## Documents
+
+[Open-source tools and approved uses](docs/OPEN_SOURCE_TOOLS.md)
 
 - [Plan](docs/PLAN.md): purpose, principles, simulators, workloads, milestones and open points.
 - [Method](docs/METHOD.md): how a session measures, and what its tables show.
